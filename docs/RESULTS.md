@@ -1,8 +1,8 @@
 # Index des pilotes et résultats
 
 Tous les pilotes utilisent `openai/gpt-5.6-luna` via OpenRouter, fournisseur
-OpenAI unique, effort `low`, plafond combiné raisonnement + sortie de 4096
-tokens, température omise, aucun outil. Chaque run est recalculable
+OpenAI unique, effort `low` sauf mention, plafond combiné raisonnement +
+sortie de 4096 tokens, température omise, aucun outil. Chaque run est recalculable
 (`analyze`) et auditable (`audit`) depuis ses réponses brutes.
 
 | Pilote | Question | Plan | Critère principal | Résultat | IC95 % | p | Coût USD |
@@ -14,8 +14,10 @@ tokens, température omise, aucun outil. Chaque run est recalculable
 | [v5](roll-timing-v5-results.md) | réplication de v4 à puissance fixée | 100 seeds × 2 rép. × 3 bras, 600 réponses | pose complète, late − early | −6,0 pts | [−16,0 ; +3,5] | 0,901 | 0,943 |
 | [v5 `medium`](roll-timing-v5-results.md#condition-exploratoire--effort-medium) | idem, effort `medium`, exploratoire | 50 seeds × 2 rép. × 3 bras, 300 réponses | pose complète, late − early | −3,0 pts | [−15,0 ; +9,0] | 0,742 | 0,585 |
 | [quest-smoke-v1](quest-smoke-v1-results.md) | quête complète sur mondes générés, mémoire bornée, effort `medium` | 4 seeds × 2 orientations, 8 épisodes, 460 appels | descriptif, aucun critère | 1 succès, 5 mauvaises déclarations, 2 budgets épuisés | | | 0,332 |
+| [nd-v1](nd-pose-v1-results.md) | même tâche de pose dans Z³ et Z⁴, langage de rotation uniforme, effort `medium` | 100 seeds × 2 rép. × 2 bras, 400 réponses | pose complète, d3 − d4 | −1,5 pt | [−11,5 ; +8,5] | 0,650 | 0,954 |
 
-Coût cumulé v1 à v5 et quêtes : environ 2,86 USD pour 2 216 réponses.
+Coût cumulé v1 à v5, quêtes et sondes de dimension : environ 3,82 USD pour
+2 620 réponses.
 
 ## Puissance des pilotes
 
@@ -55,6 +57,14 @@ nul informatif : il exclut un effet ≥ 15 points de placement du roll.
   l'effort `low` à `medium` ajoute environ 20 points de pose exacte dans les
   trois bras de v5. Les niveaux observés à `low` dans v1 à v5 sont un plancher
   du budget, pas du modèle. Un seul modèle a été testé.
+- **La dimension n'est pas le goulot.** Sur 100 seeds appariées, la même
+  séquence d'une vingtaine de quarts de tour est suivie aussi bien dans Z⁴,
+  où le modèle n'a aucune intuition et où le quatrième axe n'existe que par le
+  prompt, que dans Z³ ; un effet ≥ 15 points est exclu, et l'orientation
+  finale est même plus souvent exacte en 4D (exploratoire). Le bras 3D en
+  langage générique avec 8 twists reste à 53,5 %, loin des 78 à 84 % de v5
+  `medium` : la charge de twists ou le langage pèsent plus que la dimension
+  ([nd-v1](nd-pose-v1-results.md)).
 
 ## Runs de développement et contrôles
 

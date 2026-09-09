@@ -56,6 +56,13 @@ montrent un autre goulot : le modèle ouvre les coffres mais déclare le départ
 dans une mauvaise salle, faute d'avoir conservé le landmark initial dans ses
 notes. En navigation réelle, la mémoire des lieux lâche avant la géométrie.
 
+Les [sondes de dimension](docs/nd-pose-v1-results.md) posent la même tâche
+dans Z³ et dans Z⁴ (192 orientations, quatrième axe défini uniquement par le
+prompt) avec un langage de rotation uniforme : sur 100 seeds appariées à
+effort `medium`, un effet de dimension d'au moins 15 points est exclu, et
+l'orientation finale est même plus souvent exacte en 4D. La dimension n'est
+pas ce qui limite le modèle sur ce format.
+
 Le générateur procédural de labyrinthes n'est plus conditionné à H1 : un
 benchmark de navigation à mémoire bornée garde son intérêt que l'écart
 Global-up / Full-24 existe ou non (voir [décisions](docs/decisions.md)).
