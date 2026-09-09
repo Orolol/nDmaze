@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .environment import MazeEnvironment
 from .experiments import Journal, source_manifest
+from .generator import world_record
 from .memory import BoundedMemory, system_prompt
 from .probes import digest
 from .providers import Backend
@@ -41,7 +42,8 @@ An oversized scratchpad or malformed response consumes one invalid action;
 previous notes are preserved. There is no free retry. Do not use external tools."""
     memory = BoundedMemory(instructions, last_k=memory_config.last_k, max_chars=memory_config.scratchpad_chars)
     manifest = {"kind": "llm_quest_episode", "created_at": datetime.now(timezone.utc).isoformat(),
-                "environment": environment.report(), "memory": asdict(memory_config),
+                "environment": environment.report(), "world": world_record(environment.world),
+                "memory": asdict(memory_config),
                 "backend": backend.metadata(), "prompt": instructions, "schema": action_schema(),
                 "source_files": source_manifest(), "history_policy": "stateless_calls_no_reasoning_reinjection"}
     manifest["manifest_hash"] = digest(manifest)

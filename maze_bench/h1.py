@@ -12,6 +12,7 @@ from .codex_backend import CodexBackend, CodexConfig
 from .credentials import load_env_file
 from .environment import EnvironmentConfig, MazeEnvironment
 from .experiments import load_probe_report, resume_probes, run_probes
+from .generator import generate_world
 from .llm_runner import MemoryConfig, run_llm_episode
 from .micro import SCENARIOS, micro_world
 from .probes import ProbePlan
@@ -55,6 +56,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--transport-retries", type=int, choices=(0, 1, 2), default=0,
                         help="Audited retries of transient transport failures only; never resample received answers")
     parser.add_argument("--scenario", choices=SCENARIOS, default=SCENARIOS[0])
+    parser.add_argument("--seed", type=int, help="quest: generated world seed instead of a fixture scenario")
     parser.add_argument("--orientation", choices=("global-up", "full-24"), default="full-24")
     parser.add_argument("--odometry", choices=("exact", "topology-only"), default="exact")
     parser.add_argument("--step-budget", type=int, default=80)
@@ -119,8 +121,8 @@ def main(argv: list[str] | None = None) -> int:
                 parser.error("quest requires an LLM backend; exact is a pose-probe control")
             if args.step_budget > args.max_calls:
                 parser.error("Quest step budget exceeds --max-calls")
-            environment = MazeEnvironment(micro_world(args.scenario), EnvironmentConfig(
-                args.orientation, args.odometry, args.step_budget))
+            world = micro_world(args.scenario) if args.seed is None else generate_world(args.seed).world
+            environment = MazeEnvironment(world, EnvironmentConfig(args.orientation, args.odometry, args.step_budget))
             report = run_llm_episode(environment, backend, args.output,
                                      MemoryConfig(args.last_k, args.scratchpad_chars), progress=progress)
         else:

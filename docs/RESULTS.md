@@ -13,9 +13,9 @@ tokens, température omise, aucun outil. Chaque run est recalculable
 | [v4](roll-timing-v4-results.md) | placement d'un roll unique, Full-24 seul | 16 seeds × 2 rép. × 3 bras, 96 réponses | pose complète, late − early | −18,8 pts | [−46,9 ; +9,4] | 0,932 | 0,153 |
 | [v5](roll-timing-v5-results.md) | réplication de v4 à puissance fixée | 100 seeds × 2 rép. × 3 bras, 600 réponses | pose complète, late − early | −6,0 pts | [−16,0 ; +3,5] | 0,901 | 0,943 |
 | [v5 `medium`](roll-timing-v5-results.md#condition-exploratoire--effort-medium) | idem, effort `medium`, exploratoire | 50 seeds × 2 rép. × 3 bras, 300 réponses | pose complète, late − early | −3,0 pts | [−15,0 ; +9,0] | 0,742 | 0,585 |
+| [quest-smoke-v1](quest-smoke-v1-results.md) | quête complète sur mondes générés, mémoire bornée, effort `medium` | 4 seeds × 2 orientations, 8 épisodes, 460 appels | descriptif, aucun critère | 1 succès, 5 mauvaises déclarations, 2 budgets épuisés | | | 0,332 |
 
-Coût cumulé v1 à v5 : environ 2,53 USD pour 1 756 réponses de test et de
-développement.
+Coût cumulé v1 à v5 et quêtes : environ 2,86 USD pour 2 216 réponses.
 
 ## Puissance des pilotes
 
@@ -46,6 +46,11 @@ nul informatif : il exclut un effet ≥ 15 points de placement du roll.
   presque toujours tous corrects ou tous faux ; 174 des 234 tours erronés sont
   compatibles avec la propagation d'une estimation déjà fausse
   ([revue de l'ablation](ablation-review.md)).
+- **La mémoire des landmarks casse avant la géométrie.** Sur huit quêtes en
+  mondes générés, sept ouvrent tous les coffres mais cinq déclarent le départ
+  dans une mauvaise salle : le modèle a réécrit ses notes et perdu le landmark
+  initial, en n'utilisant jamais plus de 16 % du scratchpad autorisé
+  ([quest-smoke-v1](quest-smoke-v1-results.md)).
 - **Le budget de raisonnement domine.** À stimuli identiques, passer de
   l'effort `low` à `medium` ajoute environ 20 points de pose exacte dans les
   trois bras de v5. Les niveaux observés à `low` dans v1 à v5 sont un plancher

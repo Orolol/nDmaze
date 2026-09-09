@@ -49,6 +49,11 @@ puissance fixée, exclut un effet d'au moins 15 points du placement d'un roll
 et montre que l'effort de raisonnement (`low` → `medium`, +20 points) pèse
 plus que tout facteur géométrique testé jusqu'ici.
 
+Huit [quêtes complètes](docs/quest-smoke-v1-results.md) sur mondes générés
+montrent un autre goulot : le modèle ouvre les coffres mais déclare le départ
+dans une mauvaise salle, faute d'avoir conservé le landmark initial dans ses
+notes. En navigation réelle, la mémoire des lieux lâche avant la géométrie.
+
 Le générateur procédural de labyrinthes n'est plus conditionné à H1 : un
 benchmark de navigation à mémoire bornée garde son intérêt que l'écart
 Global-up / Full-24 existe ou non (voir [décisions](docs/decisions.md)).
