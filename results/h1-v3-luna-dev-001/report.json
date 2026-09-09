@@ -1,0 +1,334 @@
+{
+  "conclusion": "development_only_no_confirmatory_inference",
+  "complete": true,
+  "planned_calls": 64,
+  "received_responses": 64,
+  "completed_episodes": 4,
+  "planned_episodes": 4,
+  "episode_progress": {
+    "s200-global-up-bounded": 16,
+    "s200-full-24-replay": 16,
+    "s200-global-up-replay": 16,
+    "s200-full-24-bounded": 16
+  },
+  "resolved_models": [
+    "openai/gpt-5.6-luna"
+  ],
+  "primary": {
+    "name": "H1_bounded",
+    "primary": true,
+    "coefficients": {
+      "global-up-bounded": 1,
+      "full-24-bounded": -1
+    },
+    "n_seeds": 1,
+    "delta": 1,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "p_one_sided": 0.5,
+    "p_method": "exact_paired_sign_flip",
+    "bootstrap_samples": 10000,
+    "bootstrap_unit": "seed",
+    "positive_seeds": 1,
+    "negative_seeds": 0,
+    "tied_seeds": 0
+  },
+  "contrasts": [
+    {
+      "name": "H1_bounded",
+      "primary": true,
+      "coefficients": {
+        "global-up-bounded": 1,
+        "full-24-bounded": -1
+      },
+      "n_seeds": 1,
+      "delta": 1,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "p_one_sided": 0.5,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 1,
+      "negative_seeds": 0,
+      "tied_seeds": 0
+    },
+    {
+      "name": "H1_replay",
+      "primary": false,
+      "coefficients": {
+        "global-up-replay": 1,
+        "full-24-replay": -1
+      },
+      "n_seeds": 1,
+      "delta": -0.25,
+      "ci95": [
+        -0.25,
+        -0.25
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 1,
+      "tied_seeds": 0
+    },
+    {
+      "name": "memory_global_up",
+      "primary": false,
+      "coefficients": {
+        "global-up-replay": 1,
+        "global-up-bounded": -1
+      },
+      "n_seeds": 1,
+      "delta": -0.25,
+      "ci95": [
+        -0.25,
+        -0.25
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 1,
+      "tied_seeds": 0
+    },
+    {
+      "name": "memory_full_24",
+      "primary": false,
+      "coefficients": {
+        "full-24-replay": 1,
+        "full-24-bounded": -1
+      },
+      "n_seeds": 1,
+      "delta": 1,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "p_one_sided": 0.5,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 1,
+      "negative_seeds": 0,
+      "tied_seeds": 0
+    },
+    {
+      "name": "memory_interaction",
+      "primary": false,
+      "coefficients": {
+        "global-up-replay": 1,
+        "global-up-bounded": -1,
+        "full-24-replay": -1,
+        "full-24-bounded": 1
+      },
+      "n_seeds": 1,
+      "delta": -1.25,
+      "ci95": [
+        -1.25,
+        -1.25
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 1,
+      "tied_seeds": 0
+    }
+  ],
+  "conditions": [
+    {
+      "arm": "global-up-bounded",
+      "complete_episodes": 1,
+      "received_turns": 16,
+      "late_orientation": 1,
+      "final_orientation": 1,
+      "orientation_exact": 1,
+      "position_exact": 0.4375,
+      "pose_exact": 0.4375,
+      "valid": 1,
+      "per_turn_orientation": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "max_scratchpad_chars": 49,
+      "mean_rotations_per_turn": 1.75
+    },
+    {
+      "arm": "global-up-replay",
+      "complete_episodes": 1,
+      "received_turns": 16,
+      "late_orientation": 0.75,
+      "final_orientation": 0,
+      "orientation_exact": 0.75,
+      "position_exact": 0.75,
+      "pose_exact": 0.75,
+      "valid": 1,
+      "per_turn_orientation": [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      "max_scratchpad_chars": 56,
+      "mean_rotations_per_turn": 1.75
+    },
+    {
+      "arm": "full-24-bounded",
+      "complete_episodes": 1,
+      "received_turns": 16,
+      "late_orientation": 0,
+      "final_orientation": 0,
+      "orientation_exact": 0.5,
+      "position_exact": 0.5,
+      "pose_exact": 0.5,
+      "valid": 1,
+      "per_turn_orientation": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "max_scratchpad_chars": 55,
+      "mean_rotations_per_turn": 1.625
+    },
+    {
+      "arm": "full-24-replay",
+      "complete_episodes": 1,
+      "received_turns": 16,
+      "late_orientation": 1,
+      "final_orientation": 1,
+      "orientation_exact": 0.9375,
+      "position_exact": 0.4375,
+      "pose_exact": 0.4375,
+      "valid": 0.9375,
+      "per_turn_orientation": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "max_scratchpad_chars": 57,
+      "mean_rotations_per_turn": 1.625
+    }
+  ],
+  "episodes": [
+    {
+      "episode_id": "s200-global-up-bounded",
+      "seed": 200,
+      "arm": "global-up-bounded",
+      "late_orientation": 1,
+      "final_orientation": 1,
+      "first_orientation_error": null,
+      "orientation_exact": 1,
+      "position_exact": 0.4375,
+      "pose_exact": 0.4375,
+      "valid": 1
+    },
+    {
+      "episode_id": "s200-full-24-replay",
+      "seed": 200,
+      "arm": "full-24-replay",
+      "late_orientation": 1,
+      "final_orientation": 1,
+      "first_orientation_error": 6,
+      "orientation_exact": 0.9375,
+      "position_exact": 0.4375,
+      "pose_exact": 0.4375,
+      "valid": 0.9375
+    },
+    {
+      "episode_id": "s200-global-up-replay",
+      "seed": 200,
+      "arm": "global-up-replay",
+      "late_orientation": 0.75,
+      "final_orientation": 0,
+      "first_orientation_error": 3,
+      "orientation_exact": 0.75,
+      "position_exact": 0.75,
+      "pose_exact": 0.75,
+      "valid": 1
+    },
+    {
+      "episode_id": "s200-full-24-bounded",
+      "seed": 200,
+      "arm": "full-24-bounded",
+      "late_orientation": 0,
+      "final_orientation": 0,
+      "first_orientation_error": 9,
+      "orientation_exact": 0.5,
+      "position_exact": 0.5,
+      "pose_exact": 0.5,
+      "valid": 1
+    }
+  ],
+  "usage": {
+    "input_tokens": 64645,
+    "output_tokens": 18347,
+    "reasoning_tokens": 14194,
+    "cost_usd": 0.03630705
+  },
+  "response_errors": 1,
+  "incomplete_responses": 0,
+  "transport_attempts_on_received_responses": 67,
+  "scope": "rigid-embedding/twist seed on a fixed ten-room geometry and route; fixed-route tracking, not navigation, recall or SLAM",
+  "secondary_tests": "Exploratory, uncorrected; no verdict from replay or memory contrasts"
+}

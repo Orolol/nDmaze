@@ -1,0 +1,202 @@
+{
+  "kind": "pose_probe_experiment",
+  "created_at": "2026-09-08T11:48:40.282611+00:00",
+  "engine_version": "0.1.0",
+  "python_version": "3.12.3",
+  "renderer_version": "exact-en-v1",
+  "source_files": {
+    "__init__.py": "24eccab6f1da062e594f6f836846bb4eb36bfb58d9384d7d029aee29bd969c8e",
+    "__main__.py": "294963903226bde0d3d0b7ae105407405a78724eb1fefbcbf7f0372ce411d642",
+    "analysis.py": "1eac8ce9b0df30e4dafc98378049f502da0ab8503ce54bebe2de382d6c20a386",
+    "baseline.py": "7d965f7529c4725b178c9cfbf18cba42ababd09ab7c96c8d9705755e90b94d8f",
+    "codex_backend.py": "c96cc95429ebf83ab6d03e0166a45f8be84c54c1c37bdba2b9e2f90d1520a1fc",
+    "corridors.py": "93a458c3eef6e7ad4540a13524d9da149aca06c8e4f9222545413668faf78164",
+    "environment.py": "80432e08dbc93a3b5ec8b358c38b7bc3fb6099ccedcb70127efb2a2046e55aed",
+    "experiments.py": "451ad72f7bd4e7b914e3e3f146984817bcab05376acf626f9205b5fd1d15ff82",
+    "geometry.py": "ed098d1ecd8b179f80f67d205291c49e1cba022da2808a44eafb87ce000a801f",
+    "h1.py": "93755ab75a62451615e4fcd966074d8060d9b92eb95ce48e811f050f00cf58da",
+    "llm_runner.py": "d3272012e130221dbd83c0126246335df62e97961af1aee3a119f54bcb512e6a",
+    "memory.py": "328b33158e037716233a53a62166ff68a6513ec6f296097997027e66692c2d53",
+    "metrics.py": "40f94df86fc8baff3d7fee08656981a23eeff4566bbf3af635adb34a599a9da6",
+    "micro.py": "ed97eec015ba0a4b98708ba30e1fe713faac5b4abd353b4da83365fd58734ff9",
+    "probes.py": "b3ffe002049503f5521175f84b2168a66b5fac0acaf683e48dd3642c30d8046b",
+    "providers.py": "bf1ba5dfbc65c13a809988cc92f5d8b959849b38236ae85f866448889d15c23f",
+    "renderer.py": "ae265fc571d6fdcb8bbad69f3bbef2dec1536efb2468d671984608c6cfa70e01",
+    "world.py": "2f7668014d8f6a98278223a36a8f30f06c095601b6c4ec1b9c274decf6be99a1"
+  },
+  "protocol": {
+    "version": "pose-probe-v1",
+    "seeds": [
+      0
+    ],
+    "lengths": [
+      8
+    ],
+    "repeats": 1,
+    "primary_length": 8,
+    "split": "dev",
+    "order_seed": 90210,
+    "conditions": [
+      "global-up",
+      "transport-only",
+      "full-24"
+    ],
+    "primary_metric": "orientation_exact",
+    "primary_contrast": "global-up minus full-24",
+    "secondary_control": "transport-only",
+    "minimum_seeds_for_inference": 8,
+    "context_policy": "one_shot_full_trajectory",
+    "persistent_memory_chars": 0,
+    "no_tools": true,
+    "prompt": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+    "response_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "forward": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "up": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "position",
+        "forward",
+        "up"
+      ]
+    },
+    "planned_calls": 3
+  },
+  "backend": {
+    "backend": "codex-cli",
+    "cli_version": "codex-cli 0.114.0",
+    "is_language_model": true,
+    "model": "gpt-6-astra",
+    "model_identity_source": "requested_cli_model; immutable server snapshot not exposed",
+    "reasoning_effort": "low",
+    "temperature": null,
+    "generation_token_limit": null,
+    "separate_reasoning_token_budget": null,
+    "separate_visible_token_budget": null,
+    "budget_policy": "fixed_reasoning_effort_with_CLI_provider_token_defaults",
+    "timeout_seconds": 90.0,
+    "context_window": "CLI/provider default",
+    "ephemeral": true,
+    "tools": "disabled where configurable; any observed tool event aborts experiment",
+    "prompt_policy": "replace_model_instructions; no_project_docs; isolated_working_directory",
+    "retry_policy": "CLI/provider defaults; no harness retry",
+    "disabled_mcp_servers": 0
+  },
+  "cases": [
+    {
+      "id": "s0-l8-r0-transport-only",
+      "seed": 0,
+      "length": 8,
+      "condition": "transport-only",
+      "repeat": 0,
+      "trajectory": "You pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          3,
+          0,
+          -3
+        ],
+        "forward": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "geometry_hash": "91ee66af228e8f276a3b2babbf2bb6cc01eb3661e2d1f12a99209156206e24ca",
+      "rotation_count": 7,
+      "roll_count": 0,
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "a6425d9ce90a3e0e104294fb14bb9ddfcd4b1feec3dd044a22eef7579957be76"
+    },
+    {
+      "id": "s0-l8-r0-global-up",
+      "seed": 0,
+      "length": 8,
+      "condition": "global-up",
+      "repeat": 0,
+      "trajectory": "You pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          3,
+          0,
+          -3
+        ],
+        "forward": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ]
+      },
+      "geometry_hash": "91ee66af228e8f276a3b2babbf2bb6cc01eb3661e2d1f12a99209156206e24ca",
+      "rotation_count": 8,
+      "roll_count": 1,
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "e0f3d48c8396acd55cd757de6eedb741f443d02e88ceea16eaafb800b4cead36"
+    },
+    {
+      "id": "s0-l8-r0-full-24",
+      "seed": 0,
+      "length": 8,
+      "condition": "full-24",
+      "repeat": 0,
+      "trajectory": "You pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          3,
+          0,
+          -3
+        ],
+        "forward": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          1,
+          0,
+          0
+        ]
+      },
+      "geometry_hash": "91ee66af228e8f276a3b2babbf2bb6cc01eb3661e2d1f12a99209156206e24ca",
+      "rotation_count": 11,
+      "roll_count": 4,
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "d36749bb60e53b02455c89ab90f9d0420d955a92cdebbd7b8497fae28d4c11e9"
+    }
+  ],
+  "manifest_hash": "f1b48109b08bfef7102d1ee828ac200d55b8536561f85427a3094bb1dc178c4b"
+}

@@ -1,0 +1,201 @@
+{
+  "conclusion": "roll_timing_effect_not_established",
+  "completed_trials": 96,
+  "planned_trials": 96,
+  "missing_cases": [],
+  "resolved_models": [
+    "openai/gpt-5.6-luna"
+  ],
+  "model_identity_sources": [
+    "openrouter_response_slug"
+  ],
+  "primary": {
+    "name": "roll_timing_pose",
+    "reference": "roll-late",
+    "treatment": "roll-early",
+    "metric": "pose_exact",
+    "primary": true,
+    "length": 24,
+    "n_seeds": 16,
+    "delta": -0.1875,
+    "ci95": [
+      -0.46875,
+      0.09375
+    ],
+    "p_one_sided": 0.931640625,
+    "p_method": "exact_paired_sign_flip",
+    "bootstrap_samples": 10000,
+    "bootstrap_unit": "seed",
+    "positive_seeds": 3,
+    "negative_seeds": 7,
+    "tied_seeds": 6
+  },
+  "conditions": [
+    {
+      "length": 24,
+      "condition": "no-roll",
+      "trials": 32,
+      "orientation_exact": 0.78125,
+      "position_exact": 0.65625,
+      "pose_exact": 0.625,
+      "forward_exact": 0.84375,
+      "up_exact": 0.84375,
+      "valid": 0.9375,
+      "mean_rotation_count": 19.0625,
+      "mean_roll_count": 0,
+      "mean_input_tokens": 592,
+      "mean_output_tokens": 1058.65625,
+      "mean_reasoning_tokens": 1022.9375,
+      "mean_latency_seconds": 10.905127518064091
+    },
+    {
+      "length": 24,
+      "condition": "roll-early",
+      "trials": 32,
+      "orientation_exact": 0.78125,
+      "position_exact": 0.6875,
+      "pose_exact": 0.65625,
+      "forward_exact": 0.84375,
+      "up_exact": 0.84375,
+      "valid": 1,
+      "mean_rotation_count": 20.0625,
+      "mean_roll_count": 1,
+      "mean_input_tokens": 605.25,
+      "mean_output_tokens": 1222.03125,
+      "mean_reasoning_tokens": 1186.21875,
+      "mean_latency_seconds": 12.31495094200045
+    },
+    {
+      "length": 24,
+      "condition": "roll-late",
+      "trials": 32,
+      "orientation_exact": 0.65625,
+      "position_exact": 0.5,
+      "pose_exact": 0.46875,
+      "forward_exact": 0.71875,
+      "up_exact": 0.78125,
+      "valid": 1,
+      "mean_rotation_count": 20.0625,
+      "mean_roll_count": 1,
+      "mean_input_tokens": 605.25,
+      "mean_output_tokens": 1211.03125,
+      "mean_reasoning_tokens": 1175.25,
+      "mean_latency_seconds": 12.084068429000126
+    }
+  ],
+  "contrasts": [
+    {
+      "name": "roll_timing_pose",
+      "reference": "roll-late",
+      "treatment": "roll-early",
+      "metric": "pose_exact",
+      "primary": true,
+      "length": 24,
+      "n_seeds": 16,
+      "delta": -0.1875,
+      "ci95": [
+        -0.46875,
+        0.09375
+      ],
+      "p_one_sided": 0.931640625,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 3,
+      "negative_seeds": 7,
+      "tied_seeds": 6
+    },
+    {
+      "name": "roll_timing_orientation",
+      "reference": "roll-late",
+      "treatment": "roll-early",
+      "metric": "orientation_exact",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 16,
+      "delta": -0.125,
+      "ci95": [
+        -0.3125,
+        0.0625
+      ],
+      "p_one_sided": 0.9453125,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 2,
+      "negative_seeds": 5,
+      "tied_seeds": 9
+    },
+    {
+      "name": "roll_timing_position",
+      "reference": "roll-late",
+      "treatment": "roll-early",
+      "metric": "position_exact",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 16,
+      "delta": -0.1875,
+      "ci95": [
+        -0.46875,
+        0.09375
+      ],
+      "p_one_sided": 0.931640625,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 3,
+      "negative_seeds": 7,
+      "tied_seeds": 6
+    },
+    {
+      "name": "no_roll_minus_early",
+      "reference": "no-roll",
+      "treatment": "roll-early",
+      "metric": "pose_exact",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 16,
+      "delta": -0.03125,
+      "ci95": [
+        -0.25,
+        0.1875
+      ],
+      "p_one_sided": 0.705078125,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 4,
+      "negative_seeds": 6,
+      "tied_seeds": 6
+    },
+    {
+      "name": "no_roll_minus_late",
+      "reference": "no-roll",
+      "treatment": "roll-late",
+      "metric": "pose_exact",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 16,
+      "delta": 0.15625,
+      "ci95": [
+        -0.1875,
+        0.46875
+      ],
+      "p_one_sided": 0.232666015625,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 9,
+      "negative_seeds": 5,
+      "tied_seeds": 2
+    }
+  ],
+  "usage": {
+    "input_tokens": 57680,
+    "output_tokens": 111735,
+    "reasoning_tokens": 108301,
+    "cost_usd": 0.145618
+  },
+  "scope": "Single-roll temporal placement on a fixed-length self-avoiding 3D corridor; not the original H1, navigation or memory capacity.",
+  "secondary_tests": "Exploratory, uncorrected; no H1 verdict from this diagnostic."
+}

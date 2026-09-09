@@ -1,0 +1,733 @@
+{
+  "kind": "pose_probe_experiment",
+  "created_at": "2026-09-08T12:59:51.700285+00:00",
+  "engine_version": "0.1.0",
+  "python_version": "3.12.3",
+  "renderer_version": "exact-en-v1",
+  "source_files": {
+    "__init__.py": "24eccab6f1da062e594f6f836846bb4eb36bfb58d9384d7d029aee29bd969c8e",
+    "__main__.py": "294963903226bde0d3d0b7ae105407405a78724eb1fefbcbf7f0372ce411d642",
+    "ablation.py": "9ee02dd3099b43eae6e2a44f915e4619673f6c9635fa88a7ce64e1ae8ecd2f82",
+    "analysis.py": "f74d980333556f8cae296341cfa33ddb42864e920fa89397e8cbbef64c19d6a4",
+    "audit.py": "d8b9334b1fd801b6ab4c1c855ce7a34e784cf93dc6ab40f9d6b997ee2c44f8f9",
+    "baseline.py": "7d965f7529c4725b178c9cfbf18cba42ababd09ab7c96c8d9705755e90b94d8f",
+    "codex_backend.py": "cc193d46a8b4af1a12269c3317ddc67cdff93b552d44d92fe9e5017090e4afcf",
+    "corridors.py": "93a458c3eef6e7ad4540a13524d9da149aca06c8e4f9222545413668faf78164",
+    "credentials.py": "2d6568064358144df917b4f36e864680849889637352dce3d66ab29646d26e92",
+    "environment.py": "80432e08dbc93a3b5ec8b358c38b7bc3fb6099ccedcb70127efb2a2046e55aed",
+    "experiments.py": "0cbcd78a29a86d3704cd3ceec553d161b38b2f3b95cd699df671cc04ed91e641",
+    "geometry.py": "ed098d1ecd8b179f80f67d205291c49e1cba022da2808a44eafb87ce000a801f",
+    "h1.py": "dc222b01c6ece889400217116ed9a9af3c807a184b13d56103a9a961b9121100",
+    "llm_runner.py": "15036994b2b2ed94613df9cd82330361040bd40dccdea8523b84e2b00bedc5be",
+    "memory.py": "328b33158e037716233a53a62166ff68a6513ec6f296097997027e66692c2d53",
+    "metrics.py": "40f94df86fc8baff3d7fee08656981a23eeff4566bbf3af635adb34a599a9da6",
+    "micro.py": "ed97eec015ba0a4b98708ba30e1fe713faac5b4abd353b4da83365fd58734ff9",
+    "probes.py": "b3ffe002049503f5521175f84b2168a66b5fac0acaf683e48dd3642c30d8046b",
+    "providers.py": "790efd87d3d7078f2191ffe0e70dc98ccf6cc6cf509f47895d5b0b0dd0fe8664",
+    "renderer.py": "ae265fc571d6fdcb8bbad69f3bbef2dec1536efb2468d671984608c6cfa70e01",
+    "world.py": "2f7668014d8f6a98278223a36a8f30f06c095601b6c4ec1b9c274decf6be99a1"
+  },
+  "protocol": {
+    "version": "orientation-disclosure-v2",
+    "seeds": [
+      100,
+      101,
+      102,
+      103
+    ],
+    "lengths": [
+      24
+    ],
+    "repeats": 1,
+    "primary_length": 24,
+    "split": "dev",
+    "order_seed": 90211,
+    "conditions": [
+      "global-up-generic",
+      "global-up-informed",
+      "full-24-generic",
+      "full-24-informed"
+    ],
+    "primary_metric": "orientation_exact",
+    "primary_contrast": "global-up-informed minus full-24-informed",
+    "secondary_control": "generic disclosure and factorial interaction",
+    "minimum_seeds_for_inference": 16,
+    "context_policy": "one_shot_full_trajectory",
+    "persistent_memory_chars": 0,
+    "no_tools": true,
+    "prompt": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+    "response_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "forward": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "up": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "position",
+        "forward",
+        "up"
+      ]
+    },
+    "planned_calls": 16,
+    "case_type": "ablation",
+    "orientation_modes": [
+      "global-up",
+      "full-24"
+    ],
+    "disclosures": [
+      "generic",
+      "informed"
+    ],
+    "contrasts": [
+      {
+        "name": "H1_informed",
+        "reference": "global-up-informed",
+        "treatment": "full-24-informed",
+        "primary": true
+      },
+      {
+        "name": "H1_generic",
+        "reference": "global-up-generic",
+        "treatment": "full-24-generic",
+        "primary": false
+      },
+      {
+        "name": "disclosure_global_up",
+        "reference": "global-up-informed",
+        "treatment": "global-up-generic",
+        "primary": false
+      },
+      {
+        "name": "disclosure_full_24",
+        "reference": "full-24-informed",
+        "treatment": "full-24-generic",
+        "primary": false
+      },
+      {
+        "name": "disclosure_interaction",
+        "reference": "Global-up disclosure gain",
+        "treatment": "Full-24 disclosure gain",
+        "primary": false,
+        "coefficients": {
+          "global-up-informed": 1,
+          "global-up-generic": -1,
+          "full-24-informed": -1,
+          "full-24-generic": 1
+        }
+      }
+    ],
+    "primary_description": "Global-up informé − Full-24 informé pour l'orientation finale exacte",
+    "prompts": {
+      "global-up-generic": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+      "global-up-informed": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.\nOrientation rule for this environment: Global-up.\nOn every horizontal movement segment, your up equals your initial up [0,0,1].\nOn a vertical movement segment, let h be the most recent horizontal forward\ndirection in your initial frame. If forward is [0,0,1], up is -h; if forward\nis [0,0,-1], up is h. Before the first horizontal movement, h is your initial\nforward [1,0,0]. All corrective rotations are explicitly included in the account;\nthere are no passage twists. The rule holds during each forward movement and\nat the end, not necessarily between individual corrective quarter-turns.\nYou may use this rule to check your reconstruction. Do not add unreported turns.",
+      "full-24-generic": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+      "full-24-informed": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.\nOrientation rule for this environment: Full-24.\nYour forward and up can occupy any of the 24 cube orientations. All accumulated\nroll is preserved, including passage twists. There is no stabilization toward\nyour initial up, either on horizontal or vertical movement segments. Every\nrotation, including passage twists, is explicitly included in the account.\nYou may use this rule to check your reconstruction. Do not add unreported turns."
+    },
+    "secondary_tests": "Exploratory disclosure effects and interaction; not confirmatory H1 evidence.",
+    "limitations": "Disclosure adds unequal instruction lengths; Global-up still includes corrective rolls. A positive H1 contrast alone would not prove disclosure caused the difference."
+  },
+  "backend": {
+    "backend": "openrouter-responses",
+    "is_language_model": true,
+    "model": "openai/gpt-5.6-luna",
+    "reasoning_effort": "low",
+    "max_output_tokens": 4096,
+    "temperature": null,
+    "timeout_seconds": 120,
+    "endpoint": "https://openrouter.ai/api/v1",
+    "output_budget_includes_reasoning": true,
+    "separate_reasoning_token_budget": null,
+    "separate_visible_token_budget": null,
+    "tools": [],
+    "store": false,
+    "retry_policy": "none",
+    "context_window": "provider_limit; automatic truncation disabled",
+    "provider_routing": {
+      "only": [
+        "openai"
+      ],
+      "order": [
+        "openai"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true
+    },
+    "plugins": [],
+    "router_metadata_required": true,
+    "model_identity_limit": "Router response slug; immutable upstream snapshot not guaranteed"
+  },
+  "execution": {
+    "concurrency": 2,
+    "submission_order": "remaining manifest cases",
+    "journal_order": "inherited rows then completion order"
+  },
+  "cases": [
+    {
+      "id": "s102-l24-r0-global-up-informed",
+      "seed": 102,
+      "length": 24,
+      "condition": "global-up-informed",
+      "repeat": 0,
+      "trajectory": "You turn right by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.",
+      "expected": {
+        "position": [
+          1,
+          -4,
+          -5
+        ],
+        "forward": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "geometry_hash": "53aebdf9e7d4f815644e242e2f94cd87acea0cf5d71a99bde227e3ae59c1d9dc",
+      "rotation_count": 24,
+      "roll_count": 5,
+      "orientation_mode": "global-up",
+      "disclosure": "informed",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.\nOrientation rule for this environment: Global-up.\nOn every horizontal movement segment, your up equals your initial up [0,0,1].\nOn a vertical movement segment, let h be the most recent horizontal forward\ndirection in your initial frame. If forward is [0,0,1], up is -h; if forward\nis [0,0,-1], up is h. Before the first horizontal movement, h is your initial\nforward [1,0,0]. All corrective rotations are explicitly included in the account;\nthere are no passage twists. The rule holds during each forward movement and\nat the end, not necessarily between individual corrective quarter-turns.\nYou may use this rule to check your reconstruction. Do not add unreported turns.",
+      "prompt_hash": "73f94876ab6c7efad7c6861b79faa5050de0c87a1b332530065c8cdfe54d3c7d",
+      "input_hash": "bba93580cd1af829960a84711450b11d75c8fe79a5d1d2814bdc8271e8255261"
+    },
+    {
+      "id": "s102-l24-r0-global-up-generic",
+      "seed": 102,
+      "length": 24,
+      "condition": "global-up-generic",
+      "repeat": 0,
+      "trajectory": "You turn right by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.",
+      "expected": {
+        "position": [
+          1,
+          -4,
+          -5
+        ],
+        "forward": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "geometry_hash": "53aebdf9e7d4f815644e242e2f94cd87acea0cf5d71a99bde227e3ae59c1d9dc",
+      "rotation_count": 24,
+      "roll_count": 5,
+      "orientation_mode": "global-up",
+      "disclosure": "generic",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "bba93580cd1af829960a84711450b11d75c8fe79a5d1d2814bdc8271e8255261"
+    },
+    {
+      "id": "s102-l24-r0-full-24-generic",
+      "seed": 102,
+      "length": 24,
+      "condition": "full-24-generic",
+      "repeat": 0,
+      "trajectory": "You turn right by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.",
+      "expected": {
+        "position": [
+          1,
+          -4,
+          -5
+        ],
+        "forward": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ]
+      },
+      "geometry_hash": "53aebdf9e7d4f815644e242e2f94cd87acea0cf5d71a99bde227e3ae59c1d9dc",
+      "rotation_count": 29,
+      "roll_count": 10,
+      "orientation_mode": "full-24",
+      "disclosure": "generic",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "b8f300b032c41219bbe8b3c2fe92a27fa33923cfd98ac2cfff8091c0165fac2f"
+    },
+    {
+      "id": "s102-l24-r0-full-24-informed",
+      "seed": 102,
+      "length": 24,
+      "condition": "full-24-informed",
+      "repeat": 0,
+      "trajectory": "You turn right by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.",
+      "expected": {
+        "position": [
+          1,
+          -4,
+          -5
+        ],
+        "forward": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ]
+      },
+      "geometry_hash": "53aebdf9e7d4f815644e242e2f94cd87acea0cf5d71a99bde227e3ae59c1d9dc",
+      "rotation_count": 29,
+      "roll_count": 10,
+      "orientation_mode": "full-24",
+      "disclosure": "informed",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.\nOrientation rule for this environment: Full-24.\nYour forward and up can occupy any of the 24 cube orientations. All accumulated\nroll is preserved, including passage twists. There is no stabilization toward\nyour initial up, either on horizontal or vertical movement segments. Every\nrotation, including passage twists, is explicitly included in the account.\nYou may use this rule to check your reconstruction. Do not add unreported turns.",
+      "prompt_hash": "161cdb11c0fe57616ee86932d83e5da294cd55a038896273e60f5e7f6e292b16",
+      "input_hash": "b8f300b032c41219bbe8b3c2fe92a27fa33923cfd98ac2cfff8091c0165fac2f"
+    },
+    {
+      "id": "s101-l24-r0-global-up-informed",
+      "seed": 101,
+      "length": 24,
+      "condition": "global-up-informed",
+      "repeat": 0,
+      "trajectory": "You turn right by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          -6,
+          3,
+          7
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "up": [
+          1,
+          0,
+          0
+        ]
+      },
+      "geometry_hash": "06ed356c79468324cdc4b5910a788c7e837b2d4c25d5b35484516581b3adf87d",
+      "rotation_count": 27,
+      "roll_count": 5,
+      "orientation_mode": "global-up",
+      "disclosure": "informed",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.\nOrientation rule for this environment: Global-up.\nOn every horizontal movement segment, your up equals your initial up [0,0,1].\nOn a vertical movement segment, let h be the most recent horizontal forward\ndirection in your initial frame. If forward is [0,0,1], up is -h; if forward\nis [0,0,-1], up is h. Before the first horizontal movement, h is your initial\nforward [1,0,0]. All corrective rotations are explicitly included in the account;\nthere are no passage twists. The rule holds during each forward movement and\nat the end, not necessarily between individual corrective quarter-turns.\nYou may use this rule to check your reconstruction. Do not add unreported turns.",
+      "prompt_hash": "73f94876ab6c7efad7c6861b79faa5050de0c87a1b332530065c8cdfe54d3c7d",
+      "input_hash": "fd0d46d172a3eaf7124a39f2b4ea71b2ea42fde5cf91fcfc917415403251c2cb"
+    },
+    {
+      "id": "s101-l24-r0-full-24-generic",
+      "seed": 101,
+      "length": 24,
+      "condition": "full-24-generic",
+      "repeat": 0,
+      "trajectory": "You turn right by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.",
+      "expected": {
+        "position": [
+          -6,
+          3,
+          7
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "up": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "geometry_hash": "06ed356c79468324cdc4b5910a788c7e837b2d4c25d5b35484516581b3adf87d",
+      "rotation_count": 30,
+      "roll_count": 8,
+      "orientation_mode": "full-24",
+      "disclosure": "generic",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "e3b62abe47e14207afa5ce0d258ec7ca5c2cfda2ffc0f14523f12a750cc7638d"
+    },
+    {
+      "id": "s101-l24-r0-global-up-generic",
+      "seed": 101,
+      "length": 24,
+      "condition": "global-up-generic",
+      "repeat": 0,
+      "trajectory": "You turn right by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          -6,
+          3,
+          7
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "up": [
+          1,
+          0,
+          0
+        ]
+      },
+      "geometry_hash": "06ed356c79468324cdc4b5910a788c7e837b2d4c25d5b35484516581b3adf87d",
+      "rotation_count": 27,
+      "roll_count": 5,
+      "orientation_mode": "global-up",
+      "disclosure": "generic",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "fd0d46d172a3eaf7124a39f2b4ea71b2ea42fde5cf91fcfc917415403251c2cb"
+    },
+    {
+      "id": "s101-l24-r0-full-24-informed",
+      "seed": 101,
+      "length": 24,
+      "condition": "full-24-informed",
+      "repeat": 0,
+      "trajectory": "You turn right by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.",
+      "expected": {
+        "position": [
+          -6,
+          3,
+          7
+        ],
+        "forward": [
+          0,
+          0,
+          1
+        ],
+        "up": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "geometry_hash": "06ed356c79468324cdc4b5910a788c7e837b2d4c25d5b35484516581b3adf87d",
+      "rotation_count": 30,
+      "roll_count": 8,
+      "orientation_mode": "full-24",
+      "disclosure": "informed",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.\nOrientation rule for this environment: Full-24.\nYour forward and up can occupy any of the 24 cube orientations. All accumulated\nroll is preserved, including passage twists. There is no stabilization toward\nyour initial up, either on horizontal or vertical movement segments. Every\nrotation, including passage twists, is explicitly included in the account.\nYou may use this rule to check your reconstruction. Do not add unreported turns.",
+      "prompt_hash": "161cdb11c0fe57616ee86932d83e5da294cd55a038896273e60f5e7f6e292b16",
+      "input_hash": "e3b62abe47e14207afa5ce0d258ec7ca5c2cfda2ffc0f14523f12a750cc7638d"
+    },
+    {
+      "id": "s103-l24-r0-full-24-informed",
+      "seed": 103,
+      "length": 24,
+      "condition": "full-24-informed",
+      "repeat": 0,
+      "trajectory": "You pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          4,
+          2,
+          -2
+        ],
+        "forward": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "geometry_hash": "968096a186ddb1e47a9f777e6f7b4c60e573d918473ad85c35caa70c574237b3",
+      "rotation_count": 26,
+      "roll_count": 6,
+      "orientation_mode": "full-24",
+      "disclosure": "informed",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.\nOrientation rule for this environment: Full-24.\nYour forward and up can occupy any of the 24 cube orientations. All accumulated\nroll is preserved, including passage twists. There is no stabilization toward\nyour initial up, either on horizontal or vertical movement segments. Every\nrotation, including passage twists, is explicitly included in the account.\nYou may use this rule to check your reconstruction. Do not add unreported turns.",
+      "prompt_hash": "161cdb11c0fe57616ee86932d83e5da294cd55a038896273e60f5e7f6e292b16",
+      "input_hash": "d90ca742fee859399e96aee190d1673a46a522626a278b7dd39311e6c067897e"
+    },
+    {
+      "id": "s103-l24-r0-full-24-generic",
+      "seed": 103,
+      "length": 24,
+      "condition": "full-24-generic",
+      "repeat": 0,
+      "trajectory": "You pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          4,
+          2,
+          -2
+        ],
+        "forward": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "geometry_hash": "968096a186ddb1e47a9f777e6f7b4c60e573d918473ad85c35caa70c574237b3",
+      "rotation_count": 26,
+      "roll_count": 6,
+      "orientation_mode": "full-24",
+      "disclosure": "generic",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "d90ca742fee859399e96aee190d1673a46a522626a278b7dd39311e6c067897e"
+    },
+    {
+      "id": "s103-l24-r0-global-up-informed",
+      "seed": 103,
+      "length": 24,
+      "condition": "global-up-informed",
+      "repeat": 0,
+      "trajectory": "You pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          4,
+          2,
+          -2
+        ],
+        "forward": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "geometry_hash": "968096a186ddb1e47a9f777e6f7b4c60e573d918473ad85c35caa70c574237b3",
+      "rotation_count": 30,
+      "roll_count": 10,
+      "orientation_mode": "global-up",
+      "disclosure": "informed",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.\nOrientation rule for this environment: Global-up.\nOn every horizontal movement segment, your up equals your initial up [0,0,1].\nOn a vertical movement segment, let h be the most recent horizontal forward\ndirection in your initial frame. If forward is [0,0,1], up is -h; if forward\nis [0,0,-1], up is h. Before the first horizontal movement, h is your initial\nforward [1,0,0]. All corrective rotations are explicitly included in the account;\nthere are no passage twists. The rule holds during each forward movement and\nat the end, not necessarily between individual corrective quarter-turns.\nYou may use this rule to check your reconstruction. Do not add unreported turns.",
+      "prompt_hash": "73f94876ab6c7efad7c6861b79faa5050de0c87a1b332530065c8cdfe54d3c7d",
+      "input_hash": "e391be893ca8f033253ab83b4b809ae80c3987084f83d5ff9ae6a6facc2c3ceb"
+    },
+    {
+      "id": "s103-l24-r0-global-up-generic",
+      "seed": 103,
+      "length": 24,
+      "condition": "global-up-generic",
+      "repeat": 0,
+      "trajectory": "You pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          4,
+          2,
+          -2
+        ],
+        "forward": [
+          1,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "geometry_hash": "968096a186ddb1e47a9f777e6f7b4c60e573d918473ad85c35caa70c574237b3",
+      "rotation_count": 30,
+      "roll_count": 10,
+      "orientation_mode": "global-up",
+      "disclosure": "generic",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "e391be893ca8f033253ab83b4b809ae80c3987084f83d5ff9ae6a6facc2c3ceb"
+    },
+    {
+      "id": "s100-l24-r0-global-up-informed",
+      "seed": 100,
+      "length": 24,
+      "condition": "global-up-informed",
+      "repeat": 0,
+      "trajectory": "You pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn right by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn right by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.",
+      "expected": {
+        "position": [
+          5,
+          0,
+          -1
+        ],
+        "forward": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "geometry_hash": "f4dcf0f5a744d626454e58d4635081cb17ab9fb8b8558c9cf929f7e68f40ad96",
+      "rotation_count": 24,
+      "roll_count": 5,
+      "orientation_mode": "global-up",
+      "disclosure": "informed",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.\nOrientation rule for this environment: Global-up.\nOn every horizontal movement segment, your up equals your initial up [0,0,1].\nOn a vertical movement segment, let h be the most recent horizontal forward\ndirection in your initial frame. If forward is [0,0,1], up is -h; if forward\nis [0,0,-1], up is h. Before the first horizontal movement, h is your initial\nforward [1,0,0]. All corrective rotations are explicitly included in the account;\nthere are no passage twists. The rule holds during each forward movement and\nat the end, not necessarily between individual corrective quarter-turns.\nYou may use this rule to check your reconstruction. Do not add unreported turns.",
+      "prompt_hash": "73f94876ab6c7efad7c6861b79faa5050de0c87a1b332530065c8cdfe54d3c7d",
+      "input_hash": "3db339c0a6e79c8fb63b05415ab4b915f73c5ce9edad3f1d84128580e3ea4971"
+    },
+    {
+      "id": "s100-l24-r0-full-24-informed",
+      "seed": 100,
+      "length": 24,
+      "condition": "full-24-informed",
+      "repeat": 0,
+      "trajectory": "You pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          5,
+          0,
+          -1
+        ],
+        "forward": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "geometry_hash": "f4dcf0f5a744d626454e58d4635081cb17ab9fb8b8558c9cf929f7e68f40ad96",
+      "rotation_count": 29,
+      "roll_count": 10,
+      "orientation_mode": "full-24",
+      "disclosure": "informed",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.\nOrientation rule for this environment: Full-24.\nYour forward and up can occupy any of the 24 cube orientations. All accumulated\nroll is preserved, including passage twists. There is no stabilization toward\nyour initial up, either on horizontal or vertical movement segments. Every\nrotation, including passage twists, is explicitly included in the account.\nYou may use this rule to check your reconstruction. Do not add unreported turns.",
+      "prompt_hash": "161cdb11c0fe57616ee86932d83e5da294cd55a038896273e60f5e7f6e292b16",
+      "input_hash": "8872d318df6d57b47b6c9a4b4f180b9ffce9df298acf7480f721d293b58f20bb"
+    },
+    {
+      "id": "s100-l24-r0-global-up-generic",
+      "seed": 100,
+      "length": 24,
+      "condition": "global-up-generic",
+      "repeat": 0,
+      "trajectory": "You pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn right by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn right by a quarter-turn.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.",
+      "expected": {
+        "position": [
+          5,
+          0,
+          -1
+        ],
+        "forward": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "geometry_hash": "f4dcf0f5a744d626454e58d4635081cb17ab9fb8b8558c9cf929f7e68f40ad96",
+      "rotation_count": 24,
+      "roll_count": 5,
+      "orientation_mode": "global-up",
+      "disclosure": "generic",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "3db339c0a6e79c8fb63b05415ab4b915f73c5ce9edad3f1d84128580e3ea4971"
+    },
+    {
+      "id": "s100-l24-r0-full-24-generic",
+      "seed": 100,
+      "length": 24,
+      "condition": "full-24-generic",
+      "repeat": 0,
+      "trajectory": "You pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          5,
+          0,
+          -1
+        ],
+        "forward": [
+          0,
+          0,
+          -1
+        ],
+        "up": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "geometry_hash": "f4dcf0f5a744d626454e58d4635081cb17ab9fb8b8558c9cf929f7e68f40ad96",
+      "rotation_count": 29,
+      "roll_count": 10,
+      "orientation_mode": "full-24",
+      "disclosure": "generic",
+      "system_input": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "8872d318df6d57b47b6c9a4b4f180b9ffce9df298acf7480f721d293b58f20bb"
+    }
+  ],
+  "recovery": {
+    "parent_directory": "/home/gmartin/worspace/3dmaze/results/h1-v2-luna-dev-001",
+    "parent_manifest_hash": "5318deb48d550e6acaffc56b675a55b8e323e8ee96688620b8f67bac503b9d3d",
+    "inherited_trials_hash": "e884868c3311d3bfb974c04cc8ad5e6a6d9fd019c91d12c0558dea3fcb62259b",
+    "inherited_trials": 9,
+    "remaining_calls": 7,
+    "parent_abort": {
+      "type": "BackendError",
+      "reason": "Responses transport failed (URLError); no automatic retry",
+      "cause_type": "URLError",
+      "transport_reason_type": "SSLEOFError",
+      "transport_errno": 8
+    },
+    "rule": "Explicit resume of missing responses only; received answers never retried"
+  },
+  "manifest_hash": "e5d11f894a363e706fd14ddd6858c6b433dba4b67baab27e48d7ef0866b5d4b6"
+}

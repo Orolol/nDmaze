@@ -1,0 +1,4 @@
+{
+  "type": "BackendError",
+  "reason": "Responses endpoint returned HTTP 429 (credit_balance_exhausted); no automatic retry"
+}

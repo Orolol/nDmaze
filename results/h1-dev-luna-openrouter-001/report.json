@@ -1,0 +1,131 @@
+{
+  "conclusion": "development_only_no_confirmatory_inference",
+  "completed_trials": 3,
+  "planned_trials": 3,
+  "missing_cases": [],
+  "resolved_models": [
+    "openai/gpt-5.6-luna"
+  ],
+  "model_identity_sources": [
+    "openrouter_response_slug"
+  ],
+  "primary": {
+    "length": 8,
+    "reference": "global-up",
+    "treatment": "full-24",
+    "primary": true,
+    "n_seeds": 1,
+    "delta": 1,
+    "ci95": [
+      1.0,
+      1.0
+    ],
+    "p_one_sided": 0.5,
+    "p_method": "exact_paired_sign_flip",
+    "bootstrap_samples": 10000,
+    "bootstrap_unit": "seed",
+    "positive_seeds": 1,
+    "negative_seeds": 0,
+    "tied_seeds": 0
+  },
+  "conditions": [
+    {
+      "length": 8,
+      "condition": "full-24",
+      "trials": 1,
+      "orientation_exact": 0,
+      "position_exact": 0,
+      "pose_exact": 0,
+      "forward_exact": 0,
+      "up_exact": 0,
+      "valid": 1,
+      "mean_rotation_count": 11,
+      "mean_roll_count": 4,
+      "mean_input_tokens": 457,
+      "mean_output_tokens": 1071,
+      "mean_reasoning_tokens": 1034,
+      "mean_latency_seconds": 13.642510838006274
+    },
+    {
+      "length": 8,
+      "condition": "global-up",
+      "trials": 1,
+      "orientation_exact": 1,
+      "position_exact": 0,
+      "pose_exact": 0,
+      "forward_exact": 1,
+      "up_exact": 1,
+      "valid": 1,
+      "mean_rotation_count": 8,
+      "mean_roll_count": 1,
+      "mean_input_tokens": 411,
+      "mean_output_tokens": 682,
+      "mean_reasoning_tokens": 647,
+      "mean_latency_seconds": 10.226315421998152
+    },
+    {
+      "length": 8,
+      "condition": "transport-only",
+      "trials": 1,
+      "orientation_exact": 1,
+      "position_exact": 1,
+      "pose_exact": 1,
+      "forward_exact": 1,
+      "up_exact": 1,
+      "valid": 1,
+      "mean_rotation_count": 7,
+      "mean_roll_count": 0,
+      "mean_input_tokens": 399,
+      "mean_output_tokens": 958,
+      "mean_reasoning_tokens": 922,
+      "mean_latency_seconds": 13.435963672993239
+    }
+  ],
+  "contrasts": [
+    {
+      "length": 8,
+      "reference": "global-up",
+      "treatment": "full-24",
+      "primary": true,
+      "n_seeds": 1,
+      "delta": 1,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "p_one_sided": 0.5,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 1,
+      "negative_seeds": 0,
+      "tied_seeds": 0
+    },
+    {
+      "length": 8,
+      "reference": "transport-only",
+      "treatment": "full-24",
+      "primary": false,
+      "n_seeds": 1,
+      "delta": 1,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "p_one_sided": 0.5,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 1,
+      "negative_seeds": 0,
+      "tied_seeds": 0
+    }
+  ],
+  "usage": {
+    "input_tokens": 1267,
+    "output_tokens": 2711,
+    "reasoning_tokens": 2603
+  },
+  "scope": "Exact-odometry one-shot pose composition on seeded corridors; not quest performance or SLAM.",
+  "secondary_tests": "Exploratory; no confirmatory claim from secondary lengths or transport-only control."
+}

@@ -1,0 +1,233 @@
+{
+  "conclusion": "incomplete_no_inference",
+  "completed_trials": 9,
+  "planned_trials": 16,
+  "missing_cases": [
+    "s100-l24-r0-full-24-generic",
+    "s100-l24-r0-full-24-informed",
+    "s100-l24-r0-global-up-generic",
+    "s100-l24-r0-global-up-informed",
+    "s101-l24-r0-full-24-informed",
+    "s103-l24-r0-global-up-generic",
+    "s103-l24-r0-global-up-informed"
+  ],
+  "resolved_models": [
+    "openai/gpt-5.6-luna"
+  ],
+  "model_identity_sources": [
+    "openrouter_response_slug"
+  ],
+  "primary": {
+    "name": "H1_informed",
+    "reference": "global-up-informed",
+    "treatment": "full-24-informed",
+    "primary": true,
+    "length": 24,
+    "n_seeds": 1,
+    "delta": 0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "p_one_sided": 1.0,
+    "p_method": "exact_paired_sign_flip",
+    "bootstrap_samples": 10000,
+    "bootstrap_unit": "seed",
+    "positive_seeds": 0,
+    "negative_seeds": 0,
+    "tied_seeds": 1
+  },
+  "conditions": [
+    {
+      "length": 24,
+      "condition": "full-24-generic",
+      "trials": 3,
+      "orientation_exact": 1,
+      "position_exact": 1,
+      "pose_exact": 1,
+      "forward_exact": 1,
+      "up_exact": 1,
+      "valid": 1,
+      "mean_rotation_count": 28.333333333333332,
+      "mean_roll_count": 8,
+      "mean_input_tokens": 719.6666666666666,
+      "mean_output_tokens": 1457,
+      "mean_reasoning_tokens": 1421.6666666666667,
+      "mean_latency_seconds": 18.769381835329114
+    },
+    {
+      "length": 24,
+      "condition": "full-24-informed",
+      "trials": 2,
+      "orientation_exact": 1,
+      "position_exact": 0.5,
+      "pose_exact": 0.5,
+      "forward_exact": 1,
+      "up_exact": 1,
+      "valid": 1,
+      "mean_rotation_count": 27.5,
+      "mean_roll_count": 8,
+      "mean_input_tokens": 789,
+      "mean_output_tokens": 1132,
+      "mean_reasoning_tokens": 1097,
+      "mean_latency_seconds": 12.041594657501264
+    },
+    {
+      "length": 24,
+      "condition": "global-up-generic",
+      "trials": 2,
+      "orientation_exact": 0.5,
+      "position_exact": 0.5,
+      "pose_exact": 0.5,
+      "forward_exact": 0.5,
+      "up_exact": 0.5,
+      "valid": 1,
+      "mean_rotation_count": 25.5,
+      "mean_roll_count": 5,
+      "mean_input_tokens": 668,
+      "mean_output_tokens": 1052,
+      "mean_reasoning_tokens": 1015.5,
+      "mean_latency_seconds": 12.320853860495845
+    },
+    {
+      "length": 24,
+      "condition": "global-up-informed",
+      "trials": 2,
+      "orientation_exact": 0.5,
+      "position_exact": 0,
+      "pose_exact": 0,
+      "forward_exact": 1,
+      "up_exact": 0.5,
+      "valid": 1,
+      "mean_rotation_count": 25.5,
+      "mean_roll_count": 5,
+      "mean_input_tokens": 821,
+      "mean_output_tokens": 1668.5,
+      "mean_reasoning_tokens": 1633,
+      "mean_latency_seconds": 23.664602696509974
+    }
+  ],
+  "contrasts": [
+    {
+      "name": "H1_informed",
+      "reference": "global-up-informed",
+      "treatment": "full-24-informed",
+      "primary": true,
+      "length": 24,
+      "n_seeds": 1,
+      "delta": 0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 0,
+      "tied_seeds": 1
+    },
+    {
+      "name": "H1_generic",
+      "reference": "global-up-generic",
+      "treatment": "full-24-generic",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 2,
+      "delta": -0.5,
+      "ci95": [
+        -1.0,
+        0.0
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 1,
+      "tied_seeds": 1
+    },
+    {
+      "name": "disclosure_global_up",
+      "reference": "global-up-informed",
+      "treatment": "global-up-generic",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 2,
+      "delta": 0,
+      "ci95": [
+        -1.0,
+        1.0
+      ],
+      "p_one_sided": 0.75,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 1,
+      "negative_seeds": 1,
+      "tied_seeds": 0
+    },
+    {
+      "name": "disclosure_full_24",
+      "reference": "full-24-informed",
+      "treatment": "full-24-generic",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 2,
+      "delta": 0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 0,
+      "tied_seeds": 2
+    },
+    {
+      "name": "disclosure_interaction",
+      "reference": "Global-up disclosure gain",
+      "treatment": "Full-24 disclosure gain",
+      "primary": false,
+      "coefficients": {
+        "global-up-informed": 1,
+        "global-up-generic": -1,
+        "full-24-informed": -1,
+        "full-24-generic": 1
+      },
+      "length": 24,
+      "n_seeds": 1,
+      "delta": 1,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "p_one_sided": 0.5,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 1,
+      "negative_seeds": 0,
+      "tied_seeds": 0
+    }
+  ],
+  "usage": {
+    "input_tokens": 6715,
+    "output_tokens": 12076,
+    "reasoning_tokens": 11756,
+    "cost_usd": 0.0158342
+  },
+  "scope": "Exact-odometry one-shot pose composition on seeded corridors; not quest performance or SLAM.",
+  "secondary_tests": "Exploratory disclosure effects and interaction; not confirmatory H1 evidence.",
+  "abort": {
+    "type": "BackendError",
+    "reason": "Responses transport failed (URLError); no automatic retry",
+    "cause_type": "URLError",
+    "transport_reason_type": "SSLEOFError",
+    "transport_errno": 8
+  }
+}

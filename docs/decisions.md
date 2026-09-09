@@ -1,0 +1,160 @@
+# Décisions d'implémentation du premier lot
+
+La spec v0.3 est la base ; ce document rend explicites les corrections retenues
+après revue. Les valeurs numériques sont des paramètres provisoires.
+
+## Géométrie et conventions
+
+Les coordonnées de départ ne sont jamais exposées par le moteur. Dans les
+fixtures, le départ interne est `(0, 0, 0)`. Le repère initial définit forward=+X,
+left=+Y, up=+Z ; right vaut donc −Y. Une orientation est décrite par ses vecteurs
+forward et up, axes unitaires orthogonaux. Les 24 paires forment exactement le
+groupe des rotations propres du cube.
+
+Les transformations sont définies par leurs effets sur les vecteurs : yaw left
+envoie forward vers left ; pitch up envoie forward vers up ; roll clockwise
+envoie up vers right. Ce dernier est positif au sens de la main droite autour
+de forward, vu en regardant dans le sens du déplacement.
+
+Un couloir contient une suite simple de cellules voisines. Sa longueur est
+`len(cells) - 1`, en déplacements unitaires, et non le nombre de cellules
+incluant les deux extrémités. Deux couloirs peuvent partager une salle endpoint,
+jamais une cellule intérieure ; aucun intérieur ne contient une autre salle.
+Des cellules adjacentes ne créent pas de connexion implicite : les parois et les
+jonctions sont définies par le graphe des couloirs. Le déplacement est une action
+atomique entre salles ; aucune action n'est possible au milieu d'un couloir.
+
+## Événements de twist et inversion
+
+`Twist(segment=i, sign=+1)` désigne un quart de tour horaire à `cells[i+1]`,
+autour de la direction `cells[i+1] - cells[i]`, après le déplacement sur ce
+segment et avant le coude suivant. Plusieurs twists au même segment respectent
+leur ordre dans la liste.
+
+Au retour : parcourir les segments en ordre inverse, s'aligner sur la direction
+inverse, appliquer les twists dans l'ordre inverse **avant** le déplacement,
+avec le **même signe local**. Cela inverse la rotation physique, puisque l'axe
+du déplacement est lui-même inversé. Cette représentation lève l'ambiguïté
+« après une cellule » à un coude ; elle n'est pas équivalente à renverser une
+liste de primitives textuelles.
+
+En Full-24, notons P la composition locale des rotations du passage aller, Q
+celle du retour, sans les rotations de départ, et U le yaw de 180° du demi-tour.
+La convention de composition est `orientation_finale = orientation_entree * P`.
+L'invariant I4 est exactement :
+
+```text
+Q = U * inverse(P) * U
+```
+
+Ainsi, un aller-retour retrouve l'orientation d'entrée, suivie de U, et un nouvel
+aller retrouve exactement la première pose d'arrivée. Les tests couvrent toutes
+les orientations initiales, y compris celles nécessitant une rotation de départ.
+
+## Global-up
+
+Full-24 conserve le transport géométrique et tous les twists. Global-up utilise
+les mêmes cellules et ignore les twists du couloir, puis ajoute les corrections
+nécessaires pour stabiliser l'orientation :
+
+- sur un segment horizontal, up=+Z ;
+- sur un segment vertical de signe s, up=−s × dernier forward horizontal.
+
+Le dernier forward horizontal est récupérable depuis le frame vertical courant :
+`f_prev = -forward.z * up`. Un demi-tour vertical conserve la règle générale de
+départ (deux yaw right), puis ajoute si nécessaire deux rolls pour rétablir
+l'héritage. Les rotations correctives sont toutes présentes dans l'odométrie.
+
+Il existe 4 orientations horizontales et 8 verticales, donc 12 états. La
+stabilisation se fait avant le déplacement sur le segment, pas nécessairement
+après chaque rotation intermédiaire. I4 exprime la réversibilité du transport
+Full-24 ; on ne l'impose pas à une projection stabilisant l'orientation.
+
+Cette ablation compare une orientation stabilisée à un transport libre avec
+twists. Elle ne permet pas à elle seule d'attribuer une différence exclusivement
+aux twists. Les sondes H1 incluent donc un contrôle `transport-only` conservant
+le transport Full-24 et retirant seulement les twists. Les fixtures permettent
+aussi de construire ce contrôle en remplaçant leurs couloirs par des copies
+sans twists.
+
+## Observations et quête
+
+Chaque observation expose landmark, directions locales des sorties, objets et
+événements locaux ; l'inventaire est réinjecté. Les numéros de sorties sont
+réattribués à chaque observation dans l'ordre forward, back, left, right, up,
+down. Ils ne codent ni un nœud cible ni une identité permanente d'arête.
+
+L'odométrie exacte contient chaque quart de tour et chaque distance entière,
+y compris le départ et les corrections Global-up. Topology-Only expose `null`
+pour cette observation de traversée. Les erreurs sont identiques entre modes.
+Le renderer de ce lot utilise un anglais contrôlé, sans paraphrases aléatoires.
+
+Key 1 se ramasse automatiquement à l'entrée dans sa salle. Chest k consomme Key k
+et contient Key k+1 ; le dernier coffre contient l'artefact. Les coffres sont
+numérotés et restent visibles après ouverture. Le départ possède un landmark
+ordinaire du même type que les autres salles, sans marqueur « départ ». Cela
+permet sa reconnaissance dans la condition à aliasing faible.
+
+## Rappel, budgets et homing
+
+L'unité de `l_i` et `p_i` est le mouvement entre deux salles, indépendamment de la
+longueur géométrique. Le nombre d'unités parcourues est reporté séparément. Cela
+évite qu'un choix de routage change la valeur d'une action de navigation ; sa
+complexité d'odométrie reste visible dans la distribution des longueurs.
+
+Un événement naît lors de l'acquisition de Key k si Chest k avait déjà été observé
+avant cette acquisition. Un coffre vu pour la première fois dans la salle où
+sa clé vient d'être ramassée ne constitue pas une rencontre anticipée. Le
+déplacement qui a permis l'acquisition appartient au graphe connu mais ne compte
+pas dans `p_i` : le rappel commence depuis la position d'acquisition.
+
+`l_i` est figé sur les arêtes traversées. `observed_oracle_shortest` est calculé
+sur les arêtes incidentes aux salles observées, avec leurs destinations internes :
+c'est une borne inférieure oracle réservée à l'évaluateur, pas une information
+prétendument disponible à l'agent.
+
+Le budget d'actions est `ceil(beta * l_i) + 1`, avec beta=3 par défaut. Les
+déplacements, ouvertures et erreurs consomment tous ce budget. L'action qui
+acquiert la clé est exclue. Une ouverture lors de la dernière action autorisée
+réussit. Sinon, l'événement expire après cette action ; une ouverture tardive peut
+faire progresser la quête, mais ne répare pas le score de rappel. Les événements
+actifs à la fin de l'épisode deviennent des échecs. Un rapport en cours
+d'épisode est provisoire et indique explicitement le nombre d'événements actifs.
+
+RecallSPL suit la moyenne par événement avec succès dans le budget. Pour une
+cible déjà sur place (`l_i=0`), une ouverture sans déplacement vaut 1 et toute
+excursion vaut 0. Aucun événement (`N=0`) donne des métriques `null`. La
+complétion de quête et le nombre d'événements sont systématiquement reportés.
+
+`micro_path_ratio` est littéralement `sum(l_i) / sum(p_i)` sur tous les événements,
+échecs compris, avec `p_i` arrêté à la clôture de l'événement. Il vaut `null` si
+le dénominateur est nul et peut dépasser 1 lorsqu'un raccourci est découvert
+après l'acquisition de la clé. Ce ratio descriptif ne remplace pas RecallSPL.
+
+HomingSPL utilise le plus court chemin sur le graphe complet, figé à l'acquisition
+de l'artefact, et les mouvements ultérieurs. Seule une déclaration au départ
+réussit ; une mauvaise déclaration termine l'épisode. Une déclaration avant
+l'artefact est une action invalide. Le budget global inclut `open` et
+`declare_home`. Une déclaration correcte sur la dernière action autorisée réussit.
+
+## Mémoire et périmètre expérimental
+
+Le scratchpad est limité en points de code Unicode, sans estimation de tokens.
+Le dépassement lève une erreur et préserve le contenu précédent. Le contexte
+contient le système, l'inventaire, l'observation courante, les K dernières paires
+action/observation et le scratchpad. Aucun champ de raisonnement intermédiaire
+n'est conservé avec l'action.
+
+Le runner LLM ajouté au lot H1 applique ces règles : chaque réponse, même
+mal formée ou dépassant le scratchpad, consomme son appel d'inférence et une
+action. Un dépassement préserve l'ancien scratchpad. Il journalise prompt,
+configuration, sorties visibles, usages disponibles et état de l'environnement.
+Les garanties exactes des adaptateurs et le protocole d'inférence H1 sont
+décrits dans [h1-protocol.md](h1-protocol.md). Les contrôles mécaniques restent
+distincts des mesures sur modèles authentifiés.
+
+Les seuils mean≤6 et max≤12 déplacements unitaires sont vérifiés pour les fixtures.
+Ils ne sont pas imposés à tous les mondes manuels : aucun générateur de seeds
+n'est encore présent. Le bruit d'odométrie et l'aliasing fort restent hors de ce
+lot. Les micro-environnements valident la mécanique ; ils ne constituent pas
+seuls un critère d'arrêt de H1.

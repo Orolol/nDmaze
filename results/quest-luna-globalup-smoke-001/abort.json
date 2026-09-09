@@ -1,0 +1,4 @@
+{
+  "type": "BackendError",
+  "reason": "Responses transport failed (URLError); no automatic retry"
+}

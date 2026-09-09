@@ -1,0 +1,56 @@
+{
+  "conclusion": "incomplete_no_inference",
+  "completed_trials": 0,
+  "planned_trials": 3,
+  "missing_cases": [
+    "s0-l8-r0-full-24",
+    "s0-l8-r0-global-up",
+    "s0-l8-r0-transport-only"
+  ],
+  "resolved_models": [],
+  "model_identity_sources": [],
+  "primary": {
+    "length": 8,
+    "reference": "global-up",
+    "treatment": "full-24",
+    "primary": true,
+    "n_seeds": 0,
+    "delta": null,
+    "ci95": null,
+    "p_one_sided": null
+  },
+  "conditions": [],
+  "contrasts": [
+    {
+      "length": 8,
+      "reference": "global-up",
+      "treatment": "full-24",
+      "primary": true,
+      "n_seeds": 0,
+      "delta": null,
+      "ci95": null,
+      "p_one_sided": null
+    },
+    {
+      "length": 8,
+      "reference": "transport-only",
+      "treatment": "full-24",
+      "primary": false,
+      "n_seeds": 0,
+      "delta": null,
+      "ci95": null,
+      "p_one_sided": null
+    }
+  ],
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "reasoning_tokens": null
+  },
+  "scope": "Exact-odometry one-shot pose composition on seeded corridors; not quest performance or SLAM.",
+  "secondary_tests": "Exploratory; no confirmatory claim from secondary lengths or transport-only control.",
+  "abort": {
+    "type": "BackendError",
+    "reason": "Responses endpoint returned HTTP 429 (credit_balance_exhausted); no automatic retry"
+  }
+}
