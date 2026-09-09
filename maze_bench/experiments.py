@@ -91,11 +91,12 @@ def resume_probes(source: Path, backend: Backend, directory: Path, *, max_calls:
     if original["backend"] != backend.metadata():
         raise ValueError("Resume requires identical backend, model and generation settings")
     current_sources = source_manifest()
-    # The recovery/CLI implementation can evolve; stimulus, scoring and adapter
-    # code must match exactly, so recovery cannot introduce a new condition.
-    for name, expected_hash in original["source_files"].items():
-        if name not in {"experiments.py", "h1.py"} and current_sources.get(name) != expected_hash:
-            raise ValueError(f"Resume refused: experimental source changed ({name})")
+    # Same rule as the multi-turn runner: every experimental source must be
+    # byte-identical, so a recovery can never introduce a new condition.
+    if original["source_files"] != current_sources:
+        changed = sorted(name for name in set(original["source_files"]) | set(current_sources)
+                         if original["source_files"].get(name) != current_sources.get(name))
+        raise ValueError(f"Resume refused: experimental source changed ({', '.join(changed)})")
     if original["python_version"] != platform.python_version():
         raise ValueError("Resume requires the same Python version")
     path = source / "trials.jsonl"

@@ -94,3 +94,25 @@ Le contraste ne mesure donc pas à lui seul l'avantage informationnel de cette
 contrainte. Tester explicitement cette distinction dans un protocole v2, puis
 figer de nouvelles seeds et répétitions, est une prochaine étape raisonnable.
 Elle ne modifierait pas rétrospectivement le verdict de ce pilote.
+
+## Note a posteriori sur le témoin transport-only
+
+Ajoutée le 2026-09-09 lors de la revue du dépôt, sans nouvel appel ni
+modification des données. Cette observation était visible dans le rapport
+mais n'avait pas été commentée.
+
+À 24 déplacements, le témoin transport-only (transport libre du frame, aucun
+twist) obtient 5/12 en orientation exacte contre 12/12 en Full-24, sur les
+mêmes cellules : 0 seed en faveur du témoin, 7 contre, 5 à égalité. Selon le
+test apparié du protocole, appliqué ici hors préenregistrement, p ≈ 0,008.
+Retirer toutes les rotations de roll a donc dégradé la performance, ce
+qu'aucune hypothèse du projet ne prédit.
+
+Trois lectures restent possibles et ne sont pas départagées par ces données :
+bruit d'échantillonnage à 12 seeds ; effet de format du texte, les trajectoires
+transport-only étant plus courtes (18,6 rotations contre 27,1) avec des
+segments droits plus longs ; interaction entre la présence de rolls et la
+stratégie de calcul du modèle. Avec la chute de 28 points observée en v2
+lorsqu'on explicite la règle Global-up, cela suggère que la sensibilité du
+modèle à la formulation domine le facteur géométrique recherché. Cette note
+est descriptive ; elle ne modifie pas le verdict du pilote.

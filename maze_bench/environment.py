@@ -218,8 +218,9 @@ class MazeEnvironment:
             "done": self.done,
             "outcome": self.outcome,
             "quest_completion": len(self.opened_chests) / self.world.chest_count,
+            # Like recall metrics, homing is null (not 0) when no homing phase ever started.
             "homing_spl": (spl(self.outcome == "success", self.homing_shortest, self.homing_travelled)
-                           if self.homing_shortest is not None else 0.0),
+                           if self.homing_shortest is not None else None),
             "homing_shortest": self.homing_shortest,
             "homing_travelled": self.homing_travelled,
             "corridors": self.world.corridor_stats(),

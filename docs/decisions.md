@@ -158,3 +158,26 @@ Ils ne sont pas imposés à tous les mondes manuels : aucun générateur de seed
 n'est encore présent. Le bruit d'odométrie et l'aliasing fort restent hors de ce
 lot. Les micro-environnements valident la mécanique ; ils ne constituent pas
 seuls un critère d'arrêt de H1.
+
+## Révisions du 2026-09-09
+
+**Le générateur procédural n'est plus conditionné à H1.** Le critère d'arrêt
+initial faisait dépendre la construction du générateur d'une pénalité Full-24
+démontrée. Or les quatre pilotes étaient sous-puissants (voir
+[RESULTS.md](RESULTS.md)), et un benchmark de navigation à mémoire bornée reste
+utile que cette pénalité existe ou non. H1 reste une hypothèse ouverte, testée
+par le [protocole v5](roll-timing-v5-protocol.md) à puissance fixée ; le
+générateur peut avancer en parallèle.
+
+**Taille d'échantillon.** Tout nouveau protocole fixe un effet minimal
+d'intérêt et vérifie la puissance de sa règle de décision avec
+`python -m maze_bench.power` avant les appels.
+
+**Homing sans artefact vaut `null`.** `homing_spl` suit désormais la même
+convention que les métriques de rappel : `null` quand aucune phase de homing
+n'a commencé, 0 quand elle a échoué. Les rapports de quête antérieurs
+affichent 0,0 dans le premier cas.
+
+**Reprise à code identique.** `resume` des sondes exige maintenant, comme le
+runner multi-tours, que tous les fichiers sources soient identiques au
+manifeste source. L'exemption de `experiments.py` et `h1.py` est supprimée.
