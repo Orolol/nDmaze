@@ -1,0 +1,142 @@
+{
+  "conclusion": "development_only_no_confirmatory_inference",
+  "completed_trials": 4,
+  "planned_trials": 4,
+  "missing_cases": [],
+  "resolved_models": [
+    "openai/gpt-5.6-luna"
+  ],
+  "model_identity_sources": [
+    "openrouter_response_slug"
+  ],
+  "primary": {
+    "name": "dimension_pose",
+    "reference": "d3",
+    "treatment": "d4",
+    "metric": "pose_exact",
+    "primary": true,
+    "length": 24,
+    "n_seeds": 2,
+    "delta": -0.5,
+    "ci95": [
+      -1.0,
+      0.0
+    ],
+    "p_one_sided": 1.0,
+    "p_method": "exact_paired_sign_flip",
+    "bootstrap_samples": 10000,
+    "bootstrap_unit": "seed",
+    "positive_seeds": 0,
+    "negative_seeds": 1,
+    "tied_seeds": 1
+  },
+  "conditions": [
+    {
+      "length": 24,
+      "condition": "d3",
+      "trials": 2,
+      "orientation_exact": 0,
+      "position_exact": 0,
+      "pose_exact": 0,
+      "forward_exact": 0,
+      "up_exact": 0,
+      "valid": 1,
+      "mean_rotation_count": 18,
+      "mean_roll_count": 8.5,
+      "mean_input_tokens": 692,
+      "mean_output_tokens": 1501.5,
+      "mean_reasoning_tokens": 1458,
+      "mean_latency_seconds": 13.193199072004063
+    },
+    {
+      "length": 24,
+      "condition": "d4",
+      "trials": 2,
+      "orientation_exact": 1,
+      "position_exact": 0.5,
+      "pose_exact": 0.5,
+      "forward_exact": 1,
+      "up_exact": 1,
+      "valid": 1,
+      "mean_rotation_count": 17.5,
+      "mean_roll_count": 8.5,
+      "mean_input_tokens": 719,
+      "mean_output_tokens": 1613.5,
+      "mean_reasoning_tokens": 1552,
+      "mean_latency_seconds": 15.605782744496537
+    }
+  ],
+  "contrasts": [
+    {
+      "name": "dimension_pose",
+      "reference": "d3",
+      "treatment": "d4",
+      "metric": "pose_exact",
+      "primary": true,
+      "length": 24,
+      "n_seeds": 2,
+      "delta": -0.5,
+      "ci95": [
+        -1.0,
+        0.0
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 1,
+      "tied_seeds": 1
+    },
+    {
+      "name": "dimension_orientation",
+      "reference": "d3",
+      "treatment": "d4",
+      "metric": "orientation_exact",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 2,
+      "delta": -1,
+      "ci95": [
+        -1.0,
+        -1.0
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 2,
+      "tied_seeds": 0
+    },
+    {
+      "name": "dimension_position",
+      "reference": "d3",
+      "treatment": "d4",
+      "metric": "position_exact",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 2,
+      "delta": -0.5,
+      "ci95": [
+        -1.0,
+        0.0
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 1,
+      "tied_seeds": 1
+    }
+  ],
+  "usage": {
+    "input_tokens": 2822,
+    "output_tokens": 6230,
+    "reasoning_tokens": 6020,
+    "cost_usd": 0.0080404
+  },
+  "scope": "One-shot pose composition on self-avoiding walks in Z^3 versus Z^4 with one uniform rotation language; not H1, navigation or memory capacity.",
+  "secondary_tests": "Exploratory, uncorrected; no H1 verdict from this diagnostic."
+}

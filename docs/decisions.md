@@ -188,3 +188,21 @@ Le placement de la quête est une heuristique documentée dans
 [generator.md](generator.md) ; la sélection des seeds n'utilise que la
 baseline mécanique, jamais un score de modèle, et liste toutes les seeds
 parcourues avec leur motif.
+
+**Géométrie à n dimensions (2026-09-09).** `geometry.py` reste le moteur 3D
+du labyrinthe : `Orientation` (forward, up) et le produit vectoriel n'existent
+qu'en dimension 3. `ndgeometry.py` représente une orientation de Z^n par un
+repère complet, une matrice de permutation signée de déterminant +1, et une
+rotation élémentaire par un quart de tour dans un plan du repère courant
+(« envoyer l'axe i vers l'axe j »). Le groupe a 2^(n−1)·n! éléments, vérifié
+par clôture (24 en 3D, 192 en 4D). La correspondance avec le moteur 3D est
+testée sur les 24 orientations et 6 rotations : yaw = plan (forward, left),
+pitch = (forward, up), roll = (left, up). Aucun code 3D n'est modifié ; le
+protocole [nd-pose-v1](nd-pose-v1-protocol.md) se branche par le nom du
+scorer et du type de cas dans le manifeste, et les runs antérieurs restent
+recalculables à l'identique.
+
+**Langage de rotation uniforme pour les sondes de dimension.** Le bras 3D des
+sondes de dimension n'utilise pas yaw/pitch/roll mais le même langage
+générique que le bras 4D, pour que la dimension soit le seul facteur qui
+change. Il n'est donc comparable aux pilotes v1 à v5 que descriptivement.

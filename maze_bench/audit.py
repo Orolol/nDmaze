@@ -6,6 +6,7 @@ Usage: python -m maze_bench.audit results/run-directory
 import argparse
 import json
 from pathlib import Path
+import re
 
 from .experiments import load_probe_report
 from .probes import digest
@@ -38,6 +39,26 @@ def reference_pose(trajectory: str) -> dict:
     return {"position": list(position), "forward": list(f), "up": list(up)}
 
 
+ND_TURN = re.compile(r"You rotate by a quarter-turn, sending your (forward|left|up|ana) toward your (forward|left|up|ana)\.")
+ND_MOVE = re.compile(r"You travel forward for ([1-9][0-9]*) units?\.")
+
+
+def nd_reference_pose(trajectory: str, dimension: int) -> dict:
+    """Independent n-axis transport; no engine Frame/nd_integrate/nd_parse."""
+    names = ("forward", "left", "up", "ana")[:dimension]
+    axes = [[int(k == m) for m in range(dimension)] for k in range(dimension)]
+    position = [0] * dimension
+    for line in trajectory.split("\n"):
+        if turn := ND_TURN.fullmatch(line):
+            source, target = names.index(turn[1]), names.index(turn[2])
+            axes[source], axes[target] = axes[target], [-value for value in axes[source]]
+        elif move := ND_MOVE.fullmatch(line):
+            position = [a + int(move[1]) * b for a, b in zip(position, axes[0], strict=True)]
+        else:
+            raise ValueError(f"Unreadable trajectory line: {line!r}")
+    return {"position": position, **dict(zip(names, axes, strict=True))}
+
+
 def read_rows(directory: Path) -> list[dict]:
     path = directory / "trials.jsonl"
     return [json.loads(line) for line in path.read_text().splitlines() if line] if path.exists() else []
@@ -46,14 +67,21 @@ def read_rows(directory: Path) -> list[dict]:
 def audit_run(directory: Path) -> dict:
     manifest, report = load_probe_report(directory)
     timing_pairs = None
-    if manifest["protocol"].get("version") == "roll-timing-v4":
+    version = manifest["protocol"].get("version")
+    if version == "roll-timing-v4":
         from .timing import audit_timing_manifest
         timing_pairs = audit_timing_manifest(manifest)
+    dimension_blocks = None
+    if version == "nd-pose-v1":
+        from .ndprobes import audit_nd_manifest
+        dimension_blocks = audit_nd_manifest(manifest)
     cases = manifest["cases"]
     if len({case["id"] for case in cases}) != len(cases) or len(cases) != manifest["protocol"]["planned_calls"]:
         raise ValueError("Duplicate case IDs or inconsistent planned count")
     for case in cases:
-        if reference_pose(case["trajectory"]) != case["expected"]:
+        reference = (nd_reference_pose(case["trajectory"], case["dimension"]) if version == "nd-pose-v1"
+                     else reference_pose(case["trajectory"]))
+        if reference != case["expected"]:
             raise ValueError(f"Independent pose reference disagrees: {case['id']}")
     rows = read_rows(directory)
     response_ids = [row["completion"].get("response_id") for row in rows]
@@ -86,6 +114,7 @@ def audit_run(directory: Path) -> dict:
     if report_matches is False:
         raise ValueError("Saved report disagrees with recalculation from the raw responses")
     return {**({"matched_timing_pairs": timing_pairs} if timing_pairs is not None else {}),
+            **({"matched_dimension_blocks": dimension_blocks} if dimension_blocks is not None else {}),
             "status": "passed", "planned_cases": len(cases), "received_responses": len(rows),
             "complete": report["completed_trials"] == report["planned_trials"],
             "independent_expected_poses": len(cases), "recovery_chain": chain,

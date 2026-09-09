@@ -156,6 +156,28 @@ d'opérations. Développement technique : `--split dev --seed-start 300 --seeds 
 --repeats 1` (6 réponses). La commande `resume` existante conserve toutes les
 réponses reçues, même fausses, après une interruption d'infrastructure.
 
+### Sondes de dimension Z³ / Z⁴ (`nd-v1`)
+
+La même tâche de pose dans Z³ et dans Z⁴, avec un seul langage de rotation
+(« sending your A toward your B ») et une marche auto-évitante dont les pas de
+rotation sont partagés entre les deux bras d'une seed. Le bras `d4` a 192
+orientations et 12 rotations élémentaires, dont trois impliquent le quatrième
+axe `ana`/`kata`. Protocole : [nd-pose-v1-protocol.md](nd-pose-v1-protocol.md).
+Géométrie n-D : `maze_bench/ndgeometry.py` (repères en permutations signées,
+pont exact vers `geometry.py` pour n = 3).
+
+```sh
+python -m maze_bench.h1 run --protocol nd-v1 --backend exact --output results/my-nd-control
+python -m maze_bench.h1 run --protocol nd-v1 --backend ignore-roll --output results/my-nd-ignore-twist
+python -m maze_bench.h1 run --protocol nd-v1 --backend openrouter --model openai/gpt-5.6-luna --reasoning-effort medium --concurrency 8 --transport-retries 2 --output results/my-nd-test
+python -m maze_bench.audit results/my-nd-test
+```
+
+Avec `nd-v1`, `--backend ignore-roll` ignore tous les twists (rotations sans
+forward), pas seulement les rolls. Les seeds de test sont ≥ 60000 ; les seeds
+de développement restent < 10000. L'audit recalcule chaque pose attendue par
+un intégrateur n-D indépendant et reconstruit le plan.
+
 Contrôles sans réseau (choisir un nouveau répertoire à chaque exécution) :
 
 ```sh

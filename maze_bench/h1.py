@@ -15,6 +15,7 @@ from .experiments import load_probe_report, resume_probes, run_probes
 from .generator import generate_world
 from .llm_runner import MemoryConfig, run_llm_episode
 from .micro import SCENARIOS, micro_world
+from .ndprobes import NdExactBackend, NdPlan
 from .probes import ProbePlan
 from .timing import TimingPlan
 from .resilience import TransportRetryBackend
@@ -32,7 +33,7 @@ def csv_ints(value: str) -> tuple[int, ...]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("plan", "run", "resume", "analyze", "quest"))
-    parser.add_argument("--protocol", choices=("pose-v1", "disclosure-v2", "timing-v4"), default="pose-v1")
+    parser.add_argument("--protocol", choices=("pose-v1", "disclosure-v2", "timing-v4", "nd-v1"), default="pose-v1")
     parser.add_argument("--backend", choices=("exact", "ignore-roll", "openai", "openrouter", "codex"), default="exact")
     parser.add_argument("--model", default=os.environ.get("OPENAI_MODEL"))
     parser.add_argument("--reasoning-effort", default="low")
@@ -70,7 +71,8 @@ def main(argv: list[str] | None = None) -> int:
             manifest, report = load_probe_report(args.output)
             print(report_markdown(report, manifest))
             return 0
-        plan_type = {"pose-v1": ProbePlan, "disclosure-v2": AblationPlan, "timing-v4": TimingPlan}[args.protocol]
+        plan_type = {"pose-v1": ProbePlan, "disclosure-v2": AblationPlan, "timing-v4": TimingPlan,
+                     "nd-v1": NdPlan}[args.protocol]
         defaults = plan_type()
         seed_start = args.seed_start if args.seed_start is not None else defaults.seeds[0]
         n_seeds = args.seeds if args.seeds is not None else len(defaults.seeds)
@@ -103,6 +105,8 @@ def main(argv: list[str] | None = None) -> int:
                 backend = OpenAIResponsesBackend(config,
                     base_url=args.base_url or os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1"),
                     api_key_env=args.api_key_env)
+        elif args.protocol == "nd-v1":
+            backend = NdExactBackend(ignore_twists=args.backend == "ignore-roll")
         else:
             backend = ExactProbeBackend(ignore_roll=args.backend == "ignore-roll")
         if args.transport_retries:

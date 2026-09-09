@@ -1,0 +1,142 @@
+{
+  "conclusion": "mechanical_control_not_H1_evidence",
+  "completed_trials": 400,
+  "planned_trials": 400,
+  "missing_cases": [],
+  "resolved_models": [
+    "nd-exact-integrator"
+  ],
+  "model_identity_sources": [
+    "provider_response"
+  ],
+  "primary": {
+    "name": "dimension_pose",
+    "reference": "d3",
+    "treatment": "d4",
+    "metric": "pose_exact",
+    "primary": true,
+    "length": 24,
+    "n_seeds": 100,
+    "delta": 0,
+    "ci95": [
+      0.0,
+      0.0
+    ],
+    "p_one_sided": 1.0,
+    "p_method": "exact_paired_sign_flip",
+    "bootstrap_samples": 10000,
+    "bootstrap_unit": "seed",
+    "positive_seeds": 0,
+    "negative_seeds": 0,
+    "tied_seeds": 100
+  },
+  "conditions": [
+    {
+      "length": 24,
+      "condition": "d3",
+      "trials": 200,
+      "orientation_exact": 1,
+      "position_exact": 1,
+      "pose_exact": 1,
+      "forward_exact": 1,
+      "up_exact": 1,
+      "valid": 1,
+      "mean_rotation_count": 20.72,
+      "mean_roll_count": 8.34,
+      "mean_input_tokens": null,
+      "mean_output_tokens": null,
+      "mean_reasoning_tokens": null,
+      "mean_latency_seconds": 0
+    },
+    {
+      "length": 24,
+      "condition": "d4",
+      "trials": 200,
+      "orientation_exact": 1,
+      "position_exact": 1,
+      "pose_exact": 1,
+      "forward_exact": 1,
+      "up_exact": 1,
+      "valid": 1,
+      "mean_rotation_count": 20.7,
+      "mean_roll_count": 8.34,
+      "mean_input_tokens": null,
+      "mean_output_tokens": null,
+      "mean_reasoning_tokens": null,
+      "mean_latency_seconds": 0
+    }
+  ],
+  "contrasts": [
+    {
+      "name": "dimension_pose",
+      "reference": "d3",
+      "treatment": "d4",
+      "metric": "pose_exact",
+      "primary": true,
+      "length": 24,
+      "n_seeds": 100,
+      "delta": 0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 0,
+      "tied_seeds": 100
+    },
+    {
+      "name": "dimension_orientation",
+      "reference": "d3",
+      "treatment": "d4",
+      "metric": "orientation_exact",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 100,
+      "delta": 0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 0,
+      "tied_seeds": 100
+    },
+    {
+      "name": "dimension_position",
+      "reference": "d3",
+      "treatment": "d4",
+      "metric": "position_exact",
+      "primary": false,
+      "length": 24,
+      "n_seeds": 100,
+      "delta": 0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "p_one_sided": 1.0,
+      "p_method": "exact_paired_sign_flip",
+      "bootstrap_samples": 10000,
+      "bootstrap_unit": "seed",
+      "positive_seeds": 0,
+      "negative_seeds": 0,
+      "tied_seeds": 100
+    }
+  ],
+  "usage": {
+    "input_tokens": null,
+    "output_tokens": null,
+    "reasoning_tokens": null,
+    "cost_usd": null
+  },
+  "scope": "One-shot pose composition on self-avoiding walks in Z^3 versus Z^4 with one uniform rotation language; not H1, navigation or memory capacity.",
+  "secondary_tests": "Exploratory, uncorrected; no H1 verdict from this diagnostic."
+}

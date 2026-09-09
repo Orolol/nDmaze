@@ -8,8 +8,8 @@ from pathlib import Path
 import platform
 
 from . import __version__
-from .analysis import analyze_probes, report_markdown
-from .probes import POSE_PROMPT, POSE_SCHEMA, ProbeCase, ProbePlan, digest, score_pose
+from .analysis import analyze_probes, report_markdown, scorer_for
+from .probes import POSE_PROMPT, POSE_SCHEMA, ProbeCase, ProbePlan, digest
 from .providers import Backend, BackendError
 from .renderer import RENDERER_VERSION
 
@@ -106,6 +106,9 @@ def resume_probes(source: Path, backend: Backend, directory: Path, *, max_calls:
     if original["protocol"].get("case_type") == "ablation":
         from .ablation import AblationCase
         case_type = AblationCase
+    elif original["protocol"].get("case_type") == "nd":
+        from .ndprobes import NdCase
+        case_type = NdCase
     cases = [case_type(**{field.name: case[field.name] for field in fields(case_type)})
              for case in original["cases"] if case["id"] not in completed]
     if len(cases) > max_calls:
@@ -128,10 +131,11 @@ def execute_probes(manifest, cases, backend, directory, concurrency, progress, i
     journal = Journal(directory, manifest)
     for row in inherited:
         journal.append(row)
+    score = scorer_for(manifest["protocol"])
     abort = None
     try:
         for index, (case, completion) in enumerate(complete_cases(cases, backend, concurrency), 1):
-            scores = score_pose(completion.text if completion.status == "completed" else "", case.expected)
+            scores = score(completion.text if completion.status == "completed" else "", case.expected)
             journal.append({"case_id": case.id, "recorded_at": datetime.now(timezone.utc).isoformat(),
                             "request": {"system": getattr(case, "system_input", POSE_PROMPT), "user": case.user_input},
                             "completion": completion.record(), "scores": scores})
@@ -152,12 +156,14 @@ def execute_probes(manifest, cases, backend, directory, concurrency, progress, i
 def complete_cases(cases, backend: Backend, concurrency: int):
     if concurrency == 1:
         for case in cases:
-            yield case, backend.complete(getattr(case, "system_input", POSE_PROMPT), case.user_input, POSE_SCHEMA)
+            yield case, backend.complete(getattr(case, "system_input", POSE_PROMPT), case.user_input,
+                                         getattr(case, "response_schema", POSE_SCHEMA))
         return
     # Cancel queued work on failure, but journal already running successful calls.
     # No failed request is retried and the final report remains incomplete.
     with ThreadPoolExecutor(max_workers=concurrency) as executor:
-        futures = {executor.submit(backend.complete, getattr(case, "system_input", POSE_PROMPT), case.user_input, POSE_SCHEMA): case
+        futures = {executor.submit(backend.complete, getattr(case, "system_input", POSE_PROMPT), case.user_input,
+                                   getattr(case, "response_schema", POSE_SCHEMA)): case
                    for case in cases}
         failure = None
         for future in as_completed(futures):

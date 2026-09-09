@@ -7,6 +7,22 @@ from statistics import mean
 
 from .probes import digest, score_pose
 
+INFERENCE_LABELS = {
+    "roll_timing_not_original_H1": ("roll_timing_effect_supported_not_original_H1",
+                                    "roll_timing_effect_not_established"),
+    "dimension_not_original_H1": ("dimension_effect_supported_not_original_H1",
+                                  "dimension_effect_not_established"),
+}
+DEFAULT_LABELS = ("H1_supported_for_this_model_and_protocol", "H1_not_established_by_this_experiment")
+
+
+def scorer_for(protocol: dict):
+    """The frozen protocol names its scorer; rescoring at analysis uses the same one."""
+    if protocol.get("scorer") == "nd-pose":
+        from .ndprobes import score_nd_pose
+        return score_nd_pose
+    return score_pose
+
 
 def quantile(values: list[float], probability: float) -> float:
     ordered = sorted(values)
@@ -54,6 +70,7 @@ def analyze_probes(manifest: dict, rows: list[dict]) -> dict:
     seed_scores = defaultdict(list)
     resolved_models = set()
     identity_sources = set()
+    score_pose = scorer_for(protocol)
     for key, row in by_id.items():
         case = planned[key]
         completion = row["completion"]
@@ -112,14 +129,10 @@ def analyze_probes(manifest: dict, rows: list[dict]) -> dict:
         conclusion = "development_only_no_confirmatory_inference"
     elif primary["n_seeds"] < protocol["minimum_seeds_for_inference"]:
         conclusion = "insufficient_seeds_no_inference"
-    elif primary["ci95"][0] > 0 and primary["p_one_sided"] <= .05:
-        conclusion = ("roll_timing_effect_supported_not_original_H1" if
-                      protocol.get("inference_target") == "roll_timing_not_original_H1" else
-                      "H1_supported_for_this_model_and_protocol")
     else:
-        conclusion = ("roll_timing_effect_not_established" if
-                      protocol.get("inference_target") == "roll_timing_not_original_H1" else
-                      "H1_not_established_by_this_experiment")
+        supported, not_established = INFERENCE_LABELS.get(protocol.get("inference_target"), DEFAULT_LABELS)
+        conclusion = (supported if primary["ci95"][0] > 0 and primary["p_one_sided"] <= .05
+                      else not_established)
     usage = {}
     for field in ("input_tokens", "output_tokens", "reasoning_tokens", "cost_usd"):
         values = [row["completion"].get(field) for row in rows]
@@ -136,6 +149,9 @@ def report_markdown(report: dict, manifest: dict) -> str:
     if manifest["protocol"].get("version") == "roll-timing-v4":
         from .timing import timing_markdown
         return timing_markdown(report, manifest)
+    if manifest["protocol"].get("version") == "nd-pose-v1":
+        from .ndprobes import nd_markdown
+        return nd_markdown(report, manifest)
     lines = ["# H1 — rapport de sondes de pose", "", f"Conclusion : `{report['conclusion']}`.", "",
              f"Appels terminés : {report['completed_trials']} / {report['planned_trials']}.",
              f"Identifiant(s) de modèle : {', '.join(report['resolved_models']) or 'aucun'}.",

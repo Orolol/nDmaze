@@ -24,9 +24,11 @@ seule clé depuis `.env` (voir `.env.example`) ; aucune clé n'est journalisée.
 - `maze_bench/` : rotations entières du cube, couloirs avec twists réversibles,
   Global-up avec stabilisation explicite, renderer anglais exact et parser
   strict, environnement de quête, métriques, mémoire bornée, runners LLM,
-  protocoles de sondes v1 à v5, audit en lecture seule, simulation de puissance
-  et [générateur procédural de mondes](docs/generator.md) avec sélection
-  auditable des seeds.
+  protocoles de sondes v1 à v5, audit en lecture seule, simulation de puissance,
+  [générateur procédural de mondes](docs/generator.md) avec sélection
+  auditable des seeds, et géométrie à n dimensions (`ndgeometry.py`, repères en
+  permutations signées, 192 orientations en 4D) avec les
+  [sondes de dimension Z³ / Z⁴](docs/nd-pose-v1-protocol.md).
 - `tests/` : invariants géométriques sur les 24 orientations, environnement,
   sondes, reprise, audit, garde-fous contre les fuites de vérité terrain.
 - `docs/` : [décisions d'implémentation](docs/decisions.md), protocoles et
