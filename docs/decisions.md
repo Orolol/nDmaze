@@ -181,3 +181,10 @@ affichent 0,0 dans le premier cas.
 **Reprise à code identique.** `resume` des sondes exige maintenant, comme le
 runner multi-tours, que tous les fichiers sources soient identiques au
 manifeste source. L'exemption de `experiments.py` et `h1.py` est supprimée.
+
+**Générateur procédural (2026-09-09).** Les mondes générés respectent les
+mêmes validations que les fixtures, plus les seuils mean ≤ 6 et max ≤ 12.
+Le placement de la quête est une heuristique documentée dans
+[generator.md](generator.md) ; la sélection des seeds n'utilise que la
+baseline mécanique, jamais un score de modèle, et liste toutes les seeds
+parcourues avec leur motif.

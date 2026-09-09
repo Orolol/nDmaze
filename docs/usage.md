@@ -53,6 +53,13 @@ En fin d'épisode, un rapport séparé est destiné à l'évaluateur.
 Options principales : `--step-budget 200`, `--recall-beta 3`,
 `--odometry topology-only`, `--scenario twisted-cube|bent-return`.
 
+## Mondes générés
+
+`--seed N` sur `baseline` et `play` remplace la fixture par un monde procédural
+déterministe (voir [generator.md](generator.md)). `python -m maze_bench.generate
+show --seed N` affiche sa description complète et le résultat de la baseline ;
+`select` produit une liste auditable de seeds acceptées et rejetées.
+
 ## Ce qui est implémenté
 
 - Rotations entières du cube, orientation initiale forward=+X, left=+Y, up=+Z.

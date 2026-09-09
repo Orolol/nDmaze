@@ -12,6 +12,7 @@ python -m maze_bench demo --matrix      # rejeu de vérification du moteur
 python -m maze_bench baseline --matrix  # agent déterministe à carte exacte
 python -m maze_bench play --orientation full-24 --odometry exact
 python -m maze_bench.power              # puissance simulée de la règle de décision
+python -m maze_bench.generate show --seed 7   # monde procédural validé, avec baseline
 ```
 
 Le [mode d'emploi](docs/usage.md) décrit toutes les commandes, l'API minimale,
@@ -23,7 +24,9 @@ seule clé depuis `.env` (voir `.env.example`) ; aucune clé n'est journalisée.
 - `maze_bench/` : rotations entières du cube, couloirs avec twists réversibles,
   Global-up avec stabilisation explicite, renderer anglais exact et parser
   strict, environnement de quête, métriques, mémoire bornée, runners LLM,
-  protocoles de sondes v1 à v4, audit en lecture seule et simulation de puissance.
+  protocoles de sondes v1 à v5, audit en lecture seule, simulation de puissance
+  et [générateur procédural de mondes](docs/generator.md) avec sélection
+  auditable des seeds.
 - `tests/` : invariants géométriques sur les 24 orientations, environnement,
   sondes, reprise, audit, garde-fous contre les fuites de vérité terrain.
 - `docs/` : [décisions d'implémentation](docs/decisions.md), protocoles et
@@ -52,7 +55,6 @@ Global-up / Full-24 existe ou non (voir [décisions](docs/decisions.md)).
 
 ## Reste à faire
 
-Générateur procédural et sélection des seeds, protocole de navigation LLM à
-plus grande échelle, odométrie bruitée, aliasing fort, baseline à état de
-croyance, second modèle. Aucune conclusion sur H1 n'est tirée des contrôles
+Protocole de navigation LLM à mémoire bornée sur mondes générés, odométrie
+bruitée, aliasing fort, baseline à état de croyance, second modèle. Aucune conclusion sur H1 n'est tirée des contrôles
 mécaniques ni des parcours de vérification.

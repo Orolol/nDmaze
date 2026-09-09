@@ -1,0 +1,92 @@
+# Générateur procédural de mondes (`maze-gen-v1`)
+
+Ajouté le 2026-09-09. Le générateur produit des mondes validés par le moteur
+(`World`) à partir d'une seed et d'une configuration, sans dépendre de H1.
+Il remplace les deux fixtures manuelles pour les expériences à plusieurs
+mondes ; les fixtures restent utilisées par la démonstration et les tests.
+
+```sh
+python -m maze_bench.generate show --seed 7
+python -m maze_bench.generate select --seed-start 1000 --count 16 --output results/seeds-v1.json
+python -m maze_bench baseline --seed 7 --orientation global-up
+python -m maze_bench play --seed 7 --orientation full-24
+```
+
+## Algorithme
+
+Tout est tiré de `random.Random(f"maze-gen-v1:{seed}:{attempt}")`.
+
+1. **Arbre de salles.** Départ `R0` en `(0,0,0)`. Tant que le nombre de
+   salles est inférieur à `rooms`, choisir une salle source, tirer une
+   longueur dans `[min_length, max_length]`, puis marcher sur le réseau Z³ en
+   évitant les cellules occupées (salles, intérieurs de couloirs, cellules de
+   la marche) et en restant dans `|x|,|y|,|z| ≤ extent`. La première direction
+   ne peut pas être une sortie déjà utilisée par la source. La cellule finale
+   devient une nouvelle salle.
+2. **Boucles.** `loops` couloirs supplémentaires : marche depuis une salle qui
+   s'arrête dès qu'elle peut entrer dans une autre salle par une direction de
+   sortie libre. Deux salles ne sont jamais reliées par deux couloirs.
+3. **Twists.** Chaque segment reçoit un twist de signe aléatoire avec
+   probabilité `twist_probability` (0,30 par défaut, comme les sondes).
+4. **Quête.** Key 1 dans la salle la plus éloignée du départ (distance en
+   couloirs). Les coffres sur d'autres salles que le départ et la salle de
+   clé ; Chest 1 est le plus éloigné du départ, le dernier coffre (artefact)
+   le plus proche. C'est une heuristique pour rendre probables les rencontres
+   anticipées de coffres ; l'éligibilité réelle des événements de rappel
+   reste décidée par l'environnement.
+5. **Landmarks.** Descriptions distinctes tirées sans remise parmi 1 920
+   combinaisons adjectif × matériau × objet. Aliasing faible uniquement.
+6. **Validation.** `World` vérifie salles distinctes, intérieurs disjoints,
+   sorties non ambiguës, connexité et chaîne de coffres. Le générateur vérifie
+   ensuite `max ≤ 12` et `mean ≤ 6` déplacements unitaires par couloir.
+
+Une tentative qui échoue (marche coincée, boucles impossibles, bornes de
+longueur) passe à `attempt + 1`, jusqu'à `max_attempts`. Le numéro de tentative
+est enregistré dans le `record` du monde. Après épuisement, `generate_world`
+lève une erreur explicite ; la seed n'est jamais changée silencieusement.
+
+Sur les seeds 0 à 199 avec la configuration par défaut : aucune seed en échec,
+14 seeds ont eu besoin d'une seconde tentative, longueur moyenne des couloirs
+4,4, maximum 8, génération de 200 mondes en environ une seconde.
+
+## Configuration par défaut
+
+| Paramètre | Valeur | Rôle |
+|---|---:|---|
+| `rooms` | 10 | comme les fixtures |
+| `chests` | 2 | Key 1 → Chest 1 → Key 2 → Chest 2 (artefact) |
+| `loops` | 4 | 13 couloirs au total, contre 14 dans les fixtures |
+| `min_length`, `max_length` | 1, 8 | longueur tirée uniformément |
+| `max_corridor_length`, `max_mean_length` | 12, 6 | seuils de la spec, vérifiés |
+| `twist_probability` | 0,30 | par segment |
+| `extent` | 6 | boîte englobante |
+| `max_attempts` | 20 | tentatives par seed |
+
+## Sélection des seeds
+
+`select_seeds` parcourt les seeds dans l'ordre à partir de `seed_start` et
+accepte une seed si, et seulement si :
+
+- la génération réussit ;
+- l'agent de référence à carte exacte termine la quête sous Full-24 et sous
+  Global-up (budget 400 actions) ;
+- son parcours produit au moins `min_recall_events` événements de rappel
+  (1 par défaut).
+
+Aucun score de modèle de langage n'intervient. Toutes les seeds parcourues
+sont listées, acceptées ou rejetées avec leur motif, dans le JSON produit. Sur
+40 seeds testées, 3 n'ont produit aucun événement de rappel pour la baseline ;
+la sélection sert donc surtout à écarter ces cas.
+
+Le parcours de la baseline est identique sous Global-up et Full-24 pour tout
+monde généré (égalités départagées dans le repère initial reconstruit), ce qui
+préserve la propriété des fixtures utilisée par les comparaisons appariées.
+
+## Ce que le générateur ne fait pas encore
+
+- Pas d'aliasing fort (landmarks répétés) ni d'odométrie bruitée.
+- Pas de contrôle de la difficulté au-delà des bornes de longueur : la
+  distance du départ à la clé, le nombre de coudes ou de twists ne sont pas
+  ciblés, seulement enregistrés.
+- Pas de protocole d'évaluation LLM sur mondes générés ; celui-ci devra fixer
+  son plan, ses seeds et sa puissance avant les appels, comme les pilotes.

@@ -1,0 +1,263 @@
+"""Seeded procedural worlds on Z³ that satisfy the engine's graph validation.
+
+A world is grown as a random tree of rooms joined by self-avoiding lattice
+corridors, then closed with loop corridors between existing rooms. Twists,
+landmarks and quest placement are drawn from the same seed. Generation is a
+pure function of (seed, config); a seed whose attempts all fail raises
+explicitly instead of silently changing the seed. Seed selection is auditable:
+every scanned seed is reported with its acceptance or rejection reason.
+"""
+
+from dataclasses import asdict, dataclass
+import random
+
+from .baseline import ExactMapAgent
+from .corridors import Corridor, OrientationMode, Twist
+from .environment import EnvironmentConfig, MazeEnvironment
+from .geometry import AXES, Vec3, add, neg, sub
+from .probes import digest
+from .world import Edge, Room, World
+
+GENERATOR_VERSION = "maze-gen-v1"
+
+ADJECTIVES = ("cracked", "polished", "rusted", "painted", "carved", "woven", "gilded",
+              "charred", "frosted", "mossy", "hollow", "striped")
+MATERIALS = ("stone", "copper", "ceramic", "wooden", "silver", "glass", "bronze",
+             "marble", "iron", "clay")
+OBJECTS = ("bowl", "bell", "fish", "pillar", "screen", "vase", "carving", "mask", "ring",
+           "niche", "lantern", "anchor", "wheel", "ladder", "cage", "sundial")
+
+
+@dataclass(frozen=True)
+class GeneratorConfig:
+    rooms: int = 10
+    chests: int = 2
+    loops: int = 4
+    min_length: int = 1
+    max_length: int = 8
+    max_corridor_length: int = 12
+    max_mean_length: float = 6.0
+    twist_probability: float = 0.30
+    extent: int = 6
+    max_attempts: int = 20
+    walk_tries: int = 40
+
+    def __post_init__(self) -> None:
+        integers = (self.rooms, self.chests, self.loops, self.min_length, self.max_length,
+                    self.max_corridor_length, self.extent, self.max_attempts, self.walk_tries)
+        if any(type(value) is not int for value in integers):
+            raise ValueError("Generator counts and lengths must be integers")
+        if self.rooms < 3 or not 1 <= self.chests <= self.rooms - 2 or self.loops < 0:
+            raise ValueError("Need at least three rooms, and chests must leave a start and a key room")
+        if not 1 <= self.min_length <= self.max_length <= self.max_corridor_length:
+            raise ValueError("Corridor length bounds must satisfy 1 <= min <= max <= validated maximum")
+        if not 0 <= self.twist_probability <= 1 or self.max_mean_length <= 0:
+            raise ValueError("Twist probability must be in [0,1] and mean bound positive")
+        if self.extent < 1 or self.max_attempts < 1 or self.walk_tries < 1:
+            raise ValueError("Extent, attempts and walk tries must be positive")
+
+
+@dataclass(frozen=True)
+class GeneratedWorld:
+    world: World
+    seed: int
+    attempt: int
+    config: GeneratorConfig
+    record: dict
+
+    @property
+    def geometry_hash(self) -> str:
+        return self.record["geometry_hash"]
+
+
+def _walk(rng: random.Random, start: Vec3, blocked_first: set[Vec3], occupied: set[Vec3],
+          room_at: dict[Vec3, str], used: dict[str, set[Vec3]], source: str,
+          length: int, extent: int, *, close_loop: bool) -> list[Vec3] | None:
+    """Self-avoiding lattice walk. Tree mode ends on a free cell after `length`
+    steps; loop mode ends as soon as it can enter another room by a free exit."""
+    cells = [start]
+    for step in range(length):
+        here = cells[-1]
+        candidates = []
+        for axis in AXES:
+            cell = add(here, axis)
+            if step == 0 and axis in blocked_first:
+                continue
+            if any(abs(coordinate) > extent for coordinate in cell) or cell in cells:
+                continue
+            room = room_at.get(cell)
+            if room is not None:
+                if close_loop and room != source and neg(axis) not in used[room]:
+                    return cells + [cell]
+                continue
+            if cell not in occupied:
+                candidates.append(cell)
+        if not candidates:
+            return None
+        cells.append(rng.choice(candidates))
+    return None if close_loop else cells
+
+
+def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
+    rng = random.Random(f"{GENERATOR_VERSION}:{seed}:{attempt}")
+    positions: dict[str, Vec3] = {"R0": (0, 0, 0)}
+    room_at: dict[Vec3, str] = {(0, 0, 0): "R0"}
+    occupied: set[Vec3] = {(0, 0, 0)}
+    used: dict[str, set[Vec3]] = {"R0": set()}
+    corridors: list[tuple[str, str, tuple[Vec3, ...]]] = []
+    connected: set[frozenset[str]] = set()
+
+    def attach(source: str, target: str, cells: list[Vec3]) -> None:
+        corridors.append((source, target, tuple(cells)))
+        used[source].add(sub(cells[1], cells[0]))
+        used[target].add(sub(cells[-2], cells[-1]))
+        occupied.update(cells[1:-1])
+        connected.add(frozenset((source, target)))
+
+    tries = 0
+    while len(positions) < config.rooms:
+        tries += 1
+        if tries > config.walk_tries * config.rooms:
+            raise ValueError("tree growth exhausted its walk budget")
+        source = rng.choice(sorted(positions))
+        length = rng.randint(config.min_length, config.max_length)
+        cells = _walk(rng, positions[source], used[source], occupied, room_at, used, source,
+                      length, config.extent, close_loop=False)
+        if cells is None:
+            continue
+        target = f"R{len(positions)}"
+        positions[target] = cells[-1]
+        room_at[cells[-1]] = target
+        occupied.add(cells[-1])
+        used[target] = set()
+        attach(source, target, cells)
+
+    loops = 0
+    tries = 0
+    while loops < config.loops and tries < config.walk_tries * max(1, config.loops):
+        tries += 1
+        source = rng.choice(sorted(positions))
+        cells = _walk(rng, positions[source], used[source], occupied, room_at, used, source,
+                      config.max_length, config.extent, close_loop=True)
+        if cells is None or frozenset((source, room_at[cells[-1]])) in connected:
+            continue
+        attach(source, room_at[cells[-1]], cells)
+        loops += 1
+    if loops < config.loops:
+        raise ValueError(f"only {loops} of {config.loops} loops could be closed")
+
+    edges = []
+    for index, (source, target, cells) in enumerate(corridors):
+        twists = tuple(Twist(segment, rng.choice((-1, 1))) for segment in range(len(cells) - 1)
+                       if rng.random() < config.twist_probability)
+        edges.append(Edge(f"E{index}", source, target, Corridor(cells, twists)))
+
+    # Quest placement: Key 1 in the room farthest from the start; chests on other
+    # rooms, the last chest (artifact) nearest the start so homing stays short and
+    # earlier chests are likely seen on the way to the key. A heuristic only.
+    adjacency: dict[str, set[str]] = {room: set() for room in positions}
+    for source, target, _ in corridors:
+        adjacency[source].add(target)
+        adjacency[target].add(source)
+    distance = {"R0": 0}
+    frontier = ["R0"]
+    while frontier:
+        node = frontier.pop(0)
+        for other in sorted(adjacency[node]):
+            if other not in distance:
+                distance[other] = distance[node] + 1
+                frontier.append(other)
+    farthest = max(distance.values())
+    key_room = rng.choice(sorted(room for room, d in distance.items() if d == farthest))
+    candidates = sorted(room for room in positions if room not in ("R0", key_room))
+    chest_rooms = rng.sample(candidates, config.chests)
+    chest_rooms.sort(key=lambda room: (-distance[room], room))
+    chest_of = {room: number for number, room in enumerate(chest_rooms, 1)}
+
+    labels = rng.sample([(a, m, o) for a in ADJECTIVES for m in MATERIALS for o in OBJECTS], config.rooms)
+    rooms = tuple(Room(room, positions[room], f"A chamber with a {a} {m} {o}.",
+                       chest=chest_of.get(room), first_key=room == key_room)
+                  for room, (a, m, o) in zip(sorted(positions, key=lambda r: int(r[1:])), labels, strict=True))
+    world = World(rooms, tuple(edges), "R0", name=f"{GENERATOR_VERSION}-s{seed}")
+    stats = world.corridor_stats()
+    if stats["max"] > config.max_corridor_length or stats["mean"] > config.max_mean_length:
+        raise ValueError(f"corridor lengths out of bounds (mean {stats['mean']:.2f}, max {stats['max']})")
+    return world
+
+
+def world_record(world: World) -> dict:
+    rooms = [asdict(room) for room in world.rooms.values()]
+    edges = [{"id": edge.id, "source": edge.source, "target": edge.target,
+              "cells": [list(cell) for cell in edge.corridor.cells],
+              "twists": [asdict(twist) for twist in edge.corridor.twists]}
+             for edge in world.edges.values()]
+    geometry = [[list(cell) for cell in edge.corridor.cells] for edge in world.edges.values()]
+    return {"name": world.name, "start": world.start, "rooms": rooms, "edges": edges,
+            "corridors": world.corridor_stats(), "geometry_hash": digest(geometry),
+            "world_hash": digest({"rooms": rooms, "edges": edges, "start": world.start})}
+
+
+def generate_world(seed: int, config: GeneratorConfig = GeneratorConfig()) -> GeneratedWorld:
+    if type(seed) is not int or seed < 0:
+        raise ValueError("Generator seed must be a nonnegative integer")
+    reasons = []
+    for attempt in range(config.max_attempts):
+        try:
+            world = _attempt(seed, attempt, config)
+        except ValueError as error:
+            reasons.append(f"attempt {attempt}: {error}")
+            continue
+        record = {"generator_version": GENERATOR_VERSION, "seed": seed, "attempt": attempt,
+                  "config": asdict(config), **world_record(world)}
+        return GeneratedWorld(world, seed, attempt, config, record)
+    raise ValueError(f"Seed {seed} failed all {config.max_attempts} attempts: " + "; ".join(reasons))
+
+
+def baseline_check(world: World, orientation: OrientationMode = OrientationMode.FULL_24,
+                   step_budget: int = 400) -> dict:
+    """Evaluator-only solvability check with the exact-map reference agent."""
+    environment = MazeEnvironment(world, EnvironmentConfig(orientation, step_budget=step_budget))
+    agent = ExactMapAgent()
+    observation = environment.observe()
+    while not observation["done"]:
+        observation = environment.step(agent.act(observation))
+    report = environment.report()
+    return {"outcome": report["outcome"], "moves": report["moves"], "steps": report["steps"],
+            "recall_events": report["recall"]["eligible_events"],
+            "recall_spl": report["recall"]["recall_spl"], "homing_spl": report["homing_spl"]}
+
+
+def select_seeds(seed_start: int, count: int, config: GeneratorConfig = GeneratorConfig(), *,
+                 max_scan: int | None = None, min_recall_events: int = 1) -> dict:
+    """Scan seeds in order; keep those that generate and that the baseline solves
+    with at least `min_recall_events` prospective-memory events. Every scanned
+    seed is listed, so the selection can be audited and reproduced."""
+    if type(seed_start) is not int or seed_start < 0 or type(count) is not int or count < 1:
+        raise ValueError("Seed start must be nonnegative and count positive")
+    max_scan = count * 4 if max_scan is None else max_scan
+    accepted, rejected = [], []
+    seed = seed_start
+    while len(accepted) < count and seed < seed_start + max_scan:
+        try:
+            generated = generate_world(seed, config)
+        except ValueError as error:
+            rejected.append({"seed": seed, "reason": "generation_failed", "detail": str(error)[:200]})
+            seed += 1
+            continue
+        checks = {mode.value: baseline_check(generated.world, mode)
+                  for mode in (OrientationMode.FULL_24, OrientationMode.GLOBAL_UP)}
+        full = checks["full-24"]
+        if any(check["outcome"] != "success" for check in checks.values()):
+            rejected.append({"seed": seed, "reason": "baseline_failed", "checks": checks})
+        elif full["recall_events"] < min_recall_events:
+            rejected.append({"seed": seed, "reason": "too_few_recall_events", "checks": checks})
+        else:
+            accepted.append({"seed": seed, "attempt": generated.attempt, "geometry_hash": generated.geometry_hash,
+                             "world_hash": generated.record["world_hash"],
+                             "corridors": generated.record["corridors"], "baseline": checks})
+        seed += 1
+    return {"generator_version": GENERATOR_VERSION, "config": asdict(config), "seed_start": seed_start,
+            "requested": count, "scanned": seed - seed_start, "min_recall_events": min_recall_events,
+            "rule": "accept iff generation succeeds, the exact-map baseline completes the quest in both "
+                    "orientations, and it meets at least min_recall_events; no score of any model is used",
+            "accepted": accepted, "rejected": rejected, "complete": len(accepted) == count}

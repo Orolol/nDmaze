@@ -8,6 +8,7 @@ from .corridors import OrientationMode
 from .baseline import ExactMapAgent
 from .environment import EnvironmentConfig, MazeEnvironment, OdometryMode
 from .memory import system_prompt
+from .generator import GeneratorConfig, generate_world
 from .micro import DEMO_ROUTE, SCENARIOS, micro_world
 
 
@@ -46,6 +47,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("demo", "baseline", "play"))
     parser.add_argument("--scenario", choices=SCENARIOS, default=SCENARIOS[0])
+    parser.add_argument("--seed", type=int, help="Play or run the baseline in a generated world instead of a fixture")
     parser.add_argument("--orientation", choices=("global-up", "full-24"), default="full-24")
     parser.add_argument("--odometry", choices=list(OdometryMode), default="exact")
     parser.add_argument("--step-budget", type=int, default=200)
@@ -57,6 +59,8 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--matrix is only available for demo and baseline")
     if args.command == "baseline" and args.odometry != "exact":
         parser.error("baseline requires --odometry exact")
+    if args.seed is not None and (args.command == "demo" or args.matrix):
+        parser.error("--seed applies to baseline and play without --matrix; the demo route is fixture-specific")
     try:
         config = EnvironmentConfig(OrientationMode(args.orientation), OdometryMode(args.odometry),
                                    args.step_budget, args.recall_beta)
@@ -77,7 +81,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"kind": kind, "runs": reports}, indent=2))
         return 0 if all(report["outcome"] == "success" for report in reports) else 1
 
-    environment = MazeEnvironment(micro_world(args.scenario), config)
+    world = micro_world(args.scenario) if args.seed is None else generate_world(args.seed, GeneratorConfig()).world
+    environment = MazeEnvironment(world, config)
     if args.command in ("demo", "baseline"):
         transcript = runner(environment)
         if args.verbose:
