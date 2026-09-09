@@ -11,9 +11,10 @@ tokens, température omise, aucun outil. Chaque run est recalculable
 | [v2](h1-disclosure-v2-results.md) | idem, règle d'orientation explicitée | 16 seeds × 2 rép. × 4 bras, 128 réponses | orientation, GU informé − F24 informé | −15,6 pts | [−40,6 ; +6,3] | 0,926 | 0,267 |
 | [v3](h1-multiturn-v3-results.md) | suivi multi-tours, mémoire bornée K=4 | 8 seeds × 4 bras × 16 tours, 512 réponses | orientation moyenne tours 9–16, GU − F24 | +1,6 pt | [−53,1 ; +56,3] | 0,500 | 0,359 |
 | [v4](roll-timing-v4-results.md) | placement d'un roll unique, Full-24 seul | 16 seeds × 2 rép. × 3 bras, 96 réponses | pose complète, late − early | −18,8 pts | [−46,9 ; +9,4] | 0,932 | 0,153 |
-| [v5](roll-timing-v5-protocol.md) | réplication de v4 à puissance fixée | 100 seeds × 2 rép. × 3 bras, 600 réponses | pose complète, late − early | en cours | | | |
+| [v5](roll-timing-v5-results.md) | réplication de v4 à puissance fixée | 100 seeds × 2 rép. × 3 bras, 600 réponses | pose complète, late − early | −6,0 pts | [−16,0 ; +3,5] | 0,901 | 0,943 |
+| [v5 `medium`](roll-timing-v5-results.md#condition-exploratoire--effort-medium) | idem, effort `medium`, exploratoire | 50 seeds × 2 rép. × 3 bras, 300 réponses | pose complète, late − early | −3,0 pts | [−15,0 ; +9,0] | 0,742 | 0,585 |
 
-Coût cumulé v1 à v4 : environ 0,98 USD pour 844 réponses de test et de
+Coût cumulé v1 à v5 : environ 2,53 USD pour 1 756 réponses de test et de
 développement.
 
 ## Puissance des pilotes
@@ -29,9 +30,10 @@ intra-seed. Reproduction : `python -m maze_bench.power --reference-rate 0.75`.
 | v3 | 8 × 1 | 1 % | 4 % | 10 % | 20 % |
 | v5 | 100 × 2 | 49 % | ≈100 % | ≈100 % | ≈100 % |
 
-Les quatre verdicts « non établie » sont compatibles avec un effet réel de
-l'ordre de 20 points dans un sens ou dans l'autre. Ils ne sont informatifs que
-contre des effets très grands.
+Les quatre verdicts « non établie » de v1 à v4 sont compatibles avec un effet
+réel de l'ordre de 20 points dans un sens ou dans l'autre. Ils ne sont
+informatifs que contre des effets très grands. Le v5 est le premier résultat
+nul informatif : il exclut un effet ≥ 15 points de placement du roll.
 
 ## Observations transversales
 
@@ -44,9 +46,10 @@ contre des effets très grands.
   presque toujours tous corrects ou tous faux ; 174 des 234 tours erronés sont
   compatibles avec la propagation d'une estimation déjà fausse
   ([revue de l'ablation](ablation-review.md)).
-- **Un seul modèle, un seul effort.** Les niveaux observés (50 à 80 %
-  d'orientation exacte à 24 unités) ne se généralisent ni à d'autres modèles
-  ni à d'autres efforts de raisonnement.
+- **Le budget de raisonnement domine.** À stimuli identiques, passer de
+  l'effort `low` à `medium` ajoute environ 20 points de pose exacte dans les
+  trois bras de v5. Les niveaux observés à `low` dans v1 à v5 sont un plancher
+  du budget, pas du modèle. Un seul modèle a été testé.
 
 ## Runs de développement et contrôles
 

@@ -41,8 +41,10 @@ coûts et les limites sont dans l'[index des résultats](docs/RESULTS.md).
 Ces pilotes étaient sous-puissants : avec 8 à 16 seeds, la règle de décision
 préenregistrée détectait un effet réel de 20 points dans moins de 40 % des cas
 (`python -m maze_bench.power`). Un résultat nul n'y démontre donc pas l'absence
-d'un effet modéré. Le [protocole v5](docs/roll-timing-v5-protocol.md) fixe un
-effet minimal d'intérêt et un nombre de seeds en conséquence.
+d'un effet modéré. Le [pilote v5](docs/roll-timing-v5-results.md), 100 seeds à
+puissance fixée, exclut un effet d'au moins 15 points du placement d'un roll
+et montre que l'effort de raisonnement (`low` → `medium`, +20 points) pèse
+plus que tout facteur géométrique testé jusqu'ici.
 
 Le générateur procédural de labyrinthes n'est plus conditionné à H1 : un
 benchmark de navigation à mémoire bornée garde son intérêt que l'écart
