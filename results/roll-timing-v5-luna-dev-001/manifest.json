@@ -1,0 +1,372 @@
+{
+  "kind": "pose_probe_experiment",
+  "created_at": "2026-09-09T09:03:39.490382+00:00",
+  "engine_version": "0.1.0",
+  "python_version": "3.12.3",
+  "renderer_version": "exact-en-v1",
+  "source_files": {
+    "__init__.py": "24eccab6f1da062e594f6f836846bb4eb36bfb58d9384d7d029aee29bd969c8e",
+    "__main__.py": "294963903226bde0d3d0b7ae105407405a78724eb1fefbcbf7f0372ce411d642",
+    "ablation.py": "9ee02dd3099b43eae6e2a44f915e4619673f6c9635fa88a7ce64e1ae8ecd2f82",
+    "ablation_diagnostics.py": "6e1e10496a3647f0fbfc2e0c4cc7fccc11284d9349c50276e85a90454a2a4de3",
+    "analysis.py": "de575ae8747434632ef3a7ea5c64f0a627da5889da0809052ef7ae942be9b6bf",
+    "audit.py": "1bffca9caaf1eaace0a912f093b338e18426752c19f937516d692df634d8ab66",
+    "baseline.py": "7d965f7529c4725b178c9cfbf18cba42ababd09ab7c96c8d9705755e90b94d8f",
+    "codex_backend.py": "cc193d46a8b4af1a12269c3317ddc67cdff93b552d44d92fe9e5017090e4afcf",
+    "corridors.py": "93a458c3eef6e7ad4540a13524d9da149aca06c8e4f9222545413668faf78164",
+    "credentials.py": "2d6568064358144df917b4f36e864680849889637352dce3d66ab29646d26e92",
+    "environment.py": "39b3ba85e64822ce4d98c7716db37c09e7a6ede1facd65ec49894142470646a6",
+    "experiments.py": "5d66ced5f191e587179da20375095ef94a25d1e091c0c7d7d73cf4bce6996228",
+    "geometry.py": "ed098d1ecd8b179f80f67d205291c49e1cba022da2808a44eafb87ce000a801f",
+    "h1.py": "44a79260f5d426058435dfe92779809b52e6118626fbd3b6d5dedddfb1556575",
+    "llm_runner.py": "15036994b2b2ed94613df9cd82330361040bd40dccdea8523b84e2b00bedc5be",
+    "memory.py": "328b33158e037716233a53a62166ff68a6513ec6f296097997027e66692c2d53",
+    "metrics.py": "40f94df86fc8baff3d7fee08656981a23eeff4566bbf3af635adb34a599a9da6",
+    "micro.py": "ed97eec015ba0a4b98708ba30e1fe713faac5b4abd353b4da83365fd58734ff9",
+    "multiturn.py": "190a4dda13d9af782a2375a56e1b5c6c05b36a9748bd2ed876f924ffe9ed6a23",
+    "power.py": "f9ccc51c9e144fb072b2b8b222efc62480574ed4fe2613215b295c8ccb20ee23",
+    "probes.py": "b3ffe002049503f5521175f84b2168a66b5fac0acaf683e48dd3642c30d8046b",
+    "providers.py": "790efd87d3d7078f2191ffe0e70dc98ccf6cc6cf509f47895d5b0b0dd0fe8664",
+    "renderer.py": "ae265fc571d6fdcb8bbad69f3bbef2dec1536efb2468d671984608c6cfa70e01",
+    "resilience.py": "4acb1b1e12c4bfdbdd402ae8620392d3744c08704b6672fa512820f35139fe0b",
+    "timing.py": "01c4804178f5af1a2f3459134a34ecac92ee978e8d48d84026ee29150f7149a0",
+    "turn_probes.py": "4fa22c3c18822bc5638af48a995d71ac2bb22af8554efa195a5860c1c8d72d81",
+    "turn_runner.py": "a25a925ba7ace6639ba2714dd240fac193b236e8bd76758e480ba91da5c3e141",
+    "world.py": "2f7668014d8f6a98278223a36a8f30f06c095601b6c4ec1b9c274decf6be99a1"
+  },
+  "protocol": {
+    "version": "roll-timing-v4",
+    "seeds": [
+      302,
+      303
+    ],
+    "lengths": [
+      24
+    ],
+    "repeats": 1,
+    "primary_length": 24,
+    "split": "dev",
+    "order_seed": 90213,
+    "conditions": [
+      "roll-early",
+      "roll-late",
+      "no-roll"
+    ],
+    "primary_metric": "pose_exact",
+    "primary_contrast": "roll-late minus roll-early",
+    "inference_target": "roll_timing_not_original_H1",
+    "minimum_seeds_for_inference": 16,
+    "context_policy": "one_shot_full_trajectory",
+    "persistent_memory_chars": 0,
+    "no_tools": true,
+    "prompt": "Track your pose from an exact movement account. Use coordinates in\nyour INITIAL frame: initial position [0,0,0], forward [1,0,0], left [0,1,0],\nright [0,-1,0], up [0,0,1]. These are your own initial axes, not a compass.\nEvery turn is relative to your CURRENT frame. Yaw left sends forward toward\ncurrent left; yaw right sends forward toward current right. Pitch up sends\nforward toward current up; pitch down sends forward toward current down.\nClockwise roll, viewed looking forward, sends current up toward current right.\nCounter-clockwise roll sends current up toward current left. Forward motion\ntranslates along current forward. All turns are quarter-turns, all distances\nare exact. Apply every reported rotation, including rolls. There are no\nimplicit rotations or resets. Do not use tools or execute code.\nReturn ONLY a JSON object with integer triples position, forward, up describing\nyour FINAL pose in your initial frame. No explanation or extra keys.",
+    "response_schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "position": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "forward": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "up": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      },
+      "required": [
+        "position",
+        "forward",
+        "up"
+      ]
+    },
+    "planned_calls": 6,
+    "contrasts": [
+      {
+        "name": "roll_timing_pose",
+        "reference": "roll-late",
+        "treatment": "roll-early",
+        "metric": "pose_exact",
+        "primary": true
+      },
+      {
+        "name": "roll_timing_orientation",
+        "reference": "roll-late",
+        "treatment": "roll-early",
+        "metric": "orientation_exact",
+        "primary": false
+      },
+      {
+        "name": "roll_timing_position",
+        "reference": "roll-late",
+        "treatment": "roll-early",
+        "metric": "position_exact",
+        "primary": false
+      },
+      {
+        "name": "no_roll_minus_early",
+        "reference": "no-roll",
+        "treatment": "roll-early",
+        "metric": "pose_exact",
+        "primary": false
+      },
+      {
+        "name": "no_roll_minus_late",
+        "reference": "no-roll",
+        "treatment": "roll-late",
+        "metric": "pose_exact",
+        "primary": false
+      }
+    ],
+    "scope": "Single-roll temporal placement on a fixed-length self-avoiding 3D corridor; not the original H1, navigation or memory capacity.",
+    "secondary_tests": "Exploratory, uncorrected; no H1 verdict from this diagnostic.",
+    "limitations": "Early vs late matches cells, full endpoint pose, signed roll, translation sequence and primitive count; yaw/pitch words and text/token lengths need not match. Tests one roll, not repeated twists. No Global-up or frame stabilization."
+  },
+  "backend": {
+    "backend": "openrouter-responses",
+    "is_language_model": true,
+    "model": "openai/gpt-5.6-luna",
+    "reasoning_effort": "low",
+    "max_output_tokens": 4096,
+    "temperature": null,
+    "timeout_seconds": 120,
+    "endpoint": "https://openrouter.ai/api/v1",
+    "output_budget_includes_reasoning": true,
+    "separate_reasoning_token_budget": null,
+    "separate_visible_token_budget": null,
+    "tools": [],
+    "store": false,
+    "retry_policy": "bounded_transient_transport_only",
+    "context_window": "provider_limit; automatic truncation disabled",
+    "provider_routing": {
+      "only": [
+        "openai"
+      ],
+      "order": [
+        "openai"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true
+    },
+    "plugins": [],
+    "router_metadata_required": true,
+    "model_identity_limit": "Router response slug; immutable upstream snapshot not guaranteed",
+    "latency_includes_retry_delay": true,
+    "transport_retry_policy": {
+      "max_retries": 2,
+      "errors": [
+        "SSLEOFError",
+        "ConnectionResetError",
+        "TimeoutError"
+      ],
+      "backoff_seconds": [
+        1,
+        2
+      ],
+      "received_answers_never_retried": true
+    }
+  },
+  "execution": {
+    "concurrency": 2,
+    "submission_order": "manifest cases",
+    "journal_order": "completion order"
+  },
+  "cases": [
+    {
+      "id": "s303-l24-r0-roll-late",
+      "seed": 303,
+      "length": 24,
+      "condition": "roll-late",
+      "repeat": 0,
+      "trajectory": "You pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.",
+      "expected": {
+        "position": [
+          -3,
+          -1,
+          6
+        ],
+        "forward": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "geometry_hash": "8788a5e86d9ff02b4284c92f420da735eb8107fae045dabd2a97816ab7043da2",
+      "rotation_count": 22,
+      "roll_count": 1,
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "3924ced9144f0592e680e51a48f5302efe03173f3039fc33fe81601d19927ffc"
+    },
+    {
+      "id": "s303-l24-r0-roll-early",
+      "seed": 303,
+      "length": 24,
+      "condition": "roll-early",
+      "repeat": 0,
+      "trajectory": "You pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll clockwise around your forward direction by a quarter-turn.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          -3,
+          -1,
+          6
+        ],
+        "forward": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "geometry_hash": "8788a5e86d9ff02b4284c92f420da735eb8107fae045dabd2a97816ab7043da2",
+      "rotation_count": 22,
+      "roll_count": 1,
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "06912334f4360ec531fdfac975144bf94795c3c50094b060785efe1ded9c9fcd"
+    },
+    {
+      "id": "s303-l24-r0-no-roll",
+      "seed": 303,
+      "length": 24,
+      "condition": "no-roll",
+      "repeat": 0,
+      "trajectory": "You pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          -3,
+          -1,
+          6
+        ],
+        "forward": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "geometry_hash": "8788a5e86d9ff02b4284c92f420da735eb8107fae045dabd2a97816ab7043da2",
+      "rotation_count": 21,
+      "roll_count": 0,
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "11688980dff1c60259aa08f1af95ada9bce5e9f07f9a749005a5fbd2dd36c029"
+    },
+    {
+      "id": "s302-l24-r0-roll-early",
+      "seed": 302,
+      "length": 24,
+      "condition": "roll-early",
+      "repeat": 0,
+      "trajectory": "You pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 4 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 3 units.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 2 units.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          4,
+          4,
+          4
+        ],
+        "forward": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "geometry_hash": "b749eb22464468726f11b4f8b001976ee9e2409801978c85e2ae1d8cb1c0bc16",
+      "rotation_count": 19,
+      "roll_count": 1,
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "e2515873956cfc307e04462f6ec570f8150f89fac58515e487c735f27d3eee8d"
+    },
+    {
+      "id": "s302-l24-r0-roll-late",
+      "seed": 302,
+      "length": 24,
+      "condition": "roll-late",
+      "repeat": 0,
+      "trajectory": "You pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 4 units.\nYou turn left by a quarter-turn.\nYou travel forward for 3 units.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou roll counter-clockwise around your forward direction by a quarter-turn.",
+      "expected": {
+        "position": [
+          4,
+          4,
+          4
+        ],
+        "forward": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          0,
+          0,
+          1
+        ]
+      },
+      "geometry_hash": "b749eb22464468726f11b4f8b001976ee9e2409801978c85e2ae1d8cb1c0bc16",
+      "rotation_count": 19,
+      "roll_count": 1,
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "b5b34a9b666bdc79d9d3cba03e0d97116403d30316612f19628ac5985c6d7f92"
+    },
+    {
+      "id": "s302-l24-r0-no-roll",
+      "seed": 302,
+      "length": 24,
+      "condition": "no-roll",
+      "repeat": 0,
+      "trajectory": "You pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 4 units.\nYou turn left by a quarter-turn.\nYou travel forward for 3 units.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch downward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 2 units.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou pitch upward by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn left by a quarter-turn.\nYou travel forward for 1 unit.\nYou turn right by a quarter-turn.\nYou travel forward for 1 unit.",
+      "expected": {
+        "position": [
+          4,
+          4,
+          4
+        ],
+        "forward": [
+          0,
+          -1,
+          0
+        ],
+        "up": [
+          -1,
+          0,
+          0
+        ]
+      },
+      "geometry_hash": "b749eb22464468726f11b4f8b001976ee9e2409801978c85e2ae1d8cb1c0bc16",
+      "rotation_count": 18,
+      "roll_count": 0,
+      "prompt_hash": "cb8bc85041d837bfb52c60e2fff77dfb1b3735578ce9c2e829b0c71c78e7eaa3",
+      "input_hash": "02c044dadafb553ba40b6fb1b914aee1d6f64a1856d70c0de1c25461cf518842"
+    }
+  ],
+  "manifest_hash": "79af2429f39c5a8e403ee65782a0853527b4d4d93548fca0dc731a2cadccf98b"
+}
