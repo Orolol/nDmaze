@@ -1,4 +1,4 @@
-# 3D Maze Benchmark
+# nDmaze
 
 Moteur Python de navigation égocentrique sur Z³ (spec v0.3 et sa revue
 géométrique), avec un protocole de sondes pour mesurer la composition de pose
