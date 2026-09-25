@@ -227,6 +227,35 @@ consomme une action invalide. Il n'ajoute jamais la réponse de raisonnement au
 contexte suivant. L'adaptateur Codex utilise des sessions éphémères isolées et
 refuse tout événement d'utilisation d'outil.
 
+## Retour avec rappel du landmark initial
+
+Le [protocole homing-reminder v1](homing-reminder-v1-protocol.md) compare deux
+continuations du même préfixe LLM arrêté à l'artefact. `prepare` est sans réseau ;
+`run` utilise Luna à effort `medium` via OpenRouter et applique le garde de coût
+gelé dans le manifeste. Il refuse un code modifié après préparation ou un run
+déjà commencé. Ne pas réutiliser un répertoire existant.
+
+```sh
+python -m maze_bench.homing prepare --output results/my-homing-test
+python -m maze_bench.homing run --output results/my-homing-test
+python -m maze_bench.homing analyze --output results/my-homing-test
+python -m maze_bench.audit results/my-homing-test
+```
+
+`analyze` et `audit` ne font aucun appel LLM. Ils rejouent les préfixes et
+continuations, vérifient les contextes bornés, le seul ajout autorisé dans le
+bras reminder, les empreintes de parenté et les rapports. `audit` accepte aussi
+les quêtes individuelles dont le manifeste contient le monde complet :
+
+```sh
+python -m maze_bench.audit results/quest-smoke-v1-s1001-full-24
+```
+
+Les diagnostics de présence réelle au départ et de déclaration sont réservés
+à l'évaluateur. Ils ne constituent pas une mesure directe de la pose estimée ou
+de la reconnaissance interne du modèle. Les seeds sans artefact ne sont pas
+remplacées ; un test interrompu ou avec moins de 16 paires reste descriptif.
+
 ## Choix qui précisent ou corrigent la v0.3
 
 Les règles exactes et leurs implications sont détaillées dans

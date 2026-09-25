@@ -72,9 +72,9 @@ Late − early à effort `medium` : −3,0 points, IC95 % [−15,0 ; +9,0],
 p = 0,742, 50 seeds. Même absence de signal.
 
 Passer de `low` à `medium` ajoute environ 20 points de pose exacte dans les
-trois bras, à stimuli identiques, sans changer l'ordre des bras. Le niveau
-observé à effort `low` dans les pilotes v1 à v5 est donc un plancher du budget
-de raisonnement, pas une limite du modèle. Cette comparaison est descriptive :
+trois bras, à stimuli identiques, sans changer l'ordre des bras. Ce gain concerne
+les sondes v5 seulement ; il ne permet pas de caractériser les limites du modèle
+sur les autres tâches. Cette comparaison est descriptive :
 les deux runs partagent les seeds mais aucun test croisé n'était préenregistré.
 
 ## Qualité d'exécution
@@ -114,17 +114,18 @@ python -m maze_bench.h1 analyze --output results/roll-timing-v5-luna-test-001
 
 ## Décision
 
-Le placement d'un roll unique n'a pas d'effet d'au moins 15 points sur ce
-modèle ; inutile de poursuivre cette piste. Deux enseignements orientent la
-suite :
+Sur ces sondes et ce modèle, l'IC exclut un avantage late − early de +15 points
+dans le sens attendu. Il ne démontre pas l'équivalence à ±15 points : −15 reste
+dans l'IC. Ce diagnostic ne tranche pas H1 Global-up / Full-24. Deux enseignements
+orientent la suite :
 
-1. Le budget de raisonnement est le premier facteur de performance observé
+1. L'effort de raisonnement modifie nettement la performance de v5
    (+20 points de `low` à `medium`). Toute comparaison future entre conditions
    doit fixer l'effort et le rapporter comme paramètre principal.
-2. Les pilotes v1 à v4 restent non informatifs sur des effets modérés. Si H1
-   Global-up / Full-24 doit être tranchée, ce sera avec un protocole à
-   puissance fixée comme v5, sur au moins 100 seeds, et idéalement à effort
-   `medium` pour ne pas mesurer le plancher.
+2. Les anciens pilotes doivent être interprétés avec leurs IC observés, pas
+   seulement leur faible puissance prévue. Un nouveau test de H1 doit fixer
+   son effet minimal d'intérêt et dimensionner son propre protocole ; les
+   100 seeds de v5 ne constituent pas une règle transférable à toutes les tâches.
 
 Le générateur procédural et le protocole de navigation à mémoire bornée ne
 dépendent plus de H1 (voir [décisions](decisions.md)).

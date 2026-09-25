@@ -1,16 +1,16 @@
 """Bounded-memory quest runner with one inference per environment action."""
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 import json
 from pathlib import Path
 
-from .environment import MazeEnvironment
+from .environment import EnvironmentConfig, MazeEnvironment
 from .experiments import Journal, source_manifest
 from .generator import world_record
 from .memory import BoundedMemory, system_prompt
 from .probes import digest
-from .providers import Backend
+from .providers import Backend, Completion
 
 
 def action_schema() -> dict:
@@ -32,16 +32,130 @@ class MemoryConfig:
     scratchpad_chars: int = 4000
 
 
-def run_llm_episode(environment: MazeEnvironment, backend: Backend, directory: Path,
-                    memory_config: MemoryConfig = MemoryConfig(), *, progress=None) -> dict:
-    instructions = system_prompt(environment.config) + """
+def quest_instructions(config: EnvironmentConfig) -> str:
+    return system_prompt(config) + """
 Return an object with exactly two fields: action (one structured action as
 specified above), and scratchpad (the complete replacement persistent notes).
 The scratchpad limit is given in context and counts Unicode code points.
 An oversized scratchpad or malformed response consumes one invalid action;
 previous notes are preserved. There is no free retry. Do not use external tools."""
+
+
+def apply_completion(environment, memory, completion):
+    """One received answer costs one action, including malformed answers."""
+    error, action = None, None
+    try:
+        if completion.status != "completed":
+            raise ValueError("model_output_incomplete")
+        value = json.loads(completion.text)
+        if not isinstance(value, dict) or set(value) != {"action", "scratchpad"}:
+            raise ValueError("invalid_response_fields")
+        candidate = value["action"]
+        if not isinstance(candidate, dict) or candidate.get("action") not in ("move", "open", "declare_home"):
+            raise ValueError("invalid_action_shape")
+        argument = {"move": "exit", "open": "object", "declare_home": None}[candidate["action"]]
+        if set(candidate) != ({"action", argument} if argument else {"action"}):
+            raise ValueError("invalid_action_fields")
+        if argument and type(candidate[argument]) is not int:
+            raise ValueError("invalid_action_argument")
+        memory.update_scratchpad(value["scratchpad"])
+        action = candidate
+    except (ValueError, TypeError, RecursionError) as exception:
+        error = str(exception)[:160]
+    observation = environment.step(action)
+    if error:
+        observation["observation"]["events"].append("Invalid model response: " + error)
+    memory.record(action, observation)
+    return action, error, observation
+
+
+def visible_context(memory, observation, initial_landmark=None):
+    context = memory.context(observation)
+    context.pop("system")
+    if initial_landmark is not None:
+        # Only an observation available at step zero; never current hidden pose,
+        # a node ID, a compass, or an oracle comparison with the current room.
+        context["persistent_initial_landmark"] = initial_landmark
+    return context
+
+
+class HomingDiagnostics:
+    """Evaluator-only occupancy/declaration measurements, not inferred beliefs."""
+    def __init__(self, environment):
+        self.home_observation_steps = []
+        self.home_decision_opportunities = 0
+        self.missed_home_declarations = 0
+        self.observe(environment)
+
+    def observe(self, environment):
+        if environment.artifact and environment.node == environment.world.start:
+            if environment.steps not in self.home_observation_steps:
+                self.home_observation_steps.append(environment.steps)
+
+    def record(self, environment):
+        return {"artifact_acquired": environment.artifact,
+                "reached_home_after_artifact": bool(self.home_observation_steps),
+                "home_observation_steps": self.home_observation_steps,
+                "home_decision_opportunities": self.home_decision_opportunities,
+                "missed_home_declarations": self.missed_home_declarations,
+                "declaration_success": environment.outcome == "success",
+                "wrong_declaration": environment.outcome == "wrong_home",
+                "interpretation": "Occupancy and actions only; no claim about internal pose or recognition"}
+
+
+def episode_report(environment, rows, diagnostics, stop_at_artifact=False, abort=None):
+    report = {"environment": environment.report(),
+              "model_response_errors": sum(row["response_error"] is not None for row in rows),
+              "calls": len(rows), "complete": environment.done,
+              "resolved_models": sorted({row["completion"]["model"] for row in rows}),
+              "homing_diagnostics": diagnostics.record(environment),
+              "phase_complete": environment.done or (stop_at_artifact and environment.artifact),
+              "stop_reason": ("artifact_acquired" if stop_at_artifact and environment.artifact
+                              else environment.outcome)}
+    if abort:
+        report["abort"] = abort
+    for field in ("input_tokens", "output_tokens", "reasoning_tokens", "cost_usd"):
+        values = [row["completion"].get(field) for row in rows]
+        report[field] = sum(values) if values and all(v is not None for v in values) else None
+    return report
+
+
+def run_llm_episode(environment: MazeEnvironment, backend: Backend, directory: Path,
+                    memory_config: MemoryConfig = MemoryConfig(), *, progress=None,
+                    stop_at_artifact=False) -> dict:
+    instructions = quest_instructions(environment.config)
     memory = BoundedMemory(instructions, last_k=memory_config.last_k, max_chars=memory_config.scratchpad_chars)
+    return _execute_episode(environment, backend, directory, memory_config, memory,
+                            stop_at_artifact=stop_at_artifact, progress=progress)
+
+
+def run_homing_continuation(source: Path, backend: Backend, directory: Path, *,
+                            reminder: bool, action_budget: int = 40, progress=None) -> dict:
+    if type(action_budget) is not int or action_budget < 1:
+        raise ValueError("Homing action budget must be a positive integer")
+    environment, memory, manifest, rows, _ = replay_quest(source)
+    if manifest.get("continuation") or not manifest.get("stop_at_artifact"):
+        raise ValueError("A continuation requires an acquisition-only prefix")
+    if not environment.artifact or environment.done:
+        raise ValueError("Prefix must acquire the artifact before its action budget expires")
+    if manifest["source_files"] != source_manifest() or manifest["backend"] != backend.metadata():
+        raise ValueError("Continuation requires unchanged source and backend settings")
+    environment.config = replace(environment.config, step_budget=environment.steps + action_budget)
+    continuation = {"parent_directory": str(source.resolve()),
+                    "parent_manifest_hash": manifest["manifest_hash"],
+                    "parent_trials_hash": digest(rows), "prefix_steps": environment.steps,
+                    "action_budget": action_budget}
+    return _execute_episode(environment, backend, directory, MemoryConfig(**manifest["memory"]),
+                            memory, continuation=continuation, reminder=reminder, progress=progress)
+
+
+def _execute_episode(environment, backend, directory, memory_config, memory, *,
+                     stop_at_artifact=False, continuation=None, reminder=False, progress=None):
+    instructions = memory.instructions
+    initial_landmark = environment.world.rooms[environment.world.start].landmark if reminder else None
     manifest = {"kind": "llm_quest_episode", "created_at": datetime.now(timezone.utc).isoformat(),
+                "runner_version": "quest-v2", "stop_at_artifact": stop_at_artifact,
+                "continuation": continuation, "initial_landmark_reminder": initial_landmark,
                 "environment": environment.report(), "world": world_record(environment.world),
                 "memory": asdict(memory_config),
                 "backend": backend.metadata(), "prompt": instructions, "schema": action_schema(),
@@ -49,38 +163,18 @@ previous notes are preserved. There is no free retry. Do not use external tools.
     manifest["manifest_hash"] = digest(manifest)
     journal = Journal(directory, manifest)
     observation = environment.observe()
-    memory_errors = 0
+    diagnostics = HomingDiagnostics(environment)
     abort = None
     try:
-        while not observation["done"]:
-            context = memory.context(observation)
-            context.pop("system")
+        while not observation["done"] and not (stop_at_artifact and environment.artifact):
+            context = visible_context(memory, observation, initial_landmark)
             completion = backend.complete(instructions, json.dumps(context, ensure_ascii=False), action_schema())
-            error = None
-            action = None
-            try:
-                if completion.status != "completed":
-                    raise ValueError("model_output_incomplete")
-                value = json.loads(completion.text)
-                if not isinstance(value, dict) or set(value) != {"action", "scratchpad"}:
-                    raise ValueError("invalid_response_fields")
-                candidate = value["action"]
-                if not isinstance(candidate, dict) or candidate.get("action") not in ("move", "open", "declare_home"):
-                    raise ValueError("invalid_action_shape")
-                argument = {"move": "exit", "open": "object", "declare_home": None}[candidate["action"]]
-                if set(candidate) != ({"action", argument} if argument else {"action"}):
-                    raise ValueError("invalid_action_fields")
-                if argument and type(candidate[argument]) is not int:
-                    raise ValueError("invalid_action_argument")
-                memory.update_scratchpad(value["scratchpad"])
-                action = candidate
-            except (ValueError, TypeError, RecursionError) as exception:
-                error = str(exception)[:160]
-                memory_errors += 1
-            observation = environment.step(action)
-            if error:
-                observation["observation"]["events"].append("Invalid model response: " + error)
-            memory.record(action, observation)
+            at_home = environment.artifact and environment.node == environment.world.start
+            action, error, observation = apply_completion(environment, memory, completion)
+            if at_home:
+                diagnostics.home_decision_opportunities += 1
+                diagnostics.missed_home_declarations += action != {"action": "declare_home"}
+            diagnostics.observe(environment)
             journal.append({"step": environment.steps, "request": {"system": instructions, "user": context},
                             "completion": completion.record(), "action": action, "response_error": error,
                             "observation": observation, "scratchpad_chars": len(memory.scratchpad)})
@@ -90,13 +184,91 @@ previous notes are preserved. There is no free retry. Do not use external tools.
         abort = journal.record_abort(error)
         raise
     finally:
-        report = {"environment": environment.report(), "model_response_errors": memory_errors,
-                  "calls": len(journal.rows), "complete": environment.done,
-                  "resolved_models": sorted({row["completion"]["model"] for row in journal.rows})}
-        if abort:
-            report["abort"] = abort
-        for field in ("input_tokens", "output_tokens", "reasoning_tokens"):
-            values = [row["completion"].get(field) for row in journal.rows]
-            report[field] = sum(values) if values and all(v is not None for v in values) else None
+        report = episode_report(environment, journal.rows, diagnostics, stop_at_artifact, abort)
         journal.write_report(report, "# Épisode LLM\n\n" + json.dumps(report, ensure_ascii=False, indent=2) + "\n")
     return report
+
+
+def replay_quest(directory: Path):
+    """Read-only verification of worlds, lineage, exact inputs, actions and scores."""
+    from .corridors import Corridor, Twist
+    from .world import World, Room, Edge
+    manifest = json.loads((directory / "manifest.json").read_text())
+    if digest({k: v for k, v in manifest.items() if k != "manifest_hash"}) != manifest["manifest_hash"]:
+        raise ValueError("Quest manifest hash mismatch")
+    if manifest.get("kind") != "llm_quest_episode":
+        raise ValueError("Not a quest episode")
+    saved = manifest["world"]
+    world = World(tuple(Room(**{**r, "position": tuple(r["position"])}) for r in saved["rooms"]),
+                  tuple(Edge(e["id"], e["source"], e["target"],
+                             Corridor(tuple(map(tuple, e["cells"])), tuple(Twist(**t) for t in e["twists"])))
+                        for e in saved["edges"]), saved["start"], name=saved["name"])
+    if json.loads(json.dumps(world_record(world))) != saved:
+        raise ValueError("Quest world hash mismatch")
+    config = EnvironmentConfig(**{k: manifest["environment"][k]
+                                  for k in ("orientation", "odometry", "step_budget", "recall_beta")})
+    if manifest["prompt"] != quest_instructions(config) or manifest["schema"] != action_schema():
+        raise ValueError("Quest prompt or response schema mismatch")
+    parent = manifest.get("continuation")
+    if parent:
+        parent_path = Path(parent["parent_directory"])
+        # Prefixes must be roots; reject cycles before recursive replay.
+        parent_manifest = json.loads((parent_path / "manifest.json").read_text())
+        if parent_manifest.get("continuation"):
+            raise ValueError("Nested quest continuation is not allowed")
+        environment, memory, original, inherited, _ = replay_quest(parent_path)
+        if (original["manifest_hash"] != parent["parent_manifest_hash"]
+                or digest(inherited) != parent["parent_trials_hash"]
+                or original["world"] != saved or original["prompt"] != manifest["prompt"]
+                or original["memory"] != manifest["memory"]
+                or original["backend"] != manifest["backend"]
+                or original["source_files"] != manifest["source_files"]
+                or environment.steps != parent["prefix_steps"]
+                or not original.get("stop_at_artifact") or not environment.artifact or environment.done
+                or config != replace(environment.config, step_budget=environment.steps + parent["action_budget"])):
+            raise ValueError("Quest continuation lineage mismatch")
+        environment.config = config
+    else:
+        environment = MazeEnvironment(world, config)
+        memory = BoundedMemory(manifest["prompt"], last_k=manifest["memory"]["last_k"],
+                               max_chars=manifest["memory"]["scratchpad_chars"])
+    if environment.report() != manifest["environment"]:
+        raise ValueError("Quest initial environment mismatch")
+    reminder = manifest.get("initial_landmark_reminder")
+    if reminder is not None and (not parent or reminder != world.rooms[world.start].landmark):
+        raise ValueError("Reminder must repeat only the initial observed landmark")
+    diagnostics = HomingDiagnostics(environment)
+    observation = environment.observe()
+    path = directory / "trials.jsonl"
+    rows = [json.loads(line) for line in path.read_text().splitlines() if line] if path.exists() else []
+    response_ids = []
+    for row in rows:
+        if environment.done or (manifest.get("stop_at_artifact") and environment.artifact):
+            raise ValueError("Answer after quest phase terminated")
+        if row["request"] != {"system": memory.instructions,
+                              "user": visible_context(memory, observation, reminder)}:
+            raise ValueError("Quest request context mismatch")
+        fields = {k: v for k, v in row["completion"].items() if k in Completion.__dataclass_fields__}
+        completion = Completion(**fields)
+        at_home = environment.artifact and environment.node == world.start
+        action, error, observation = apply_completion(environment, memory, completion)
+        if at_home:
+            diagnostics.home_decision_opportunities += 1
+            diagnostics.missed_home_declarations += action != {"action": "declare_home"}
+        diagnostics.observe(environment)
+        if (row["step"] != environment.steps or row["action"] != action or row["response_error"] != error
+                or row["observation"] != observation or row["scratchpad_chars"] != len(memory.scratchpad)):
+            raise ValueError("Quest action, observation or memory mismatch")
+        response_ids.append(completion.response_id)
+    if manifest["backend"].get("is_language_model") and manifest["backend"].get("backend") != "codex-cli":
+        if any(not value for value in response_ids) or len(set(response_ids)) != len(response_ids):
+            raise ValueError("Missing or duplicate quest response ID")
+    abort_path = directory / "abort.json"
+    abort = json.loads(abort_path.read_text()) if abort_path.exists() else None
+    report = episode_report(environment, rows, diagnostics, manifest.get("stop_at_artifact", False), abort)
+    report_path = directory / "report.json"
+    if report_path.exists():
+        recorded = json.loads(report_path.read_text())
+        if recorded != {key: report.get(key) for key in recorded}:
+            raise ValueError("Quest report disagrees with replay")
+    return environment, memory, manifest, rows, report

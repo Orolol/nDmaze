@@ -1,9 +1,11 @@
 # Index des pilotes et résultats
 
 Tous les pilotes utilisent `openai/gpt-5.6-luna` via OpenRouter, fournisseur
-OpenAI unique, effort `low`, plafond combiné raisonnement + sortie de 4096
-tokens, température omise, aucun outil. Chaque run est recalculable
-(`analyze`) et auditable (`audit`) depuis ses réponses brutes.
+OpenAI unique, plafond combiné raisonnement + sortie de 4096 tokens,
+température omise, aucun outil. L'effort est `low`, sauf les conditions
+explicitement marquées `medium`. Les sondes sont recalculables (`analyze`)
+et auditables (`audit`) depuis leurs réponses brutes ; les quêtes disposent
+également de traces permettant le rejeu des actions et du contexte.
 
 | Pilote | Question | Plan | Critère principal | Résultat | IC95 % | p | Coût USD |
 |---|---|---|---|---:|---|---:|---:|
@@ -14,14 +16,23 @@ tokens, température omise, aucun outil. Chaque run est recalculable
 | [v5](roll-timing-v5-results.md) | réplication de v4 à puissance fixée | 100 seeds × 2 rép. × 3 bras, 600 réponses | pose complète, late − early | −6,0 pts | [−16,0 ; +3,5] | 0,901 | 0,943 |
 | [v5 `medium`](roll-timing-v5-results.md#condition-exploratoire--effort-medium) | idem, effort `medium`, exploratoire | 50 seeds × 2 rép. × 3 bras, 300 réponses | pose complète, late − early | −3,0 pts | [−15,0 ; +9,0] | 0,742 | 0,585 |
 | [quest-smoke-v1](quest-smoke-v1-results.md) | quête complète sur mondes générés, mémoire bornée, effort `medium` | 4 seeds × 2 orientations, 8 épisodes, 460 appels | descriptif, aucun critère | 1 succès, 5 mauvaises déclarations, 2 budgets épuisés | | | 0,332 |
+| [homing-reminder-v1](homing-reminder-v1-results.md) | rappel du landmark initial après préfixe commun, Full-24, `medium` | 24 préfixes → 21 paires, 1693 appels | déclaration correcte, reminder − control | +80,95 pts | [+61,90 ; +95,24] | 0,00000763 | 1,279 |
 
-Coût cumulé v1 à v5 et quêtes : environ 2,86 USD pour 2 216 réponses.
+Tous appels LLM archivés, y compris développement et runs incomplets conservés :
+**4 227 réponses uniques, 4,2869373 USD** de coûts remontés par le fournisseur.
+Les réponses héritées des reprises sont dédupliquées par identifiant. Avant
+homing-reminder v1, ce même périmètre comptait 2 439 réponses et 2,937748 USD ;
+l'ancien total de 2 216 réponses / 2,86 USD n'incluait pas tous les appels techniques.
 
 ## Puissance des pilotes
 
 Puissance simulée de la règle préenregistrée (IC95 % bootstrap > 0 et p
 unilatéral ≤ 0,05), bras de référence à 75 % de réussite, sans corrélation
 intra-seed. Reproduction : `python -m maze_bench.power --reference-rate 0.75`.
+
+Ce sont des scénarios Bernoulli simplifiés, pas des estimations de la puissance
+effective de chaque ancien pilote. En particulier, ils ne modélisent pas les
+scores moyens multi-tours de v3 ni leur dépendance temporelle.
 
 | Pilote | Seeds × répétitions | Effet 10 pts | 20 pts | 30 pts | 40 pts |
 |---|---|---:|---:|---:|---:|
@@ -30,10 +41,11 @@ intra-seed. Reproduction : `python -m maze_bench.power --reference-rate 0.75`.
 | v3 | 8 × 1 | 1 % | 4 % | 10 % | 20 % |
 | v5 | 100 × 2 | 49 % | ≈100 % | ≈100 % | ≈100 % |
 
-Les quatre verdicts « non établie » de v1 à v4 sont compatibles avec un effet
-réel de l'ordre de 20 points dans un sens ou dans l'autre. Ils ne sont
-informatifs que contre des effets très grands. Le v5 est le premier résultat
-nul informatif : il exclut un effet ≥ 15 points de placement du roll.
+La faible puissance simulée ne rend pas les résultats observés non informatifs.
+Les IC publiés de v1, v2 et v4 excluent déjà +20 points dans le sens attendu ;
+v3 reste très incertain. V5 précise le diagnostic de placement du roll : son IC
+exclut +15 points dans le sens attendu, mais contient encore −15 points.
+Ce n'est ni une équivalence à ±15 points, ni un test de H1 Global-up / Full-24.
 
 ## Observations transversales
 
@@ -46,15 +58,22 @@ nul informatif : il exclut un effet ≥ 15 points de placement du roll.
   presque toujours tous corrects ou tous faux ; 174 des 234 tours erronés sont
   compatibles avec la propagation d'une estimation déjà fausse
   ([revue de l'ablation](ablation-review.md)).
-- **La mémoire des landmarks casse avant la géométrie.** Sur huit quêtes en
+- **Confusion du départ dans les notes.** Sur huit quêtes en
   mondes générés, sept ouvrent tous les coffres mais cinq déclarent le départ
   dans une mauvaise salle : le modèle a réécrit ses notes et perdu le landmark
   initial, en n'utilisant jamais plus de 16 % du scratchpad autorisé
-  ([quest-smoke-v1](quest-smoke-v1-results.md)).
-- **Le budget de raisonnement domine.** À stimuli identiques, passer de
+  ([quest-smoke-v1](quest-smoke-v1-results.md)). Cela a motivé l'intervention
+  contrôlée ci-dessous ; le suivi de pose n'est pas mesuré séparément dans ces quêtes.
+- **Effet confirmé du rappel sur le retour.** Sur 21 préfixes communs nouveaux,
+  le rappel garanti du landmark initial fait passer la déclaration correcte de
+  2/21 à 19/21. Dix-sept témoins échouent après être pourtant passés au départ.
+  Cette intervention valide un levier de mémoire pour cet agent, pas la maîtrise
+  géométrique ni H1 ([homing-reminder-v1](homing-reminder-v1-results.md)).
+- **Sensibilité à l'effort de raisonnement dans v5.** À stimuli identiques, passer de
   l'effort `low` à `medium` ajoute environ 20 points de pose exacte dans les
-  trois bras de v5. Les niveaux observés à `low` dans v1 à v5 sont un plancher
-  du budget, pas du modèle. Un seul modèle a été testé.
+  trois bras de v5. Ce résultat descriptif ne démontre ni un effet identique
+  sur v1 à v3, ni une domination générale sur les facteurs géométriques.
+  Un seul modèle a été testé.
 
 ## Runs de développement et contrôles
 

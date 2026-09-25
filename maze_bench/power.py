@@ -3,8 +3,10 @@
 Usage: python -m maze_bench.power [--seeds 12,16,100] [--repeats 2] [--effects 0.1,0.2,0.3]
 
 Each seed contributes the mean of `repeats` Bernoulli outcomes per arm; seeds
-are independent, arms are independent within a seed. This ignores any positive
-within-seed correlation between arms, so real power is at best this estimate.
+are independent, arms are independent within a seed. At fixed marginal variances,
+positive between-arm covariance reduces the variance of the paired difference.
+Within-arm correlation between repeats is a separate source of uncertainty.
+These simulations are conditional scenarios, not a bound on actual power.
 """
 
 import argparse

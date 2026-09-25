@@ -165,9 +165,10 @@ seuls un critère d'arrêt de H1.
 initial faisait dépendre la construction du générateur d'une pénalité Full-24
 démontrée. Or les quatre pilotes étaient sous-puissants (voir
 [RESULTS.md](RESULTS.md)), et un benchmark de navigation à mémoire bornée reste
-utile que cette pénalité existe ou non. H1 reste une hypothèse ouverte, testée
-par le [protocole v5](roll-timing-v5-protocol.md) à puissance fixée ; le
-générateur peut avancer en parallèle.
+utile que cette pénalité existe ou non. H1 reste une hypothèse ouverte ; le
+[protocole v5](roll-timing-v5-protocol.md) teste seulement le placement d'un roll
+unique, pas le contraste Global-up / Full-24. Le générateur peut avancer
+indépendamment de ces deux questions.
 
 **Taille d'échantillon.** Tout nouveau protocole fixe un effet minimal
 d'intérêt et vérifie la puissance de sa règle de décision avec
@@ -188,3 +189,12 @@ Le placement de la quête est une heuristique documentée dans
 [generator.md](generator.md) ; la sélection des seeds n'utilise que la
 baseline mécanique, jamais un score de modèle, et liste toutes les seeds
 parcourues avec leur motif.
+
+**Intervention sur le retour (après revue).** Le protocole
+[homing-reminder v1](homing-reminder-v1-protocol.md) utilise un préfixe LLM
+commun jusqu'à l'artefact, puis deux continuations de 40 actions, avec ou sans
+réinjection du seul landmark initial. Full-24 et effort `medium` sont fixes.
+Le succès apparié de déclaration est le critère principal ; présence au vrai
+départ et occasions manquées sont des diagnostics évaluateur, pas une mesure
+de croyance interne. Cette intervention ne teste pas H1. Les anciennes données
+restent intactes ; la revue corrige seulement leurs interprétations documentaires.

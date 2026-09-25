@@ -7,7 +7,7 @@ par des modèles de langage. Python **3.12+**, aucune dépendance d'exécution.
 ## Démarrage
 
 ```sh
-python -m unittest discover -q          # 105 tests, sans réseau
+python -m unittest discover -q          # suite complète, sans réseau
 python -m maze_bench demo --matrix      # rejeu de vérification du moteur
 python -m maze_bench baseline --matrix  # agent déterministe à carte exacte
 python -m maze_bench play --orientation full-24 --odometry exact
@@ -37,7 +37,7 @@ seule clé depuis `.env` (voir `.env.example`) ; aucune clé n'est journalisée.
 ## État de l'hypothèse H1
 
 H1 prédit qu'un modèle suit moins bien son orientation en Full-24 (rotations
-libres avec twists) qu'en Global-up (up stabilisé). Quatre pilotes sur
+libres avec twists) qu'en Global-up (up stabilisé). Les pilotes v1 à v3 sur
 `openai/gpt-5.6-luna` à effort `low` ne l'ont pas établie ; le détail, les
 coûts et les limites sont dans l'[index des résultats](docs/RESULTS.md).
 
@@ -45,14 +45,23 @@ Ces pilotes étaient sous-puissants : avec 8 à 16 seeds, la règle de décision
 préenregistrée détectait un effet réel de 20 points dans moins de 40 % des cas
 (`python -m maze_bench.power`). Un résultat nul n'y démontre donc pas l'absence
 d'un effet modéré. Le [pilote v5](docs/roll-timing-v5-results.md), 100 seeds à
-puissance fixée, exclut un effet d'au moins 15 points du placement d'un roll
-et montre que l'effort de raisonnement (`low` → `medium`, +20 points) pèse
-plus que tout facteur géométrique testé jusqu'ici.
+puissance fixée, exclut +15 points dans le sens attendu du contraste de placement
+d'un roll, pas un effet de cette amplitude dans les deux sens. Il ne teste pas
+H1. Sur ses sondes, passer de `low` à `medium` ajoute environ 20 points ; cette
+comparaison descriptive ne se généralise pas automatiquement aux autres tâches.
 
 Huit [quêtes complètes](docs/quest-smoke-v1-results.md) sur mondes générés
 montrent un autre goulot : le modèle ouvre les coffres mais déclare le départ
-dans une mauvaise salle, faute d'avoir conservé le landmark initial dans ses
-notes. En navigation réelle, la mémoire des lieux lâche avant la géométrie.
+dans une mauvaise salle, avec une confusion du landmark initial dans ses
+notes. Ces observations ont motivé l'intervention ci-dessous ; à elles seules,
+elles ne suffisent pas à départager erreurs de mémoire et de géométrie.
+
+L'[expérience contrôlée de retour](docs/homing-reminder-v1-results.md) prolonge
+24 nouveaux parcours communs par deux branches, avec ou sans rappel garanti du
+landmark initial. Sur les **21 paires éligibles**, le succès passe de **2/21 à
+19/21** : +80,95 points, IC95 % [+61,90 ; +95,24], p exact = 0,00000763.
+L'aide mémoire a donc un effet démontré dans cette condition ; cela ne prouve
+pas que le modèle maîtrise le suivi de pose et ne tranche pas H1.
 
 Le générateur procédural de labyrinthes n'est plus conditionné à H1 : un
 benchmark de navigation à mémoire bornée garde son intérêt que l'écart
@@ -60,6 +69,7 @@ Global-up / Full-24 existe ou non (voir [décisions](docs/decisions.md)).
 
 ## Reste à faire
 
-Protocole de navigation LLM à mémoire bornée sur mondes générés, odométrie
-bruitée, aliasing fort, baseline à état de croyance, second modèle. Aucune conclusion sur H1 n'est tirée des contrôles
+Évaluation générale de navigation LLM à mémoire bornée au-delà du diagnostic de
+retour, odométrie bruitée, aliasing fort, baseline à état de croyance, second modèle.
+Aucune conclusion sur H1 n'est tirée des contrôles
 mécaniques ni des parcours de vérification.

@@ -30,8 +30,8 @@ ouvrent les deux coffres et acquièrent l'artefact. Un seul déclare le départ
 au bon endroit. Cinq déclarent dans une mauvaise salle, ce qui termine
 l'épisode en échec.
 
-**Les cinq mauvaises déclarations ont la même cause : le modèle croit que le
-départ est une autre salle.** Dans chaque cas, ses notes finales nomment un
+**Les cinq mauvaises déclarations s'accompagnent d'une confusion du départ
+dans les notes.** Dans chaque cas, ses notes finales nomment un
 landmark de départ qui n'est pas celui de la salle initiale :
 
 | Seed, orientation | Départ réel | Départ selon les notes finales |
@@ -49,19 +49,21 @@ qu'il vient d'ouvrir. La capacité de 4 000 caractères n'est jamais utilisée �
 plus de 16 %. L'épisode réussi (1001, Global-up) est celui où le landmark de
 départ est resté stable du premier au dernier tour.
 
-**Le suivi de pose n'est pas le goulot ici.** Les échecs ne viennent pas d'une
-orientation perdue mais d'une identité de salle perdue. Les sondes v1 à v5
-mesuraient la composition de rotations ; ces épisodes montrent qu'en
-navigation réelle, la mémoire des landmarks est le premier facteur limitant
-pour ce modèle, avant la géométrie.
+**Le rôle causal de la mémoire reste à tester.** Le rejeu montre que trois
+épisodes échoués atteignent pourtant le vrai départ après l'artefact :
+1001 Full-24 aux steps 76, 78 et 80 ; 1003 Full-24 aux steps 47, 49, 51, 53 et 55 ;
+1003 Global-up au step 65. Ils ne déclarent pas correctement à ces occasions.
+Cela étaye un problème de reconnaissance ou de déclaration, mais la pose estimée
+par le modèle n'est pas mesurée séparément. On ne peut donc pas affirmer que la
+mémoire est le premier facteur limitant, ni exclure des erreurs géométriques.
 
 **Les événements de rappel fonctionnent sur les mondes générés.** Douze
 événements éligibles sur huit épisodes, avec des SPL de 0 à 1. Le placement
 heuristique de la quête produit bien des rencontres anticipées de coffres.
 
-**Full-24 contre Global-up** : rien à conclure avec quatre seeds. Les deux
-épisodes sans mauvaise déclaration (un succès, un budget épuisé sans ouvrir
-de coffre) sont tous deux en Global-up ; c'est anecdotique.
+**Full-24 contre Global-up** : rien à conclure avec quatre seeds. Trois épisodes
+n'ont pas de mauvaise déclaration : le succès et un budget épuisé en Global-up,
+ainsi qu'un budget épuisé après l'artefact en Full-24 (1001).
 
 ## Implications pour la suite
 
@@ -83,3 +85,7 @@ Un répertoire par épisode, `results/quest-smoke-v1-s<seed>-<orientation>/`,
 avec le manifeste (monde généré complet, prompt, schéma, empreintes du code),
 le journal de chaque appel et le rapport. Le monde est reproductible par
 `python -m maze_bench.generate show --seed <seed>`.
+
+Suite de cette étude descriptive : [homing-reminder v1](homing-reminder-v1-results.md)
+teste désormais l'intervention de rappel du landmark initial sur de nouveaux
+préfixes appariés. Ses résultats sont distincts de ces huit épisodes.
