@@ -233,3 +233,18 @@ désormais des mondes 4D, sauf `--dimension 3`. Le protocole homing-reminder v1
 reste figé en 3D. Aucun mode stabilisé n'est défini en 4D : stabiliser up ne
 fixerait pas le repère, et le choix d'une convention serait une hypothèse
 nouvelle à préenregistrer.
+
+**Densité de landmarks (2026-10-06).** Avec un landmark distinct par salle,
+reconnaître le départ suffit à rentrer : les quêtes XS mesurent surtout la
+mémoire de ce landmark, pas la géométrie. Les modes `sparse` (départ + 20 %
+des salles) et `start-only` (départ seul) rendent les autres salles
+indiscernables, pour que la localisation passe par l'odométrie. Le départ
+garde son landmark dans tous les modes, à la demande : le retour reste
+déclarable par reconnaissance, mais le chemin et le rappel des coffres
+deviennent géométriques.
+
+**Transport : `IncompleteRead` rejouable (2026-10-06).** Une réponse HTTP
+coupée pendant la lecture n'a jamais été reçue : la redemander n'est pas un
+rééchantillonnage. Elle rejoint SSLEOFError, ConnectionResetError et
+TimeoutError dans les deux retries de transport. Les quatre épisodes de la
+variante gpt-6-luna interrompus ainsi restent tels quels.

@@ -31,6 +31,12 @@ ADJECTIVES = ("cracked", "polished", "rusted", "painted", "carved", "woven", "gi
               "charred", "frosted", "mossy", "hollow", "striped")
 MATERIALS = ("stone", "copper", "ceramic", "wooden", "silver", "glass", "bronze",
              "marble", "iron", "clay")
+# Landmark density: every room (default), the start plus 20 % of the other
+# rooms, or the start only. Unmarked rooms all share one neutral description.
+LANDMARK_MODES = ("all", "sparse", "start-only")
+SPARSE_LANDMARK_FRACTION = 0.2
+BARE_LANDMARK = "A bare chamber with no distinguishing feature."
+
 OBJECTS = ("bowl", "bell", "fish", "pillar", "screen", "vase", "carving", "mask", "ring",
            "niche", "lantern", "anchor", "wheel", "ladder", "cage", "sundial")
 
@@ -49,6 +55,7 @@ class GeneratorConfig:
     max_attempts: int = 20
     walk_tries: int = 40
     dimension: int = 4
+    landmarks: str = "all"
 
     def __post_init__(self) -> None:
         integers = (self.rooms, self.chests, self.loops, self.min_length, self.max_length,
@@ -65,6 +72,8 @@ class GeneratorConfig:
             raise ValueError("Extent, attempts and walk tries must be positive")
         if self.dimension not in DIMENSION_MODES:
             raise ValueError("Generator dimension must be 3 or 4")
+        if self.landmarks not in LANDMARK_MODES:
+            raise ValueError(f"Landmark mode must be one of {', '.join(LANDMARK_MODES)}")
 
 
 @dataclass(frozen=True)
@@ -200,10 +209,18 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
     chest_of = {room: number for number, room in enumerate(chest_rooms, 1)}
 
     labels = rng.sample([(a, m, o) for a in ADJECTIVES for m in MATERIALS for o in OBJECTS], config.rooms)
-    rooms = tuple(Room(room, positions[room], f"A chamber with a {a} {m} {o}.",
+    # Drawn after everything else, so the three modes share geometry and quest.
+    marked = set(positions)
+    if config.landmarks != "all":
+        others = sorted((room for room in positions if room != "R0"), key=lambda r: int(r[1:]))
+        count = round(SPARSE_LANDMARK_FRACTION * config.rooms) if config.landmarks == "sparse" else 0
+        marked = {"R0", *rng.sample(others, count)}
+    rooms = tuple(Room(room, positions[room],
+                       f"A chamber with a {a} {m} {o}." if room in marked else BARE_LANDMARK,
                        chest=chest_of.get(room), first_key=room == key_room)
                   for room, (a, m, o) in zip(sorted(positions, key=lambda r: int(r[1:])), labels, strict=True))
-    world = World(rooms, tuple(edges), "R0", name=f"{version}-s{seed}")
+    suffix = "" if config.landmarks == "all" else f"-{config.landmarks}"
+    world = World(rooms, tuple(edges), "R0", name=f"{version}-s{seed}{suffix}")
     stats = world.corridor_stats()
     if stats["max"] > config.max_corridor_length or stats["mean"] > config.max_mean_length:
         raise ValueError(f"corridor lengths out of bounds (mean {stats['mean']:.2f}, max {stats['max']})")

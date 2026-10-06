@@ -158,6 +158,29 @@ class FourDimensionalWorldTests(unittest.TestCase):
             engine_main(["baseline", "--orientation", "full-192"])
 
 
+class LandmarkModeTests(unittest.TestCase):
+    def test_sparse_and_start_only_mask_landmarks_on_identical_worlds(self):
+        from maze_bench.generator import BARE_LANDMARK
+        full = generate_world(4000)
+        self.assertEqual(full.world.name, f"{ND_GENERATOR_VERSION}-s4000")
+        for mode, kept in (("sparse", 3), ("start-only", 1)):
+            for dimension in (3, 4):
+                masked = generate_world(4000, GeneratorConfig(dimension=dimension, landmarks=mode))
+                reference = generate_world(4000, GeneratorConfig(dimension=dimension))
+                rooms = masked.world.rooms
+                self.assertEqual(masked.geometry_hash, reference.geometry_hash)
+                self.assertEqual(rooms["R0"].landmark, reference.world.rooms["R0"].landmark)
+                self.assertEqual(sum(room.landmark != BARE_LANDMARK for room in rooms.values()), kept)
+                for room_id, room in rooms.items():
+                    original = reference.world.rooms[room_id]
+                    self.assertIn(room.landmark, (original.landmark, BARE_LANDMARK))
+                    self.assertEqual((room.chest, room.first_key), (original.chest, original.first_key))
+                self.assertTrue(masked.world.name.endswith(mode))
+                self.assertEqual(baseline_check(masked.world)["outcome"], "success")
+        with self.assertRaises(ValueError):
+            GeneratorConfig(landmarks="few")
+
+
 class ScriptedAgent:
     """Replays the exact-map baseline through the quest runner, as a stand-in model."""
 

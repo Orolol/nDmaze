@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import http.client
 import ssl
 import time
 import urllib.error
@@ -20,7 +21,7 @@ def transient_category(error: BackendError) -> str | None:
         return None
     if isinstance(cause, urllib.error.URLError):
         cause = cause.reason
-    if isinstance(cause, (ssl.SSLEOFError, ConnectionResetError, TimeoutError)):
+    if isinstance(cause, (ssl.SSLEOFError, ConnectionResetError, TimeoutError, http.client.IncompleteRead)):
         return type(cause).__name__
     return None
 
@@ -37,7 +38,7 @@ class TransportRetryBackend:
         return {**self.backend.metadata(), "retry_policy": "bounded_transient_transport_only",
                 "latency_includes_retry_delay": True,
                 "transport_retry_policy": {"max_retries": self.max_retries,
-                                           "errors": ["SSLEOFError", "ConnectionResetError", "TimeoutError"],
+                                           "errors": ["SSLEOFError", "ConnectionResetError", "TimeoutError", "IncompleteRead"],
                                            "backoff_seconds": [1, 2][:self.max_retries],
                                            "received_answers_never_retried": True}}
 

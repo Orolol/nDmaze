@@ -50,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, help="Play or run the baseline in a generated world instead of a fixture")
     parser.add_argument("--dimension", type=int, choices=(3, 4), default=4,
                         help="Generated world dimension (with --seed); the fixtures are three-dimensional")
+    parser.add_argument("--landmarks", choices=("all", "sparse", "start-only"), default="all",
+                        help="Generated worlds: landmarks in every room, start + 20 %%, or start only")
     parser.add_argument("--orientation", choices=("global-up", "full-24", "full-192"),
                         help="Default: full-192 in a 4D generated world, full-24 otherwise")
     parser.add_argument("--odometry", choices=list(OdometryMode), default="exact")
@@ -90,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"kind": kind, "runs": reports}, indent=2))
         return 0 if all(report["outcome"] == "success" for report in reports) else 1
 
-    world = micro_world(args.scenario) if args.seed is None else generate_world(args.seed, GeneratorConfig(dimension=dimension)).world
+    world = micro_world(args.scenario) if args.seed is None else generate_world(args.seed, GeneratorConfig(dimension=dimension, landmarks=args.landmarks)).world
     environment = MazeEnvironment(world, config)
     if args.command in ("demo", "baseline"):
         transcript = runner(environment)

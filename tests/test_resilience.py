@@ -39,6 +39,14 @@ class RetryTests(unittest.TestCase):
         self.assertEqual([a["status"] for a in completion.transport_attempts], ["transport_error", "received"])
         self.assertNotIn("fake-secret", json.dumps(completion.record()))
 
+    def test_cut_off_response_body_is_a_retryable_transport_failure(self):
+        import http.client
+        backend = ScriptedBackend([http.client.IncompleteRead(b"partial"), Completion("{}", "fixture")])
+        with patch("maze_bench.resilience.time.sleep"):
+            completion = TransportRetryBackend(backend).complete("system", "input", {})
+        self.assertEqual([a["category"] for a in completion.transport_attempts[:1]], ["IncompleteRead"])
+        self.assertEqual(len(backend.calls), 2)
+
     def test_received_wrong_and_truncated_answers_are_never_retried(self):
         for completion in (Completion("bad JSON", "fixture"), Completion("", "fixture", status="incomplete")):
             backend = ScriptedBackend([completion])

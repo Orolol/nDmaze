@@ -109,9 +109,31 @@ ont eu besoin d'une seconde ou troisième tentative, longueur moyenne des
 couloirs 4,4, 17,7 twists par monde, quatrième axe utilisé dans les 100
 mondes. La baseline termine les 100 quêtes ; 10 n'ont aucun événement de rappel.
 
+## Densité de landmarks (`--landmarks`)
+
+| Mode | Salles avec landmark | Usage |
+|---|---|---|
+| `all` (défaut) | toutes, descriptions distinctes | aliasing faible ; reconnaître une salle suffit |
+| `sparse` | départ + 20 % des autres salles (2 sur 10 en XS) | les autres salles sont indiscernables |
+| `start-only` | départ seulement | se repérer exige l'odométrie et une carte |
+
+Les salles sans landmark partagent toutes la même description, « A bare
+chamber with no distinguishing feature. ». Le choix des salles marquées est
+tiré **après** tout le reste du monde : pour une seed donnée, les trois modes
+ont la même géométrie, les mêmes twists, la même quête et les mêmes landmarks
+sur les salles marquées. Les comparaisons entre modes peuvent donc être
+appariées par monde. Le mode `all` est inchangé octet pour octet ; les autres
+ajoutent `-sparse` ou `-start-only` au nom du monde. Les coffres restent
+visibles et numérotés dans toutes les salles qui en ont.
+
+```sh
+python -m maze_bench.generate show --seed 4000 --landmarks start-only
+python -m maze_bench.h1 quest ... --seed 4000 --landmarks sparse --output results/...
+```
+
 ## Ce que le générateur ne fait pas encore
 
-- Pas d'aliasing fort (landmarks répétés) ni d'odométrie bruitée.
+- Pas d'odométrie bruitée ; l'aliasing fort se limite aux salles nues des modes `sparse` et `start-only`.
 - Pas de contrôle de la difficulté au-delà des bornes de longueur : la
   distance du départ à la clé, le nombre de coudes ou de twists ne sont pas
   ciblés, seulement enregistrés.

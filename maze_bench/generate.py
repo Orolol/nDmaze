@@ -26,11 +26,12 @@ def main(argv=None) -> int:
     for field in ("rooms", "chests", "loops", "min-length", "max-length", "extent", "dimension"):
         parser.add_argument("--" + field, type=int)
     parser.add_argument("--twist-probability", type=float)
+    parser.add_argument("--landmarks", choices=("all", "sparse", "start-only"))
     args = parser.parse_args(argv)
     overrides = {name: value for name, value in (
         ("rooms", args.rooms), ("chests", args.chests), ("loops", args.loops), ("min_length", args.min_length),
         ("max_length", args.max_length), ("extent", args.extent), ("twist_probability", args.twist_probability),
-        ("dimension", args.dimension))
+        ("dimension", args.dimension), ("landmarks", args.landmarks))
         if value is not None}
     try:
         config = GeneratorConfig(**overrides)

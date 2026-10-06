@@ -1,6 +1,7 @@
 """Stateless model calls. Authentication is never stored in experiment artifacts."""
 
 from dataclasses import asdict, dataclass, replace
+import http.client
 import json
 import os
 import re
@@ -120,7 +121,8 @@ class OpenAIResponsesBackend:
                 pass
             suffix = " (" + code + ")" if code else ""
             raise BackendError(f"Responses endpoint returned HTTP {error.code}{suffix}; no automatic retry") from None
-        except (urllib.error.URLError, TimeoutError, OSError) as error:
+        except (urllib.error.URLError, TimeoutError, OSError, http.client.IncompleteRead) as error:
+            # IncompleteRead: the response body was cut off, so no answer was received.
             raise BackendError(f"Responses transport failed ({type(error).__name__}); no automatic retry") from None
         except (ValueError, RecursionError):
             raise BackendError("Responses endpoint returned invalid JSON") from None
