@@ -73,6 +73,11 @@ effort `medium`, un effet de dimension d'au moins 15 points est exclu, et
 l'orientation finale est même plus souvent exacte en 4D. La dimension n'est
 pas ce qui limite le modèle sur ce format.
 
+Les [quêtes complètes en 4D](docs/quest-4d-v1-results.md), sur 16 mondes
+Z⁴ et 16 mondes Z³ de taille XS, donnent la même acquisition de l'artefact
+(13/16 dans chaque bras) ; le retour au départ échoue presque toujours dans
+les deux (0/16 et 1/16). La 4D est désormais le labyrinthe par défaut.
+
 Le générateur procédural de labyrinthes n'est plus conditionné à H1 : un
 benchmark de navigation à mémoire bornée garde son intérêt que l'écart
 Global-up / Full-24 existe ou non (voir [décisions](docs/decisions.md)).
