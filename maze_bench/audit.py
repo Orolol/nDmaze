@@ -65,6 +65,24 @@ def read_rows(directory: Path) -> list[dict]:
 
 
 def audit_run(directory: Path) -> dict:
+    kind = json.loads((directory / "manifest.json").read_text()).get("kind")
+    if kind == "llm_quest_episode":
+        from .llm_runner import replay_quest
+        _, _, _, rows, report = replay_quest(directory)
+        return {"status": "passed", "received_responses": len(rows),
+                "complete": report["complete"], "phase_complete": report["phase_complete"],
+                "homing_diagnostics": report["homing_diagnostics"]}
+    if kind == "homing_reminder_experiment":
+        from .homing import analyze
+        report = analyze(directory)
+        report_path = directory / "report.json"
+        if report_path.exists():
+            saved = json.loads(report_path.read_text())
+            if {k: v for k, v in saved.items() if k not in ("execution_failures", "cost_guard")} != report:
+                raise ValueError("Homing report disagrees with replay")
+        return {"status": "passed", "complete": report["complete"],
+                "received_responses": report["calls"], "paired_seeds": report["paired_seeds"],
+                "conclusion": report["conclusion"]}
     manifest, report = load_probe_report(directory)
     timing_pairs = None
     version = manifest["protocol"].get("version")

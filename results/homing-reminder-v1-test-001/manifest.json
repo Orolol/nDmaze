@@ -1,0 +1,617 @@
+{
+  "kind": "homing_reminder_experiment",
+  "version": "homing-reminder-v1",
+  "created_at": "2026-09-09T11:45:59.973942+00:00",
+  "split": "test",
+  "source_files": {
+    "__init__.py": "24eccab6f1da062e594f6f836846bb4eb36bfb58d9384d7d029aee29bd969c8e",
+    "__main__.py": "9902a663e2a9e3851efa1277e9ad7e2c6f673a1bf87a1af077f75d785b42928a",
+    "ablation.py": "9ee02dd3099b43eae6e2a44f915e4619673f6c9635fa88a7ce64e1ae8ecd2f82",
+    "ablation_diagnostics.py": "6e1e10496a3647f0fbfc2e0c4cc7fccc11284d9349c50276e85a90454a2a4de3",
+    "analysis.py": "de575ae8747434632ef3a7ea5c64f0a627da5889da0809052ef7ae942be9b6bf",
+    "audit.py": "195734b3cbeedba93e8d8433e7241333a4074561f19e41efbb64444030b89525",
+    "baseline.py": "7d965f7529c4725b178c9cfbf18cba42ababd09ab7c96c8d9705755e90b94d8f",
+    "codex_backend.py": "cc193d46a8b4af1a12269c3317ddc67cdff93b552d44d92fe9e5017090e4afcf",
+    "corridors.py": "93a458c3eef6e7ad4540a13524d9da149aca06c8e4f9222545413668faf78164",
+    "credentials.py": "2d6568064358144df917b4f36e864680849889637352dce3d66ab29646d26e92",
+    "environment.py": "39b3ba85e64822ce4d98c7716db37c09e7a6ede1facd65ec49894142470646a6",
+    "experiments.py": "5d66ced5f191e587179da20375095ef94a25d1e091c0c7d7d73cf4bce6996228",
+    "generate.py": "5d7eb7b15bb5d2d5c1c283decb3e5df12f4a4faaf65228594c07c7ff6227e1d7",
+    "generator.py": "c0440c2d8bcc1dfa0fdf14be92fdb6d8292178573fe9c802607b6dbbad30a39d",
+    "geometry.py": "ed098d1ecd8b179f80f67d205291c49e1cba022da2808a44eafb87ce000a801f",
+    "h1.py": "6616e575afbdb3def918d7f5235bb724b4c9ddacd209c2c5cf8fb3a02c7045c1",
+    "homing.py": "de340efdb5c3b383c119cd19ed66610bd3adfbfc7c8d0a3d3b45452535061336",
+    "llm_runner.py": "07203cfcb1e936200960ad4b25e19fd37c104927ef871d26a8038d43ec0a8fe5",
+    "memory.py": "328b33158e037716233a53a62166ff68a6513ec6f296097997027e66692c2d53",
+    "metrics.py": "40f94df86fc8baff3d7fee08656981a23eeff4566bbf3af635adb34a599a9da6",
+    "micro.py": "ed97eec015ba0a4b98708ba30e1fe713faac5b4abd353b4da83365fd58734ff9",
+    "multiturn.py": "190a4dda13d9af782a2375a56e1b5c6c05b36a9748bd2ed876f924ffe9ed6a23",
+    "power.py": "99a36e5e54f55d5c1f187b8b09d7e7322d0c64bddbb887888088b6351063636f",
+    "probes.py": "b3ffe002049503f5521175f84b2168a66b5fac0acaf683e48dd3642c30d8046b",
+    "providers.py": "790efd87d3d7078f2191ffe0e70dc98ccf6cc6cf509f47895d5b0b0dd0fe8664",
+    "renderer.py": "ae265fc571d6fdcb8bbad69f3bbef2dec1536efb2468d671984608c6cfa70e01",
+    "resilience.py": "4acb1b1e12c4bfdbdd402ae8620392d3744c08704b6672fa512820f35139fe0b",
+    "timing.py": "01c4804178f5af1a2f3459134a34ecac92ee978e8d48d84026ee29150f7149a0",
+    "turn_probes.py": "4fa22c3c18822bc5638af48a995d71ac2bb22af8554efa195a5860c1c8d72d81",
+    "turn_runner.py": "a25a925ba7ace6639ba2714dd240fac193b236e8bd76758e480ba91da5c3e141",
+    "world.py": "2f7668014d8f6a98278223a36a8f30f06c095601b6c4ec1b9c274decf6be99a1"
+  },
+  "protocol_text": "# Homing-reminder v1 — restauration contrôlée du landmark initial\n\nPlan fixé avant les appels de développement et de test. Les manifestes incluent\nce texte, les empreintes de tous les fichiers Python et les mondes prévus.\nLes résultats historiques et leurs traces ne sont pas modifiés.\n\n## Question et portée\n\nRappeler durablement le landmark observé au départ améliore-t-il la déclaration\ncorrecte du départ après acquisition de l'artefact ? L'intervention teste l'effet\ntotal de cette information sur le retour et l'arrêt. Elle ne mesure pas\ndirectement une croyance interne et ne départage pas, à elle seule, reconnaissance,\nstratégie d'exploration et suivi de pose. Ce n'est pas H1 Global-up / Full-24.\n\n## Préfixe commun, continuations appariées\n\n- Test : 24 nouveaux mondes `maze-gen-v1`, seeds **2000..2023**, configuration\n  par défaut. Pas de filtrage sur un score LLM ni de remplacement de seed.\n  La baseline mécanique doit résoudre chaque monde avant gel du plan.\n- Développement : seeds **1900..1901**, exclues de l'inférence. Vérification\n  technique seulement ; pas d'optimisation du prompt après lecture des réponses.\n- Une seule orientation : **Full-24**, odométrie exacte, aliasing faible.\n- Luna `openai/gpt-5.6-luna` via OpenRouter, fournisseur OpenAI unique, effort\n  **medium**, plafond combiné **4096 tokens**, température omise, aucun outil,\n  timeout 120 s, deux retries transitoires au maximum. Même configuration pour\n  les préfixes et les continuations. Aucun raisonnement interne réinjecté.\n- Préfixe : quête inchangée, au plus **80 actions**, arrêt juste après acquisition\n  de l'artefact. S'il n'est pas acquis avant expiration, la seed est inéligible\n  aux continuations ; son résultat et son coût restent publiés.\n- Chaque préfixe éligible donne exactement deux continuations, **40 nouvelles\n  actions chacune**, initialisées avec le même état moteur, inventaire, observation,\n  historique `K=4` et scratchpad de **4000 caractères**. Une répétition par bras.\n- **Control** : contexte du runner de quête habituel, sans ajout.\n- **Reminder** : même contexte et même prompt système, plus le champ\n  `persistent_initial_landmark` contenant exactement le landmark observé au\n  step zéro. Il est réinjecté à chaque appel de cette continuation, hors budget\n  du scratchpad. Aucun autre souvenir, carte, coordonnées, orientation absolue,\n  identité interne de salle ou indicateur « vous êtes au départ » n'est fourni.\n- Ordre des mondes et ordre des deux bras dans chaque monde randomisés avec\n  la seed **72931**, enregistrés avant appels. Au plus **4 mondes** en parallèle ;\n  les deux branches d'un monde sont exécutées dans leur ordre gelé.\n- Le préfixe n'est jamais rejoué par le modèle : seul le moteur et la mémoire\n  visible sont reconstruits depuis les réponses déjà reçues. Chaque branche\n  conserve l'empreinte de son préfixe, sans copier ses appels dans son journal.\n\nL'éligibilité est déterminée avant toute intervention et commune aux deux bras.\nL'estimand porte sur les préfixes où cet agent obtient l'artefact avant 80 actions,\npas sur tous les mondes ni sur le succès de quête depuis zéro. Le nombre de seeds\néligibles peut donc être inférieur à 24 ; elles ne sont jamais remplacées.\n\n## Mesures et règle de décision\n\nCritère principal : différence appariée **reminder − control** du succès\n`declare_home` au bon endroit dans les 40 actions de continuation.\n\nTest exact unilatéral sur les paires discordantes (binomial de paramètre 1/2,\néquivalent au test de McNemar exact unilatéral), seuil **0,05**. IC95 % bootstrap\npar seed, 10 000 rééchantillonnages, rapporté séparément ; il n'est pas ajouté\ncomme deuxième filtre de décision. Une conclusion positive exige le test complet,\nau moins **16 seeds appariées**, et un seul modèle résolu. Arrêt d'infrastructure,\nde coût ou paire manquante : descriptif seulement, sans inférence confirmatoire.\nLe test de développement reste descriptif, quel que soit son résultat.\n\nSecondaires descriptifs, sans verdict séparé :\n\n- présence réelle au départ au moins une fois après l'artefact ;\n- déclarations dans une mauvaise salle ;\n- steps où le vrai départ est observé ;\n- occasions de décider au vrai départ, et occasions sans `declare_home` ;\n- HomingSPL, nombre d'actions, erreurs, mémoire utilisée et coût.\n\nLa présence au départ lors de la dernière action du budget est comptée comme\natteinte, mais pas comme une occasion de décision suivante. Ces mesures sont\ncalculées uniquement par l'évaluateur et ne figurent jamais dans le contexte LLM.\nLe taux de déclaration conditionnel à l'atteinte serait sujet à une sélection\npost-intervention : il ne fonde aucun effet causal séparé de « reconnaissance ».\n\n## Taille et puissance conditionnelle\n\nEffet minimal d'intérêt pour ce pilote : **+40 points** de succès. Il s'agit\nd'un test d'un mécanisme potentiellement dominant, pas d'un test sensible aux\npetites améliorations. Un nul n'exclura pas un bénéfice modéré.\n\nÉnumération exacte de la puissance du test binaire apparié (`binary_power` dans\n`maze_bench.homing`), contrôle à 20 %, rappel à 60 %. Trois scénarios pour la\nprobabilité de double succès : 0, 0,12 (indépendance), 0,20.\n\n| Seeds éligibles | Double succès 0 | Indépendance | Double succès 0,20 |\n|---:|---:|---:|---:|\n| 16 | 47,8 % | 60,2 % | 83,3 % |\n| 20 | 58,1 % | 73,4 % | 94,9 % |\n| 24 | 66,6 % | 83,0 % | 98,7 % |\n\nÀ 24 seeds et sous indépendance, la puissance n'est que 31,4 % pour +20 points\n(20 % → 40 %). Les scénarios détaillés sont gelés dans le manifeste. Ce ne sont\npas des garanties de puissance : les taux et la dépendance réels sont inconnus.\n\n## Coût et arrêts\n\nEnveloppe totale **3 USD** : au plus 0,30 pour le développement et 2,70 pour le\ntest. Estimation préalable fondée sur les quêtes historiques : environ 1–2 USD,\nvariable selon le nombre d'actions. Maximum 3840 appels de test et 320 de dev.\n\nGarde partagé entre threads : réserve conservatrice de **0,06 USD par appel**,\nincluant au plus trois tentatives, et borne d'entrée à **50 000 octets UTF-8**\n(prompt, contexte et schéma). Coût reçu comptabilisé après chaque réponse.\nLes tentatives en erreur dont la facturation est inconnue conservent une réserve.\nUne réponse reçue reste journalisée, même si le coût manque ; dans ce cas les\nappels suivants sont bloqués. C'est un garde sur coûts connus et réservés, pas\nune garantie de facturation externe. Aucun arrêt sur les scores intermédiaires.\n\nAprès une panne, aucune réponse reçue n'est rééchantillonnée. Pas de reprise\nautomatique de cette expérience : toute éventuelle récupération exige une\nprocédure explicite de conservation des traces. Les runs existants ne sont\njamais écrasés.\n\n## Reproduction\n\n```sh\npython -m maze_bench.homing prepare --split dev --seed-start 1900 --seeds 2 --output results/homing-reminder-v1-dev-001\npython -m maze_bench.homing prepare --output results/homing-reminder-v1-test-001\npython -m maze_bench.homing run --output results/homing-reminder-v1-dev-001\npython -m maze_bench.homing run --output results/homing-reminder-v1-test-001\npython -m maze_bench.homing analyze --output results/homing-reminder-v1-test-001\npython -m maze_bench.audit results/homing-reminder-v1-test-001\n```\n\nRéglage `medium` vérifié dans la [documentation officielle Luna](https://developers.openai.com/api/docs/models/gpt-5.6-luna).\nL'adaptateur existant est conservé sans modification.\n",
+  "generator_config": {
+    "rooms": 10,
+    "chests": 2,
+    "loops": 4,
+    "min_length": 1,
+    "max_length": 8,
+    "max_corridor_length": 12,
+    "max_mean_length": 6.0,
+    "twist_probability": 0.3,
+    "extent": 6,
+    "max_attempts": 20,
+    "walk_tries": 40
+  },
+  "cases": [
+    {
+      "seed": 2001,
+      "world_hash": "273ef3d9343141ef3ebf4a65c54e52d9ad5fb83bae9502628f65fa0823a61d21",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 24,
+        "steps": 27,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "reminder",
+        "control"
+      ]
+    },
+    {
+      "seed": 2011,
+      "world_hash": "504c85adc68245993350dcc8c2997bf311aee9395b95b5ce5f8a1e77bb74c35b",
+      "generation_attempt": 1,
+      "baseline": {
+        "outcome": "success",
+        "moves": 17,
+        "steps": 20,
+        "recall_events": 1,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2006,
+      "world_hash": "dd7f5eae12e3aefbb2167a1afb601cf6ada61792035483656a763afd9e7f6f09",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 20,
+        "steps": 23,
+        "recall_events": 1,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "reminder",
+        "control"
+      ]
+    },
+    {
+      "seed": 2018,
+      "world_hash": "3e7069484a302f8cafb1311d9310d49f30a30b12f64443c8717bda829c6177dc",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 19,
+        "steps": 22,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "reminder",
+        "control"
+      ]
+    },
+    {
+      "seed": 2016,
+      "world_hash": "d88375f2789cf7e5907de4d5b9c1d6570a1050325f593b31cd61bf7d72845c76",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 24,
+        "steps": 27,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2005,
+      "world_hash": "627543d04457096fe7c959c46f7087cd63382291c2e0fdea2877093a7988087e",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 10,
+        "steps": 13,
+        "recall_events": 0,
+        "recall_spl": null,
+        "homing_spl": 0.2
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2022,
+      "world_hash": "79489aa3b2f1a13cd2cecfdc246503848ae73100213b288352ff2e00936a1033",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 21,
+        "steps": 24,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2013,
+      "world_hash": "dccc9cc029a69fe7b4066cbce2c67beb38344b942a6dc4806b323e0bc98a895a",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 17,
+        "steps": 20,
+        "recall_events": 1,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2009,
+      "world_hash": "899ae86ff539e711f136e3e1f4b65db96b34dc0edcfc6991fe7e5f0bd312c1c1",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 11,
+        "steps": 14,
+        "recall_events": 1,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "reminder",
+        "control"
+      ]
+    },
+    {
+      "seed": 2014,
+      "world_hash": "65bca682110cd028e8035a252c9b492725507e53b187f702852f9a320c7598e2",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 25,
+        "steps": 28,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 0.6666666666666666
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2007,
+      "world_hash": "75f3faed6067194add6bda466cad06ade618d2a73bfbb93dfc784206de9b72d1",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 13,
+        "steps": 16,
+        "recall_events": 1,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2020,
+      "world_hash": "3ac17e0914bbc7e53e6147f094917f3c174712dc2645ec02938c8ef228112100",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 15,
+        "steps": 18,
+        "recall_events": 1,
+        "recall_spl": 1.0,
+        "homing_spl": 0.5
+      },
+      "branch_order": [
+        "reminder",
+        "control"
+      ]
+    },
+    {
+      "seed": 2019,
+      "world_hash": "6e69fcb01d58f043d3ff06bc4648e734b9330388f4fd5992bfc11e6fc07ae675",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 18,
+        "steps": 21,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2012,
+      "world_hash": "3edbd0d528d847244a27cb85baf9bc908f08c78bad044095462e417319a2e6dd",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 16,
+        "steps": 19,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "reminder",
+        "control"
+      ]
+    },
+    {
+      "seed": 2015,
+      "world_hash": "68036946e62652ad0080f0f5d496a05e8aaf23184e98a3f9fd9df8ec8f12cc88",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 20,
+        "steps": 23,
+        "recall_events": 1,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2010,
+      "world_hash": "ec22aec29924f3e4dd7b21d9d0e89f9e3cefc62b9ebfce574d717f797fdede70",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 16,
+        "steps": 19,
+        "recall_events": 1,
+        "recall_spl": 1.0,
+        "homing_spl": 0.5
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2023,
+      "world_hash": "71b18eff40cd894cdf4ed572cad99378e0eb83f20800703ce7bf724a7e6f29d3",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 16,
+        "steps": 19,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2000,
+      "world_hash": "9480758856fb1cbb68a8e907f88cfb36911c7601f055ba16fc1b6e3cc2e76090",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 21,
+        "steps": 24,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2021,
+      "world_hash": "0825c74e817bb2053b7d1679f76b2ff3a065bb919f5a7c8d5b138d711ebc4b2d",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 21,
+        "steps": 24,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2008,
+      "world_hash": "9d5c7bc9720512d7c3708c2c1f77e829927ac4ba2348b978bc6607ad07ddb7ae",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 16,
+        "steps": 19,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "reminder",
+        "control"
+      ]
+    },
+    {
+      "seed": 2002,
+      "world_hash": "68619f3cf93ebea31a28c67897148f5dde89bb77fbc29b62cc3459dc022edf0b",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 20,
+        "steps": 23,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2004,
+      "world_hash": "791586f53b3a5012cbd49126df9de254c203c3daccd3926a970172207e1707d8",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 15,
+        "steps": 18,
+        "recall_events": 0,
+        "recall_spl": null,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    },
+    {
+      "seed": 2003,
+      "world_hash": "15ff2e8c9b2a5073897736c96b12a305165726a134acae71f62a9cd92ef4f07b",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 24,
+        "steps": 27,
+        "recall_events": 2,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "reminder",
+        "control"
+      ]
+    },
+    {
+      "seed": 2017,
+      "world_hash": "e2ecab672be64215ff8b9bb6f713dd7bed0980620917ef11a2cbd5aaf5e5466c",
+      "generation_attempt": 0,
+      "baseline": {
+        "outcome": "success",
+        "moves": 23,
+        "steps": 26,
+        "recall_events": 1,
+        "recall_spl": 1.0,
+        "homing_spl": 1.0
+      },
+      "branch_order": [
+        "control",
+        "reminder"
+      ]
+    }
+  ],
+  "model_config": {
+    "model": "openai/gpt-5.6-luna",
+    "reasoning_effort": "medium",
+    "max_output_tokens": 4096,
+    "temperature": null,
+    "timeout_seconds": 120
+  },
+  "provider": "openai",
+  "transport_retries": 2,
+  "orientation": "full-24",
+  "odometry": "exact",
+  "memory": {
+    "last_k": 4,
+    "scratchpad_chars": 4000
+  },
+  "prefix_budget": 80,
+  "homing_budget": 40,
+  "concurrency": 4,
+  "max_cost_usd": 2.7,
+  "reservation_usd_per_call": 0.06,
+  "max_input_bytes": 50000,
+  "minimum_paired_seeds": 16,
+  "sesoi": 0.4,
+  "primary": "reminder minus control: successful home declaration within 40 actions",
+  "decision": "complete test, >=16 eligible paired seeds, exact one-sided paired binary p <= .05",
+  "power_scenarios": [
+    {
+      "eligible_seeds": 16,
+      "control": 0.2,
+      "reminder": 0.4,
+      "both_success": 0,
+      "power": 0.1616345443598336
+    },
+    {
+      "eligible_seeds": 16,
+      "control": 0.2,
+      "reminder": 0.4,
+      "both_success": 0.08000000000000002,
+      "power": 0.1861708233918419
+    },
+    {
+      "eligible_seeds": 16,
+      "control": 0.2,
+      "reminder": 0.4,
+      "both_success": 0.2,
+      "power": 0.20175455823462415
+    },
+    {
+      "eligible_seeds": 16,
+      "control": 0.2,
+      "reminder": 0.6,
+      "both_success": 0,
+      "power": 0.4780312857870332
+    },
+    {
+      "eligible_seeds": 16,
+      "control": 0.2,
+      "reminder": 0.6,
+      "both_success": 0.12,
+      "power": 0.6016142052299288
+    },
+    {
+      "eligible_seeds": 16,
+      "control": 0.2,
+      "reminder": 0.6,
+      "both_success": 0.2,
+      "power": 0.8334326156492807
+    },
+    {
+      "eligible_seeds": 20,
+      "control": 0.2,
+      "reminder": 0.4,
+      "both_success": 0,
+      "power": 0.21906068857423916
+    },
+    {
+      "eligible_seeds": 20,
+      "control": 0.2,
+      "reminder": 0.4,
+      "both_success": 0.08000000000000002,
+      "power": 0.24802685624361545
+    },
+    {
+      "eligible_seeds": 20,
+      "control": 0.2,
+      "reminder": 0.4,
+      "both_success": 0.2,
+      "power": 0.3703517360973315
+    },
+    {
+      "eligible_seeds": 20,
+      "control": 0.2,
+      "reminder": 0.6,
+      "both_success": 0,
+      "power": 0.5811561826008482
+    },
+    {
+      "eligible_seeds": 20,
+      "control": 0.2,
+      "reminder": 0.6,
+      "both_success": 0.12,
+      "power": 0.7339931463464169
+    },
+    {
+      "eligible_seeds": 20,
+      "control": 0.2,
+      "reminder": 0.6,
+      "both_success": 0.2,
+      "power": 0.9490480468058347
+    },
+    {
+      "eligible_seeds": 24,
+      "control": 0.2,
+      "reminder": 0.4,
+      "both_success": 0,
+      "power": 0.26846639177999415
+    },
+    {
+      "eligible_seeds": 24,
+      "control": 0.2,
+      "reminder": 0.4,
+      "both_success": 0.08000000000000002,
+      "power": 0.3138500455822663
+    },
+    {
+      "eligible_seeds": 24,
+      "control": 0.2,
+      "reminder": 0.4,
+      "both_success": 0.2,
+      "power": 0.5401226702424216
+    },
+    {
+      "eligible_seeds": 24,
+      "control": 0.2,
+      "reminder": 0.6,
+      "both_success": 0,
+      "power": 0.6657640301285322
+    },
+    {
+      "eligible_seeds": 24,
+      "control": 0.2,
+      "reminder": 0.6,
+      "both_success": 0.12,
+      "power": 0.830043613534452
+    },
+    {
+      "eligible_seeds": 24,
+      "control": 0.2,
+      "reminder": 0.6,
+      "both_success": 0.2,
+      "power": 0.9865508943013983
+    }
+  ],
+  "manifest_hash": "98032d3e5b24c67e3d5f0204f49d79beaa23d11e44100acb4264eb0872c6bd07"
+}

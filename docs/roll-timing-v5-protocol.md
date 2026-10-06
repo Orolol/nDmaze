@@ -86,6 +86,12 @@ python -m maze_bench.audit results/roll-timing-v5-luna-test-001
 
 Mêmes limites que v4 : un seul roll, un seul modèle, sondes en un appel sans
 mémoire, pas de navigation. La puissance simulée suppose l'indépendance des
-bras au sein d'une seed ; une corrélation positive la réduirait. Un résultat
-nul à cette puissance exclut un effet ≥ 15 points avec une confiance
-raisonnable, pas un effet plus petit.
+bras au sein d'une seed. À variances marginales fixées, une covariance positive
+entre bras réduit la variance du contraste apparié ; la corrélation entre
+répétitions d'un même bras est une question distincte. La simulation ne borne
+donc pas la puissance réelle. L'exclusion d'un effet doit être fondée sur l'IC
+observé et son sens, pas sur la puissance seule.
+
+Correction documentaire après revue, sans changement du plan exécuté : le texte
+initial inversait l'effet de la covariance entre bras et confondait puissance
+prévue et exclusion d'un effet par les données.
