@@ -1,0 +1,714 @@
+{
+  "generator_version": "maze-gen-v1",
+  "config": {
+    "rooms": 10,
+    "chests": 2,
+    "loops": 4,
+    "min_length": 1,
+    "max_length": 8,
+    "max_corridor_length": 12,
+    "max_mean_length": 6.0,
+    "twist_probability": 0.3,
+    "extent": 6,
+    "max_attempts": 20,
+    "walk_tries": 40,
+    "dimension": 3
+  },
+  "seed_start": 5000,
+  "requested": 16,
+  "scanned": 16,
+  "min_recall_events": 1,
+  "rule": "accept iff generation succeeds, the exact-map baseline completes the quest in both orientations, and it meets at least min_recall_events; no score of any model is used",
+  "accepted": [
+    {
+      "seed": 5000,
+      "attempt": 1,
+      "geometry_hash": "3a1ad4e507a3ee35dd600ef33bebf1b07dcfd34f8f553d2b71f15e541f54b952",
+      "world_hash": "7920edb82ac7e04a0792df8c034083d9307d3070228842f1f62b3404af61acb7",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          2,
+          2,
+          4,
+          4,
+          4,
+          5,
+          6,
+          6,
+          6,
+          8,
+          8,
+          8
+        ],
+        "mean": 4.923076923076923,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 18,
+          "steps": 21,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 18,
+          "steps": 21,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5001,
+      "attempt": 0,
+      "geometry_hash": "97119e31a088674b1cc4038ffb8c53e7ac67f80a425741de23ecad394230010d",
+      "world_hash": "bf2647d5f92c1fb50b111087954a4b9392567dba8d7beca8e452583dbf956631",
+      "corridors": {
+        "unit_lengths": [
+          2,
+          4,
+          5,
+          5,
+          5,
+          6,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7,
+          8
+        ],
+        "mean": 5.769230769230769,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 15,
+          "steps": 18,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 15,
+          "steps": 18,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5002,
+      "attempt": 0,
+      "geometry_hash": "fcfc092eabfd385d841d273ff2d0b030d25ee3317827fc8d6e5d059094f4b8e7",
+      "world_hash": "2474c8800ea5198ffb00ea3a67acf1048dd2cb900157db76f7d992163e429a60",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          3,
+          4,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          6,
+          7,
+          7,
+          8
+        ],
+        "mean": 5.076923076923077,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 16,
+          "steps": 19,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 0.5
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 16,
+          "steps": 19,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 0.5
+        }
+      }
+    },
+    {
+      "seed": 5003,
+      "attempt": 0,
+      "geometry_hash": "44a051ed10462f5fd1a73712510d9acb620232cdac848cd367e0a8ccd1608839",
+      "world_hash": "a0cdd568be24e8d15745365c98808f6f56c82187a062935e749e5816f28eef20",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          2,
+          3,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          7,
+          8
+        ],
+        "mean": 5.0,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 24,
+          "steps": 27,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 24,
+          "steps": 27,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5004,
+      "attempt": 0,
+      "geometry_hash": "ffea795380abf866d3ac7b3aba28dabe91e286b1a392d95e6d05b225dd8f686b",
+      "world_hash": "f90d258adb4642f0c74b4ed4f1b13892f11b5fd91cbae57989c8e8a4fbfcb888",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          4,
+          5,
+          5,
+          6,
+          7,
+          7
+        ],
+        "mean": 3.3076923076923075,
+        "max": 7
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 16,
+          "steps": 19,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 16,
+          "steps": 19,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5005,
+      "attempt": 0,
+      "geometry_hash": "388fb65c7a5667626f322500c7ad72b6c9679fdf00464c4dcaaf8f46b6ced03d",
+      "world_hash": "b55b7d5ce905daae2d62688a44f880b24de4cacf75967d8cb7240aa6dd0ae7da",
+      "corridors": {
+        "unit_lengths": [
+          2,
+          3,
+          3,
+          3,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          8
+        ],
+        "mean": 5.153846153846154,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 17,
+          "steps": 20,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 17,
+          "steps": 20,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5006,
+      "attempt": 0,
+      "geometry_hash": "8d728ae96981d06aeb579306b1f25956563352e344f931ad6c21ac6886dbd26d",
+      "world_hash": "25b9d427617624ca8b21635cfa9c532f8a03e4780dca205c22b68b70e8dcd979",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          5,
+          5,
+          5,
+          7,
+          8,
+          8
+        ],
+        "mean": 4.076923076923077,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 19,
+          "steps": 22,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 19,
+          "steps": 22,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5007,
+      "attempt": 0,
+      "geometry_hash": "504e77875b0cb4402ab4ddb9bdb61e5fe42d2324615255f1944fc8151041774d",
+      "world_hash": "81d9a79c37912186693065c8820087be16572f14e2ae649961ee99a8be02aec3",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          3,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          6,
+          7,
+          8
+        ],
+        "mean": 4.230769230769231,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 10,
+          "steps": 13,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 0.25
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 10,
+          "steps": 13,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 0.25
+        }
+      }
+    },
+    {
+      "seed": 5008,
+      "attempt": 0,
+      "geometry_hash": "5881797ae2d996002a76b81e063fb0a58ea5ec45166dd7eaccf97e14595e3931",
+      "world_hash": "d5c4320fa3ba39b984ef1670ec32c70959a8f43333f2850388100f988bf54173",
+      "corridors": {
+        "unit_lengths": [
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7
+        ],
+        "mean": 4.538461538461538,
+        "max": 7
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 16,
+          "steps": 19,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 16,
+          "steps": 19,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5009,
+      "attempt": 0,
+      "geometry_hash": "b245c17a83f07e881752e5913fca76b5ced3d043eabac54fbb52e6f42e77031c",
+      "world_hash": "e9e4118e87e1861ac4197c3b5fe1a05be076d3219efce568616a599194e625f7",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          4,
+          5,
+          6,
+          7,
+          7
+        ],
+        "mean": 3.6923076923076925,
+        "max": 7
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 10,
+          "steps": 13,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 10,
+          "steps": 13,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5010,
+      "attempt": 0,
+      "geometry_hash": "4b39b4449ae67e108996df7472058226ff555e3aaeb6c4de8c62c4d16cb7fd58",
+      "world_hash": "6ee00b000a251b9b096acaf12e69ebe3b1ee2ad4499f8f7c72971d580b10f7bf",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          4,
+          5,
+          5,
+          6,
+          6,
+          6,
+          7,
+          7
+        ],
+        "mean": 4.230769230769231,
+        "max": 7
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 19,
+          "steps": 22,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 0.5
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 19,
+          "steps": 22,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 0.5
+        }
+      }
+    },
+    {
+      "seed": 5011,
+      "attempt": 0,
+      "geometry_hash": "74cc688004fd5540ee9e5790592e208282ffc731189e431bd3e64228f5dcddf1",
+      "world_hash": "6a79cd4b542615cd87442fbe5d7c3b4598f0259a957a0ec5e5c7d577bd55f3bd",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          3,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          7,
+          7,
+          8
+        ],
+        "mean": 5.384615384615385,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 18,
+          "steps": 21,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 18,
+          "steps": 21,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5012,
+      "attempt": 0,
+      "geometry_hash": "ce9bc1c0f36266f2666cb1a67d8f418773e387f72001591e7ed81ca2fdd5c301",
+      "world_hash": "18a5e77da9b693fc554af5563bfcafe357712f2db153573ea7cc77f4918f639c",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          7,
+          8
+        ],
+        "mean": 4.153846153846154,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 10,
+          "steps": 13,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 10,
+          "steps": 13,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5013,
+      "attempt": 0,
+      "geometry_hash": "bfeeec9222dac687c44d8c09ba1a7d618929cf250c39e4f078b92beed8706e35",
+      "world_hash": "d114a8a8ac5faa232349b9f314d392bc32459bc7dcc54165d0633faacf526d25",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          2,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5,
+          7,
+          8,
+          8
+        ],
+        "mean": 4.230769230769231,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 12,
+          "steps": 15,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 12,
+          "steps": 15,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5014,
+      "attempt": 2,
+      "geometry_hash": "0324fdd1c43d9c836a56beb8b075621af5fd722d6ee26d186e8cb0fb182c8fcd",
+      "world_hash": "e6fc3017dd31887619baef9081269f41c11949379134962bf922b237d1845fcf",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          4,
+          4,
+          5,
+          5,
+          6,
+          7,
+          7,
+          7
+        ],
+        "mean": 4.153846153846154,
+        "max": 7
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 21,
+          "steps": 24,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 21,
+          "steps": 24,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 5015,
+      "attempt": 0,
+      "geometry_hash": "13c4d4908ddab5f38f0133e2d25dde44aa68a24d34699f74b60707bbff23fc86",
+      "world_hash": "5c44e7f1cf21279a2af17ebecb2d31f114e8bcad4912f1e16ccf611bf512b7c8",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          4,
+          4,
+          4,
+          4,
+          7,
+          8
+        ],
+        "mean": 3.4615384615384617,
+        "max": 8
+      },
+      "baseline": {
+        "full-24": {
+          "outcome": "success",
+          "moves": 17,
+          "steps": 20,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        },
+        "global-up": {
+          "outcome": "success",
+          "moves": 17,
+          "steps": 20,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    }
+  ],
+  "rejected": [],
+  "complete": true
+}

@@ -1,0 +1,586 @@
+{
+  "generator_version": "maze-gen-nd-v1",
+  "config": {
+    "rooms": 10,
+    "chests": 2,
+    "loops": 4,
+    "min_length": 1,
+    "max_length": 8,
+    "max_corridor_length": 12,
+    "max_mean_length": 6.0,
+    "twist_probability": 0.3,
+    "extent": 6,
+    "max_attempts": 20,
+    "walk_tries": 40,
+    "dimension": 4
+  },
+  "seed_start": 4000,
+  "requested": 16,
+  "scanned": 16,
+  "min_recall_events": 1,
+  "rule": "accept iff generation succeeds, the exact-map baseline completes the quest in full-192, and it meets at least min_recall_events; no score of any model is used",
+  "accepted": [
+    {
+      "seed": 4000,
+      "attempt": 0,
+      "geometry_hash": "bf24b90eefdc9dbd028e5e895485010b5aff6055580fbe2c88ede584c1390e94",
+      "world_hash": "971109c5a8915e3873961a2c305843839cacdf8aba4208601b69ae32035e2467",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          3,
+          3,
+          4,
+          4,
+          5,
+          6,
+          7,
+          7,
+          7,
+          7,
+          8
+        ],
+        "mean": 4.846153846153846,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 19,
+          "steps": 22,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4001,
+      "attempt": 0,
+      "geometry_hash": "f0755a4f26260a7f579afc5e9e531fce84bb4de51ff5469bc48f11b730b13a67",
+      "world_hash": "0e8226d406d1f755106b9bae802845891fbd62298cf4f4afbc27cc1a6961bb15",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          4,
+          4,
+          4,
+          5,
+          5,
+          5,
+          5,
+          6,
+          6,
+          8,
+          8,
+          8
+        ],
+        "mean": 5.3076923076923075,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 20,
+          "steps": 23,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4002,
+      "attempt": 0,
+      "geometry_hash": "25b846d79b618b7a3ea2909624b95fdd51047ffc562dc0276a5d4658771a204b",
+      "world_hash": "048da105da86bbbf64f80ea25acd3ba46134bc7b82ad762700b235e46727b181",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          4,
+          4,
+          4,
+          5,
+          6,
+          6,
+          7,
+          7
+        ],
+        "mean": 3.923076923076923,
+        "max": 7
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 18,
+          "steps": 21,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4003,
+      "attempt": 2,
+      "geometry_hash": "f9e6b315cf1826611e6ec862d01b64671fcf41410587d971ff51e288cba27e6e",
+      "world_hash": "d5aee145172cd89fa99511c804ab5b383e683fa3822f8d7b8e23267e796153fa",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          3,
+          4,
+          4,
+          5,
+          5,
+          5,
+          7,
+          7,
+          8,
+          8
+        ],
+        "mean": 4.615384615384615,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 19,
+          "steps": 22,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4004,
+      "attempt": 1,
+      "geometry_hash": "7314ef76827eb65746efc66c16213dd6d80a89490506fbf19d4c175d44ef8cb8",
+      "world_hash": "88f2e358891b1813992984f1273dafa6dbe956b22f8723e5dbac84eb3a0363a4",
+      "corridors": {
+        "unit_lengths": [
+          3,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8
+        ],
+        "mean": 6.0,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 16,
+          "steps": 19,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4005,
+      "attempt": 0,
+      "geometry_hash": "af8dd968b0a4bf81f2bbdf6f86143d6b305eb248179d1ff218e4108ed614ab6d",
+      "world_hash": "4ed7d95a8ac29b6b583c09401955f375ae98e1a0a598282dadf9c9dec4f0e8a3",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          5,
+          6,
+          6,
+          7,
+          7,
+          7
+        ],
+        "mean": 4.615384615384615,
+        "max": 7
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 25,
+          "steps": 28,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4006,
+      "attempt": 0,
+      "geometry_hash": "285b179722a016ce9f813e9064de3a658ee7a12c21c8c8b16900bfa8120b7ce0",
+      "world_hash": "09e56ea9f2a75ce19f893589cda5e50928835d20f7a44905ab3046f36a23dd38",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          2,
+          2,
+          4,
+          4,
+          4,
+          5,
+          6,
+          6,
+          6,
+          8,
+          8,
+          8
+        ],
+        "mean": 4.923076923076923,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 14,
+          "steps": 17,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4007,
+      "attempt": 0,
+      "geometry_hash": "2f4574ae43cd3db959db62bd483575b7bc4f33e28389042c5583f221e3fc303e",
+      "world_hash": "9c508beb89197242097761ab890e3aac4bb3284c03abbbdb362f50af97fa0bdf",
+      "corridors": {
+        "unit_lengths": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          3,
+          4,
+          4,
+          6,
+          6,
+          6,
+          6,
+          8
+        ],
+        "mean": 4.076923076923077,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 15,
+          "steps": 18,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4008,
+      "attempt": 1,
+      "geometry_hash": "143d8a9e47c2f9985d1148080ba7bc4f2dd10af068212fe7c069d9002662a5e4",
+      "world_hash": "2cf30326af34fe42e9acf82065ce52c9e3b4e87b24efdc92c736c00062b9f3e8",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          8
+        ],
+        "mean": 3.0,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 12,
+          "steps": 15,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4009,
+      "attempt": 0,
+      "geometry_hash": "364b2d7731e935804d69deaad7a891c77fce0872ea9441760c6bd1e51c08e658",
+      "world_hash": "55e289b5517303e590e97cb020b1718bb9443496145835365c74a1e96da42822",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          5,
+          6,
+          6,
+          7,
+          7,
+          7
+        ],
+        "mean": 4.461538461538462,
+        "max": 7
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 14,
+          "steps": 17,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4010,
+      "attempt": 0,
+      "geometry_hash": "8ba748d9b25759e1fb8760f2429f18295db60ecb0a335e5fd70d8d427c7a7432",
+      "world_hash": "5c0bd2d9b0c8aef885a01d70b66e693e25f8656e3bebe1bc2a92d2c5e87f3ea4",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          5,
+          5,
+          5,
+          6,
+          7,
+          7
+        ],
+        "mean": 3.769230769230769,
+        "max": 7
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 13,
+          "steps": 16,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 0.5
+        }
+      }
+    },
+    {
+      "seed": 4011,
+      "attempt": 0,
+      "geometry_hash": "abc7867c846732af9c94f09e20ce74198daa5782303b1bb311ff071c3abb92d1",
+      "world_hash": "dd49bcb10b8ea7a6092dc49c93c0bf4044fa4cf95cc4f94bdbdddf2c8905ba94",
+      "corridors": {
+        "unit_lengths": [
+          2,
+          4,
+          4,
+          4,
+          5,
+          6,
+          6,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8
+        ],
+        "mean": 5.846153846153846,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 21,
+          "steps": 24,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 0.3333333333333333
+        }
+      }
+    },
+    {
+      "seed": 4012,
+      "attempt": 0,
+      "geometry_hash": "73f339f4c81fcac188eba114ae799c5c3e4e13e338fcdede4bc99ddb2dfd94d6",
+      "world_hash": "5ab8dc5bc30ab564de0d7db942a535fdb19b179b1535f98b5114d02203fb833e",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          4,
+          5,
+          6,
+          7,
+          7,
+          7,
+          8,
+          8
+        ],
+        "mean": 4.615384615384615,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 22,
+          "steps": 25,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4013,
+      "attempt": 0,
+      "geometry_hash": "0fef469e55f711b36a240f67bc3f8a30b8a6b7e33f3f58c6994f144db9fb9069",
+      "world_hash": "ca11285f42fd3e3946e171cf80341dc4dd015c2277d26e3c950b90a93986293e",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          5,
+          6,
+          6,
+          8,
+          8
+        ],
+        "mean": 3.8461538461538463,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 26,
+          "steps": 29,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4014,
+      "attempt": 0,
+      "geometry_hash": "0aa626418a6d78cfd3c7e35d0ff5dace0d6c901a4ead4f7aba87305b9ac3881b",
+      "world_hash": "0a44354d9572d47fd1ef657233c0605b6711d1b283a3c0c9a0738497290300bd",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          4,
+          4,
+          5,
+          7,
+          7,
+          8
+        ],
+        "mean": 3.3846153846153846,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 14,
+          "steps": 17,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 4015,
+      "attempt": 0,
+      "geometry_hash": "2f6025e68483a542c7b4194e6ff3aadd04018a0acd415b6fe747e692b50688ce",
+      "world_hash": "c3ff805d6bb5738dc61187c69dd73544da5fbd6719aca9ea9f1b375ed3f1f046",
+      "corridors": {
+        "unit_lengths": [
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5,
+          5,
+          6,
+          8
+        ],
+        "mean": 3.923076923076923,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 11,
+          "steps": 14,
+          "recall_events": 1,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    }
+  ],
+  "rejected": [],
+  "complete": true
+}
