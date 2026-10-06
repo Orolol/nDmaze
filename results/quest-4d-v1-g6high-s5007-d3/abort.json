@@ -1,0 +1,5 @@
+{
+  "type": "IncompleteRead",
+  "reason": "Local failure or interruption",
+  "cause_type": "IncompleteRead"
+}

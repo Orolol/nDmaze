@@ -1,0 +1,78 @@
+[1/80] maze-gen-v1-s5007
+[2/80] maze-gen-v1-s5007
+[3/80] maze-gen-v1-s5007
+[4/80] maze-gen-v1-s5007
+[5/80] maze-gen-v1-s5007
+[6/80] maze-gen-v1-s5007
+[7/80] maze-gen-v1-s5007
+[8/80] maze-gen-v1-s5007
+[9/80] maze-gen-v1-s5007
+[10/80] maze-gen-v1-s5007
+[11/80] maze-gen-v1-s5007
+[12/80] maze-gen-v1-s5007
+[13/80] maze-gen-v1-s5007
+[14/80] maze-gen-v1-s5007
+[15/80] maze-gen-v1-s5007
+[16/80] maze-gen-v1-s5007
+[17/80] maze-gen-v1-s5007
+[18/80] maze-gen-v1-s5007
+[19/80] maze-gen-v1-s5007
+[20/80] maze-gen-v1-s5007
+[21/80] maze-gen-v1-s5007
+[22/80] maze-gen-v1-s5007
+[23/80] maze-gen-v1-s5007
+[24/80] maze-gen-v1-s5007
+[25/80] maze-gen-v1-s5007
+[26/80] maze-gen-v1-s5007
+[27/80] maze-gen-v1-s5007
+Traceback (most recent call last):
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 579, in _get_chunk_left
+    chunk_left = self._read_next_chunk_size()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 546, in _read_next_chunk_size
+    return int(line, 16)
+           ^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 16: b''
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 595, in _read_chunked
+    while (chunk_left := self._get_chunk_left()) is not None:
+                         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 581, in _get_chunk_left
+    raise IncompleteRead(b'')
+http.client.IncompleteRead: IncompleteRead(0 bytes read)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/gmartin/worspace/3dmaze/maze_bench/h1.py", line 149, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/gmartin/worspace/3dmaze/maze_bench/h1.py", line 136, in main
+    report = run_llm_episode(environment, backend, args.output,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/worspace/3dmaze/maze_bench/llm_runner.py", line 128, in run_llm_episode
+    return _execute_episode(environment, backend, directory, memory_config, memory,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/worspace/3dmaze/maze_bench/llm_runner.py", line 171, in _execute_episode
+    completion = backend.complete(instructions, json.dumps(context, ensure_ascii=False), action_schema())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/worspace/3dmaze/maze_bench/resilience.py", line 51, in complete
+    completion = self.backend.complete(system, user, schema)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/worspace/3dmaze/maze_bench/providers.py", line 110, in complete
+    value = json.load(response)
+            ^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+                 ^^^^^^^^^
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 473, in read
+    return self._read_chunked(amt)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 607, in _read_chunked
+    raise IncompleteRead(b''.join(value)) from exc
+http.client.IncompleteRead: IncompleteRead(550 bytes read)

@@ -19,12 +19,14 @@ et auditables (`audit`) depuis leurs réponses brutes ; les quêtes disposent
 | [homing-reminder-v1](homing-reminder-v1-results.md) | rappel du landmark initial après préfixe commun, Full-24, `medium` | 24 préfixes → 21 paires, 1693 appels | déclaration correcte, reminder − control | +80,95 pts | [+61,90 ; +95,24] | 0,00000763 | 1,279 |
 | [nd-v1](nd-pose-v1-results.md) | même tâche de pose dans Z³ et Z⁴, langage de rotation uniforme, effort `medium` | 100 seeds × 2 rép. × 2 bras, 400 réponses | pose complète, d3 − d4 | −1,5 pt | [−11,5 ; +8,5] | 0,650 | 0,954 |
 | [quest-4d-v1](quest-4d-v1-results.md) | quête complète en 4D (Z⁴, `full-192`) avec témoin 3D, taille XS, `medium` | 16 + 16 mondes générés, 32 épisodes, 1 896 appels | descriptif ; artefact acquis, d3 − d4 | 0 pt (13/16 et 13/16) ; succès 1/16 en 3D, 0/16 en 4D | | 1,000 | 1,434 |
+| [quest-4d-v1 gpt-6-luna `high`](quest-4d-v1-gpt6-high-results.md) | mêmes 32 mondes XS, `openai/gpt-6-luna`, effort `high` | 15 + 13 épisodes complets (4 interrompus par le réseau), 1 915 appels | descriptif ; succès, apparié par monde avec gpt-5.6-luna | 6/28 contre 1/28 ; mondes discordants 6 / 1 | | 0,125 | 1,254 |
 
 Tous appels LLM archivés, y compris développement et runs incomplets conservés :
-**6 607 réponses uniques, 6,7631381 USD** de coûts remontés par le fournisseur.
+**8 602 réponses uniques, 8,0618203 USD** de coûts remontés par le fournisseur.
 Les réponses héritées des reprises sont dédupliquées par identifiant. Les sondes de
 dimension nd-v1 (404 réponses, 0,9622020 USD) et quest-4d-v1 (1 976 réponses
-dont 80 de développement, 1,5139987 USD) y sont incluses. Avant
+dont 80 de développement, 1,5139987 USD) et sa variante gpt-6-luna (1 995
+réponses, 1,2986822 USD) y sont incluses. Avant
 homing-reminder v1, ce même périmètre comptait 2 439 réponses et 2,937748 USD ;
 l'ancien total de 2 216 réponses / 2,86 USD n'incluait pas tous les appels techniques.
 
@@ -83,6 +85,9 @@ Ce n'est ni une équivalence à ±15 points, ni un test de H1 Global-up / Full-2
   mais un seul épisode sur 32 déclare le bon départ ; 14 des 25 autres
   porteurs d'artefact repassent par le départ sans le déclarer
   ([quest-4d-v1](quest-4d-v1-results.md)). Descriptif, mondes non appariés.
+  Sur les mêmes mondes, `gpt-6-luna` à effort `high` réussit le retour dans
+  6 épisodes complets sur 28 et note plus souvent le landmark de départ
+  ([variante](quest-4d-v1-gpt6-high-results.md), exploratoire).
 - **Pas d'effet de dimension mesurable sur les sondes de pose.** Sur 100 seeds
   appariées à effort `medium`, la même séquence d'une vingtaine de quarts de
   tour est suivie aussi bien dans Z⁴, où le quatrième axe n'est défini que par

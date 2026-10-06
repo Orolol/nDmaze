@@ -1,0 +1,94 @@
+[1/80] maze-gen-nd-v1-s4008
+[2/80] maze-gen-nd-v1-s4008
+[3/80] maze-gen-nd-v1-s4008
+[4/80] maze-gen-nd-v1-s4008
+[5/80] maze-gen-nd-v1-s4008
+[6/80] maze-gen-nd-v1-s4008
+[7/80] maze-gen-nd-v1-s4008
+[8/80] maze-gen-nd-v1-s4008
+[9/80] maze-gen-nd-v1-s4008
+[10/80] maze-gen-nd-v1-s4008
+[11/80] maze-gen-nd-v1-s4008
+[12/80] maze-gen-nd-v1-s4008
+[13/80] maze-gen-nd-v1-s4008
+[14/80] maze-gen-nd-v1-s4008
+[15/80] maze-gen-nd-v1-s4008
+[16/80] maze-gen-nd-v1-s4008
+[17/80] maze-gen-nd-v1-s4008
+[18/80] maze-gen-nd-v1-s4008
+[19/80] maze-gen-nd-v1-s4008
+[20/80] maze-gen-nd-v1-s4008
+[21/80] maze-gen-nd-v1-s4008
+[22/80] maze-gen-nd-v1-s4008
+[23/80] maze-gen-nd-v1-s4008
+[24/80] maze-gen-nd-v1-s4008
+[25/80] maze-gen-nd-v1-s4008
+[26/80] maze-gen-nd-v1-s4008
+[27/80] maze-gen-nd-v1-s4008
+[28/80] maze-gen-nd-v1-s4008
+[29/80] maze-gen-nd-v1-s4008
+[30/80] maze-gen-nd-v1-s4008
+[31/80] maze-gen-nd-v1-s4008
+[32/80] maze-gen-nd-v1-s4008
+[33/80] maze-gen-nd-v1-s4008
+[34/80] maze-gen-nd-v1-s4008
+[35/80] maze-gen-nd-v1-s4008
+[36/80] maze-gen-nd-v1-s4008
+[37/80] maze-gen-nd-v1-s4008
+[38/80] maze-gen-nd-v1-s4008
+[39/80] maze-gen-nd-v1-s4008
+[40/80] maze-gen-nd-v1-s4008
+[41/80] maze-gen-nd-v1-s4008
+[42/80] maze-gen-nd-v1-s4008
+[43/80] maze-gen-nd-v1-s4008
+Traceback (most recent call last):
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 579, in _get_chunk_left
+    chunk_left = self._read_next_chunk_size()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 546, in _read_next_chunk_size
+    return int(line, 16)
+           ^^^^^^^^^^^^^
+ValueError: invalid literal for int() with base 16: b''
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 595, in _read_chunked
+    while (chunk_left := self._get_chunk_left()) is not None:
+                         ^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 581, in _get_chunk_left
+    raise IncompleteRead(b'')
+http.client.IncompleteRead: IncompleteRead(0 bytes read)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/gmartin/worspace/3dmaze/maze_bench/h1.py", line 149, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/gmartin/worspace/3dmaze/maze_bench/h1.py", line 136, in main
+    report = run_llm_episode(environment, backend, args.output,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/worspace/3dmaze/maze_bench/llm_runner.py", line 128, in run_llm_episode
+    return _execute_episode(environment, backend, directory, memory_config, memory,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/worspace/3dmaze/maze_bench/llm_runner.py", line 171, in _execute_episode
+    completion = backend.complete(instructions, json.dumps(context, ensure_ascii=False), action_schema())
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/worspace/3dmaze/maze_bench/resilience.py", line 51, in complete
+    completion = self.backend.complete(system, user, schema)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/worspace/3dmaze/maze_bench/providers.py", line 110, in complete
+    value = json.load(response)
+            ^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+                 ^^^^^^^^^
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 473, in read
+    return self._read_chunked(amt)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/gmartin/.pyenv/versions/3.12.3/lib/python3.12/http/client.py", line 607, in _read_chunked
+    raise IncompleteRead(b''.join(value)) from exc
+http.client.IncompleteRead: IncompleteRead(484 bytes read)
