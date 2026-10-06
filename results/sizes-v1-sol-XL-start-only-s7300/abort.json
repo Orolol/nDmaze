@@ -1,0 +1,13 @@
+{
+  "type": "BackendError",
+  "reason": "Responses endpoint did not return a completed or budget-limited response",
+  "transport_attempts": [
+    {
+      "number": 1,
+      "started_at": "2026-10-06T14:10:28.149197+00:00",
+      "status": "nonretryable_error",
+      "category": "BackendError",
+      "latency_seconds": 2.071348672005115
+    }
+  ]
+}

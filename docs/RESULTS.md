@@ -21,13 +21,15 @@ et auditables (`audit`) depuis leurs réponses brutes ; les quêtes disposent
 | [quest-4d-v1](quest-4d-v1-results.md) | quête complète en 4D (Z⁴, `full-192`) avec témoin 3D, taille XS, `medium` | 16 + 16 mondes générés, 32 épisodes, 1 896 appels | descriptif ; artefact acquis, d3 − d4 | 0 pt (13/16 et 13/16) ; succès 1/16 en 3D, 0/16 en 4D | | 1,000 | 1,434 |
 | [quest-4d-v1 gpt-6-luna `high`](quest-4d-v1-gpt6-high-results.md) | mêmes 32 mondes XS, `openai/gpt-6-luna`, effort `high` | 15 + 13 épisodes complets (4 interrompus par le réseau), 1 915 appels | descriptif ; succès, apparié par monde avec gpt-5.6-luna | 6/28 contre 1/28 ; mondes discordants 6 / 1 | | 0,125 | 1,254 |
 | [quest-4d-v1 gpt-6.1-sol `high`](quest-4d-v1-sol-high-results.md) | 4 mondes Z⁴ XS (4000–4003), `openai/gpt-6.1-sol`, effort `high` | 4 épisodes, 89 appels | descriptif, aucun critère | 4 succès sur 4, 19 à 25 actions (baseline 21 à 23) | | | 0,924 |
+| [sizes-v1](sizes-v1-sol-results.md) | tailles XS à XL × landmarks partout / départ seul, Z⁴, `gpt-6.1-sol` `high` | 16 épisodes (2 mondes par taille, 1 en L et XL), 911 appels dont 3 épisodes interrompus relancés | descriptif, aucun critère | 16 succès sur 16, parcours proches de la baseline jusqu'en XL | | | 14,440 |
 
 Tous appels LLM archivés, y compris développement et runs incomplets conservés :
-**8 691 réponses uniques, 8,9859953 USD** de coûts remontés par le fournisseur.
+**9 602 réponses uniques, 23,4259753 USD** de coûts remontés par le fournisseur.
 Les réponses héritées des reprises sont dédupliquées par identifiant. Les sondes de
 dimension nd-v1 (404 réponses, 0,9622020 USD) et quest-4d-v1 (1 976 réponses
 dont 80 de développement, 1,5139987 USD) ses variantes gpt-6-luna (1 995
-réponses, 1,2986822 USD) et gpt-6.1-sol (89 réponses, 0,924175 USD) y sont incluses. Avant
+réponses, 1,2986822 USD) et gpt-6.1-sol (89 réponses, 0,924175 USD), ainsi que sizes-v1
+(911 réponses, 14,43998 USD), y sont incluses. Avant
 homing-reminder v1, ce même périmètre comptait 2 439 réponses et 2,937748 USD ;
 l'ancien total de 2 216 réponses / 2,86 USD n'incluait pas tous les appels techniques.
 
@@ -90,7 +92,9 @@ Ce n'est ni une équivalence à ±15 points, ni un test de H1 Global-up / Full-2
   6 épisodes complets sur 28 et note plus souvent le landmark de départ
   ([variante](quest-4d-v1-gpt6-high-results.md), exploratoire). `gpt-6.1-sol` à
   effort `high` réussit 4 quêtes sur 4 en 19 à 25 actions, avec une carte 4D
-  explicite dans ses notes ([essai](quest-4d-v1-sol-high-results.md)).
+  explicite dans ses notes ([essai](quest-4d-v1-sol-high-results.md)), et
+  réussit encore 16 quêtes sur 16 jusqu'à 50 salles, avec ou sans landmarks
+  ([sizes-v1](sizes-v1-sol-results.md)).
 - **Pas d'effet de dimension mesurable sur les sondes de pose.** Sur 100 seeds
   appariées à effort `medium`, la même séquence d'une vingtaine de quarts de
   tour est suivie aussi bien dans Z⁴, où le quatrième axe n'est défini que par
