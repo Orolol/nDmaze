@@ -1,0 +1,2359 @@
+{
+  "kind": "llm_quest_episode",
+  "created_at": "2026-10-06T13:32:52.566309+00:00",
+  "runner_version": "quest-v2",
+  "stop_at_artifact": false,
+  "continuation": null,
+  "initial_landmark_reminder": null,
+  "environment": {
+    "engine_version": "0.1.0",
+    "scenario": "maze-gen-nd-v1-s7101-M-start-only",
+    "renderer_version": "exact-en-nd-v1",
+    "orientation": "full-192",
+    "odometry": "exact",
+    "aliasing": "low",
+    "step_budget": 200,
+    "recall_beta": 3.0,
+    "path_cost": "corridor_moves",
+    "recall_action_budget_rule": "ceil(beta * shortest_known_path) + 1",
+    "homing_reference": "full_graph_at_artifact_acquisition",
+    "steps": 0,
+    "moves": 0,
+    "travelled_units": 0,
+    "invalid_action_rate": 0.0,
+    "done": false,
+    "outcome": null,
+    "quest_completion": 0.0,
+    "homing_spl": null,
+    "homing_shortest": null,
+    "homing_travelled": 0,
+    "corridors": {
+      "unit_lengths": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        8
+      ],
+      "mean": 4.666666666666667,
+      "max": 8
+    },
+    "recall": {
+      "eligible_events": 0,
+      "active_events": 0,
+      "recall_success": null,
+      "recall_spl": null,
+      "micro_path_ratio": null,
+      "events": []
+    }
+  },
+  "world": {
+    "name": "maze-gen-nd-v1-s7101-M-start-only",
+    "start": "R0",
+    "rooms": [
+      {
+        "id": "R0",
+        "position": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "landmark": "A chamber with a painted stone wheel.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R1",
+        "position": [
+          -1,
+          2,
+          2,
+          1
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R2",
+        "position": [
+          0,
+          -1,
+          0,
+          0
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": 4,
+        "first_key": false
+      },
+      {
+        "id": "R3",
+        "position": [
+          -1,
+          -1,
+          0,
+          -2
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R4",
+        "position": [
+          -3,
+          -1,
+          2,
+          -2
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R5",
+        "position": [
+          -1,
+          -3,
+          -1,
+          -2
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R6",
+        "position": [
+          -2,
+          -1,
+          -1,
+          -2
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R7",
+        "position": [
+          1,
+          0,
+          0,
+          1
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R8",
+        "position": [
+          2,
+          0,
+          0,
+          1
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R9",
+        "position": [
+          -2,
+          -1,
+          0,
+          -4
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R10",
+        "position": [
+          -1,
+          -1,
+          3,
+          1
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R11",
+        "position": [
+          -2,
+          -2,
+          -2,
+          -1
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": 1,
+        "first_key": false
+      },
+      {
+        "id": "R12",
+        "position": [
+          -3,
+          -1,
+          2,
+          1
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R13",
+        "position": [
+          2,
+          0,
+          -2,
+          -2
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R14",
+        "position": [
+          3,
+          1,
+          3,
+          1
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R15",
+        "position": [
+          3,
+          -1,
+          1,
+          0
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R16",
+        "position": [
+          2,
+          2,
+          2,
+          1
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R17",
+        "position": [
+          -5,
+          0,
+          2,
+          -2
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": 2,
+        "first_key": false
+      },
+      {
+        "id": "R18",
+        "position": [
+          3,
+          2,
+          3,
+          1
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R19",
+        "position": [
+          -5,
+          1,
+          1,
+          -3
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R20",
+        "position": [
+          -2,
+          0,
+          1,
+          -5
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": true
+      },
+      {
+        "id": "R21",
+        "position": [
+          -2,
+          -2,
+          -1,
+          -4
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": 3,
+        "first_key": false
+      },
+      {
+        "id": "R22",
+        "position": [
+          -1,
+          -1,
+          -2,
+          -4
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      },
+      {
+        "id": "R23",
+        "position": [
+          1,
+          -3,
+          -2,
+          -2
+        ],
+        "landmark": "A bare chamber with no distinguishing feature.",
+        "chest": null,
+        "first_key": false
+      }
+    ],
+    "edges": [
+      {
+        "id": "E0",
+        "source": "R0",
+        "target": "R1",
+        "cells": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            0,
+            0
+          ],
+          [
+            -1,
+            0,
+            1,
+            0
+          ],
+          [
+            -1,
+            1,
+            1,
+            0
+          ],
+          [
+            -1,
+            1,
+            2,
+            0
+          ],
+          [
+            -1,
+            2,
+            2,
+            0
+          ],
+          [
+            -1,
+            2,
+            2,
+            1
+          ]
+        ],
+        "twists": []
+      },
+      {
+        "id": "E1",
+        "source": "R0",
+        "target": "R2",
+        "cells": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            0,
+            0
+          ]
+        ],
+        "twists": []
+      },
+      {
+        "id": "E2",
+        "source": "R2",
+        "target": "R3",
+        "cells": [
+          [
+            0,
+            -1,
+            0,
+            0
+          ],
+          [
+            -1,
+            -1,
+            0,
+            0
+          ],
+          [
+            -1,
+            -1,
+            0,
+            -1
+          ],
+          [
+            -1,
+            -1,
+            0,
+            -2
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": 1,
+            "plane": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E3",
+        "source": "R3",
+        "target": "R4",
+        "cells": [
+          [
+            -1,
+            -1,
+            0,
+            -2
+          ],
+          [
+            -1,
+            0,
+            0,
+            -2
+          ],
+          [
+            -2,
+            0,
+            0,
+            -2
+          ],
+          [
+            -3,
+            0,
+            0,
+            -2
+          ],
+          [
+            -3,
+            -1,
+            0,
+            -2
+          ],
+          [
+            -3,
+            -1,
+            1,
+            -2
+          ],
+          [
+            -3,
+            -1,
+            2,
+            -2
+          ]
+        ],
+        "twists": []
+      },
+      {
+        "id": "E4",
+        "source": "R3",
+        "target": "R5",
+        "cells": [
+          [
+            -1,
+            -1,
+            0,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            0,
+            -3
+          ],
+          [
+            -1,
+            -2,
+            0,
+            -3
+          ],
+          [
+            -1,
+            -2,
+            -1,
+            -3
+          ],
+          [
+            -1,
+            -3,
+            -1,
+            -3
+          ],
+          [
+            -1,
+            -3,
+            0,
+            -3
+          ],
+          [
+            -1,
+            -3,
+            0,
+            -2
+          ],
+          [
+            -1,
+            -3,
+            -1,
+            -2
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 2,
+            "sign": 1,
+            "plane": [
+              1,
+              3
+            ]
+          },
+          {
+            "segment": 4,
+            "sign": -1,
+            "plane": [
+              0,
+              3
+            ]
+          },
+          {
+            "segment": 5,
+            "sign": 1,
+            "plane": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E5",
+        "source": "R3",
+        "target": "R6",
+        "cells": [
+          [
+            -1,
+            -1,
+            0,
+            -2
+          ],
+          [
+            -1,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -1,
+            -1,
+            -2
+          ]
+        ],
+        "twists": []
+      },
+      {
+        "id": "E6",
+        "source": "R0",
+        "target": "R7",
+        "cells": [
+          [
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            0
+          ],
+          [
+            1,
+            0,
+            1,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            1
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": -1,
+            "plane": [
+              1,
+              3
+            ]
+          },
+          {
+            "segment": 2,
+            "sign": 1,
+            "plane": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E7",
+        "source": "R7",
+        "target": "R8",
+        "cells": [
+          [
+            1,
+            0,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            0,
+            1
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": 1,
+            "plane": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E8",
+        "source": "R4",
+        "target": "R9",
+        "cells": [
+          [
+            -3,
+            -1,
+            2,
+            -2
+          ],
+          [
+            -4,
+            -1,
+            2,
+            -2
+          ],
+          [
+            -4,
+            -1,
+            2,
+            -3
+          ],
+          [
+            -4,
+            -1,
+            2,
+            -4
+          ],
+          [
+            -4,
+            -1,
+            1,
+            -4
+          ],
+          [
+            -3,
+            -1,
+            1,
+            -4
+          ],
+          [
+            -3,
+            -1,
+            0,
+            -4
+          ],
+          [
+            -2,
+            -1,
+            0,
+            -4
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": 1,
+            "plane": [
+              1,
+              3
+            ]
+          },
+          {
+            "segment": 4,
+            "sign": 1,
+            "plane": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E9",
+        "source": "R2",
+        "target": "R10",
+        "cells": [
+          [
+            0,
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            -2,
+            0,
+            0
+          ],
+          [
+            0,
+            -2,
+            1,
+            0
+          ],
+          [
+            0,
+            -2,
+            2,
+            0
+          ],
+          [
+            0,
+            -2,
+            3,
+            0
+          ],
+          [
+            -1,
+            -2,
+            3,
+            0
+          ],
+          [
+            -1,
+            -2,
+            3,
+            1
+          ],
+          [
+            -1,
+            -1,
+            3,
+            1
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 2,
+            "sign": -1,
+            "plane": [
+              0,
+              3
+            ]
+          },
+          {
+            "segment": 4,
+            "sign": 1,
+            "plane": [
+              1,
+              3
+            ]
+          },
+          {
+            "segment": 5,
+            "sign": 1,
+            "plane": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E10",
+        "source": "R5",
+        "target": "R11",
+        "cells": [
+          [
+            -1,
+            -3,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -3,
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -2,
+            -2,
+            -2
+          ],
+          [
+            -1,
+            -2,
+            -2,
+            -1
+          ],
+          [
+            -2,
+            -2,
+            -2,
+            -1
+          ]
+        ],
+        "twists": []
+      },
+      {
+        "id": "E11",
+        "source": "R10",
+        "target": "R12",
+        "cells": [
+          [
+            -1,
+            -1,
+            3,
+            1
+          ],
+          [
+            -2,
+            -1,
+            3,
+            1
+          ],
+          [
+            -2,
+            -1,
+            3,
+            0
+          ],
+          [
+            -3,
+            -1,
+            3,
+            0
+          ],
+          [
+            -3,
+            -1,
+            3,
+            1
+          ],
+          [
+            -3,
+            -1,
+            2,
+            1
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 3,
+            "sign": 1,
+            "plane": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E12",
+        "source": "R5",
+        "target": "R13",
+        "cells": [
+          [
+            -1,
+            -3,
+            -1,
+            -2
+          ],
+          [
+            -1,
+            -2,
+            -1,
+            -2
+          ],
+          [
+            0,
+            -2,
+            -1,
+            -2
+          ],
+          [
+            1,
+            -2,
+            -1,
+            -2
+          ],
+          [
+            2,
+            -2,
+            -1,
+            -2
+          ],
+          [
+            2,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            2,
+            -1,
+            -2,
+            -2
+          ],
+          [
+            2,
+            0,
+            -2,
+            -2
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 5,
+            "sign": 1,
+            "plane": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E13",
+        "source": "R10",
+        "target": "R14",
+        "cells": [
+          [
+            -1,
+            -1,
+            3,
+            1
+          ],
+          [
+            0,
+            -1,
+            3,
+            1
+          ],
+          [
+            1,
+            -1,
+            3,
+            1
+          ],
+          [
+            1,
+            -1,
+            2,
+            1
+          ],
+          [
+            2,
+            -1,
+            2,
+            1
+          ],
+          [
+            2,
+            -1,
+            3,
+            1
+          ],
+          [
+            3,
+            -1,
+            3,
+            1
+          ],
+          [
+            3,
+            0,
+            3,
+            1
+          ],
+          [
+            3,
+            1,
+            3,
+            1
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 2,
+            "sign": -1,
+            "plane": [
+              0,
+              3
+            ]
+          },
+          {
+            "segment": 3,
+            "sign": 1,
+            "plane": [
+              1,
+              2
+            ]
+          },
+          {
+            "segment": 4,
+            "sign": 1,
+            "plane": [
+              0,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E14",
+        "source": "R2",
+        "target": "R15",
+        "cells": [
+          [
+            0,
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            1,
+            0
+          ],
+          [
+            1,
+            -1,
+            1,
+            0
+          ],
+          [
+            2,
+            -1,
+            1,
+            0
+          ],
+          [
+            2,
+            -1,
+            1,
+            -1
+          ],
+          [
+            3,
+            -1,
+            1,
+            -1
+          ],
+          [
+            3,
+            -1,
+            1,
+            0
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": 1,
+            "plane": [
+              0,
+              3
+            ]
+          },
+          {
+            "segment": 1,
+            "sign": 1,
+            "plane": [
+              2,
+              3
+            ]
+          },
+          {
+            "segment": 4,
+            "sign": -1,
+            "plane": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E15",
+        "source": "R14",
+        "target": "R16",
+        "cells": [
+          [
+            3,
+            1,
+            3,
+            1
+          ],
+          [
+            3,
+            1,
+            2,
+            1
+          ],
+          [
+            3,
+            2,
+            2,
+            1
+          ],
+          [
+            2,
+            2,
+            2,
+            1
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 2,
+            "sign": 1,
+            "plane": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E16",
+        "source": "R4",
+        "target": "R17",
+        "cells": [
+          [
+            -3,
+            -1,
+            2,
+            -2
+          ],
+          [
+            -3,
+            -1,
+            3,
+            -2
+          ],
+          [
+            -3,
+            -1,
+            3,
+            -1
+          ],
+          [
+            -3,
+            0,
+            3,
+            -1
+          ],
+          [
+            -3,
+            0,
+            2,
+            -1
+          ],
+          [
+            -4,
+            0,
+            2,
+            -1
+          ],
+          [
+            -4,
+            0,
+            2,
+            -2
+          ],
+          [
+            -5,
+            0,
+            2,
+            -2
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": 1,
+            "plane": [
+              0,
+              1
+            ]
+          },
+          {
+            "segment": 5,
+            "sign": 1,
+            "plane": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E17",
+        "source": "R14",
+        "target": "R18",
+        "cells": [
+          [
+            3,
+            1,
+            3,
+            1
+          ],
+          [
+            3,
+            2,
+            3,
+            1
+          ]
+        ],
+        "twists": []
+      },
+      {
+        "id": "E18",
+        "source": "R17",
+        "target": "R19",
+        "cells": [
+          [
+            -5,
+            0,
+            2,
+            -2
+          ],
+          [
+            -5,
+            0,
+            1,
+            -2
+          ],
+          [
+            -4,
+            0,
+            1,
+            -2
+          ],
+          [
+            -4,
+            1,
+            1,
+            -2
+          ],
+          [
+            -5,
+            1,
+            1,
+            -2
+          ],
+          [
+            -6,
+            1,
+            1,
+            -2
+          ],
+          [
+            -6,
+            1,
+            1,
+            -3
+          ],
+          [
+            -5,
+            1,
+            1,
+            -3
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": -1,
+            "plane": [
+              0,
+              1
+            ]
+          },
+          {
+            "segment": 4,
+            "sign": 1,
+            "plane": [
+              2,
+              3
+            ]
+          },
+          {
+            "segment": 6,
+            "sign": -1,
+            "plane": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E19",
+        "source": "R9",
+        "target": "R20",
+        "cells": [
+          [
+            -2,
+            -1,
+            0,
+            -4
+          ],
+          [
+            -2,
+            -1,
+            0,
+            -5
+          ],
+          [
+            -1,
+            -1,
+            0,
+            -5
+          ],
+          [
+            -1,
+            -1,
+            1,
+            -5
+          ],
+          [
+            -2,
+            -1,
+            1,
+            -5
+          ],
+          [
+            -2,
+            0,
+            1,
+            -5
+          ]
+        ],
+        "twists": []
+      },
+      {
+        "id": "E20",
+        "source": "R9",
+        "target": "R21",
+        "cells": [
+          [
+            -2,
+            -1,
+            0,
+            -4
+          ],
+          [
+            -2,
+            -1,
+            0,
+            -3
+          ],
+          [
+            -2,
+            -2,
+            0,
+            -3
+          ],
+          [
+            -2,
+            -2,
+            0,
+            -4
+          ],
+          [
+            -2,
+            -2,
+            -1,
+            -4
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": -1,
+            "plane": [
+              1,
+              2
+            ]
+          },
+          {
+            "segment": 1,
+            "sign": 1,
+            "plane": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E21",
+        "source": "R21",
+        "target": "R22",
+        "cells": [
+          [
+            -2,
+            -2,
+            -1,
+            -4
+          ],
+          [
+            -2,
+            -1,
+            -1,
+            -4
+          ],
+          [
+            -2,
+            -1,
+            -2,
+            -4
+          ],
+          [
+            -1,
+            -1,
+            -2,
+            -4
+          ]
+        ],
+        "twists": []
+      },
+      {
+        "id": "E22",
+        "source": "R5",
+        "target": "R23",
+        "cells": [
+          [
+            -1,
+            -3,
+            -1,
+            -2
+          ],
+          [
+            0,
+            -3,
+            -1,
+            -2
+          ],
+          [
+            0,
+            -3,
+            -2,
+            -2
+          ],
+          [
+            1,
+            -3,
+            -2,
+            -2
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 1,
+            "sign": -1,
+            "plane": [
+              1,
+              3
+            ]
+          },
+          {
+            "segment": 2,
+            "sign": 1,
+            "plane": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E23",
+        "source": "R16",
+        "target": "R1",
+        "cells": [
+          [
+            2,
+            2,
+            2,
+            1
+          ],
+          [
+            2,
+            2,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            2,
+            2
+          ],
+          [
+            0,
+            2,
+            2,
+            2
+          ],
+          [
+            0,
+            2,
+            2,
+            1
+          ],
+          [
+            -1,
+            2,
+            2,
+            1
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 1,
+            "sign": 1,
+            "plane": [
+              1,
+              3
+            ]
+          },
+          {
+            "segment": 2,
+            "sign": 1,
+            "plane": [
+              1,
+              3
+            ]
+          },
+          {
+            "segment": 4,
+            "sign": -1,
+            "plane": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E24",
+        "source": "R18",
+        "target": "R16",
+        "cells": [
+          [
+            3,
+            2,
+            3,
+            1
+          ],
+          [
+            2,
+            2,
+            3,
+            1
+          ],
+          [
+            2,
+            2,
+            2,
+            1
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": -1,
+            "plane": [
+              1,
+              3
+            ]
+          },
+          {
+            "segment": 1,
+            "sign": 1,
+            "plane": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E25",
+        "source": "R15",
+        "target": "R8",
+        "cells": [
+          [
+            3,
+            -1,
+            1,
+            0
+          ],
+          [
+            3,
+            -1,
+            0,
+            0
+          ],
+          [
+            3,
+            -1,
+            0,
+            1
+          ],
+          [
+            2,
+            -1,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            0,
+            1
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 1,
+            "sign": 1,
+            "plane": [
+              0,
+              1
+            ]
+          },
+          {
+            "segment": 3,
+            "sign": 1,
+            "plane": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E26",
+        "source": "R11",
+        "target": "R6",
+        "cells": [
+          [
+            -2,
+            -2,
+            -2,
+            -1
+          ],
+          [
+            -2,
+            -1,
+            -2,
+            -1
+          ],
+          [
+            -2,
+            -1,
+            -2,
+            -2
+          ],
+          [
+            -2,
+            -1,
+            -1,
+            -2
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 2,
+            "sign": -1,
+            "plane": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E27",
+        "source": "R6",
+        "target": "R21",
+        "cells": [
+          [
+            -2,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -1,
+            -1,
+            -3
+          ],
+          [
+            -2,
+            -2,
+            -1,
+            -3
+          ],
+          [
+            -2,
+            -2,
+            -1,
+            -4
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": -1,
+            "plane": [
+              0,
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E28",
+        "source": "R16",
+        "target": "R0",
+        "cells": [
+          [
+            2,
+            2,
+            2,
+            1
+          ],
+          [
+            2,
+            1,
+            2,
+            1
+          ],
+          [
+            2,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            1,
+            2,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            1,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": 1,
+            "plane": [
+              0,
+              2
+            ]
+          },
+          {
+            "segment": 1,
+            "sign": 1,
+            "plane": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E29",
+        "source": "R9",
+        "target": "R22",
+        "cells": [
+          [
+            -2,
+            -1,
+            0,
+            -4
+          ],
+          [
+            -2,
+            0,
+            0,
+            -4
+          ],
+          [
+            -2,
+            0,
+            -1,
+            -4
+          ],
+          [
+            -2,
+            0,
+            -2,
+            -4
+          ],
+          [
+            -1,
+            0,
+            -2,
+            -4
+          ],
+          [
+            -1,
+            -1,
+            -2,
+            -4
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 4,
+            "sign": 1,
+            "plane": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E30",
+        "source": "R2",
+        "target": "R7",
+        "cells": [
+          [
+            0,
+            -1,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            0,
+            -1
+          ],
+          [
+            1,
+            -1,
+            0,
+            -1
+          ],
+          [
+            1,
+            -1,
+            0,
+            0
+          ],
+          [
+            1,
+            -1,
+            0,
+            1
+          ],
+          [
+            1,
+            0,
+            0,
+            1
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 3,
+            "sign": 1,
+            "plane": [
+              0,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E31",
+        "source": "R6",
+        "target": "R4",
+        "cells": [
+          [
+            -2,
+            -1,
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -2,
+            -1,
+            -2
+          ],
+          [
+            -2,
+            -2,
+            0,
+            -2
+          ],
+          [
+            -2,
+            -2,
+            1,
+            -2
+          ],
+          [
+            -2,
+            -2,
+            2,
+            -2
+          ],
+          [
+            -3,
+            -2,
+            2,
+            -2
+          ],
+          [
+            -3,
+            -1,
+            2,
+            -2
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 4,
+            "sign": 1,
+            "plane": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "id": "E32",
+        "source": "R8",
+        "target": "R13",
+        "cells": [
+          [
+            2,
+            0,
+            0,
+            1
+          ],
+          [
+            2,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            0
+          ],
+          [
+            3,
+            0,
+            0,
+            -1
+          ],
+          [
+            3,
+            0,
+            0,
+            -2
+          ],
+          [
+            3,
+            0,
+            -1,
+            -2
+          ],
+          [
+            2,
+            0,
+            -1,
+            -2
+          ],
+          [
+            2,
+            0,
+            -2,
+            -2
+          ]
+        ],
+        "twists": [
+          {
+            "segment": 0,
+            "sign": 1,
+            "plane": [
+              0,
+              1
+            ]
+          },
+          {
+            "segment": 3,
+            "sign": -1,
+            "plane": [
+              0,
+              1
+            ]
+          },
+          {
+            "segment": 5,
+            "sign": 1,
+            "plane": [
+              1,
+              2
+            ]
+          }
+        ]
+      }
+    ],
+    "corridors": {
+      "unit_lengths": [
+        1,
+        1,
+        1,
+        2,
+        2,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        4,
+        4,
+        4,
+        4,
+        5,
+        5,
+        5,
+        5,
+        5,
+        6,
+        6,
+        6,
+        6,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        8
+      ],
+      "mean": 4.666666666666667,
+      "max": 8
+    },
+    "geometry_hash": "9d5b7ffd9b6ade43185e9b6491c954353f3281afc508ed5c2ad713a07c47724f",
+    "world_hash": "b71da257563dbd7fb67fd11719f5682b572616454a4f1ce4a143ea8bb8dadf1e"
+  },
+  "memory": {
+    "last_k": 4,
+    "scratchpad_chars": 9600
+  },
+  "backend": {
+    "backend": "openrouter-responses",
+    "is_language_model": true,
+    "model": "openai/gpt-6.1-sol",
+    "reasoning_effort": "high",
+    "max_output_tokens": 4096,
+    "temperature": null,
+    "timeout_seconds": 120,
+    "endpoint": "https://openrouter.ai/api/v1",
+    "output_budget_includes_reasoning": true,
+    "separate_reasoning_token_budget": null,
+    "separate_visible_token_budget": null,
+    "tools": [],
+    "store": false,
+    "retry_policy": "bounded_transient_transport_only",
+    "context_window": "provider_limit; automatic truncation disabled",
+    "provider_routing": {
+      "only": [
+        "openai"
+      ],
+      "order": [
+        "openai"
+      ],
+      "allow_fallbacks": false,
+      "require_parameters": true
+    },
+    "plugins": [],
+    "router_metadata_required": true,
+    "model_identity_limit": "Router response slug; immutable upstream snapshot not guaranteed",
+    "latency_includes_retry_delay": true,
+    "transport_retry_policy": {
+      "max_retries": 2,
+      "errors": [
+        "SSLEOFError",
+        "ConnectionResetError",
+        "TimeoutError",
+        "IncompleteRead"
+      ],
+      "backoff_seconds": [
+        1,
+        2
+      ],
+      "received_answers_never_retried": true
+    }
+  },
+  "prompt": "Explore the chambers and complete the quest: Key 1, Chest 1, subsequent\nkeys and chests in order, then the Artifact, then return to the starting chamber\nand declare home. Key 1 is picked up automatically. Each opened chest contains\nthe next key; the last chest contains the Artifact. Keys are consumed on opening.\nUse exactly one JSON action: {\"action\":\"move\",\"exit\":2},\n{\"action\":\"open\",\"object\":1}, or {\"action\":\"declare_home\"}.\nExit and object numbers refer only to the current observation. Every action,\nincluding an invalid one, consumes one step. A wrong home declaration after\nacquiring the Artifact ends the episode in failure. Returning home does not\nautomatically end the episode.\nYou move through 4-dimensional space. Your local directions are forward,\nleft, up and ana, with opposites back, right, down and kata. All directions are\nrelative to your current frame. Every rotation is a quarter-turn reported as\n\"sending your A toward your B\": afterwards your A direction points where B\npointed, your B direction points where the opposite of A pointed, and every\nother direction is unchanged. To enter an exit: forward requires no turn; back\nrequires sending your left toward your forward twice; left, up or ana requires\nsending your forward toward it; right requires sending your left toward your\nforward; down or kata requires sending your up or ana toward your forward.\nPassages may also rotate you without changing forward; every such rotation is\nreported. Forward always follows the passage; arrival preserves the final\norientation, with the passage just left behind you. No compass or coordinates\nare supplied. Maintain your own map relative to your initial frame.\nYour scratchpad is the only persistent free-form memory outside the retained\ninteractions. Intermediate reasoning is not retained.\nFull-192 mode: all accumulated rotations are preserved, including passage\nrotations. There are 192 possible orientations.\nTraversal observations report every rotation and exact integral distance.\nReturn an object with exactly two fields: action (one structured action as\nspecified above), and scratchpad (the complete replacement persistent notes).\nThe scratchpad limit is given in context and counts Unicode code points.\nAn oversized scratchpad or malformed response consumes one invalid action;\nprevious notes are preserved. There is no free retry. Do not use external tools.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "action": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "move"
+                ]
+              },
+              "exit": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "action",
+              "exit"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "open"
+                ]
+              },
+              "object": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "action",
+              "object"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "declare_home"
+                ]
+              }
+            },
+            "required": [
+              "action"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "scratchpad": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "action",
+      "scratchpad"
+    ],
+    "additionalProperties": false
+  },
+  "source_files": {
+    "__init__.py": "24eccab6f1da062e594f6f836846bb4eb36bfb58d9384d7d029aee29bd969c8e",
+    "__main__.py": "e671e055ad7c62e5a0ad7acad39e8a1f0696b898ebe8ea0bcee30d306f00c773",
+    "ablation.py": "9ee02dd3099b43eae6e2a44f915e4619673f6c9635fa88a7ce64e1ae8ecd2f82",
+    "ablation_diagnostics.py": "6e1e10496a3647f0fbfc2e0c4cc7fccc11284d9349c50276e85a90454a2a4de3",
+    "analysis.py": "875236bac3870f470494a2ceac1fb1ff9f3350bd3dfa17b90b8ec1831b37d0ef",
+    "audit.py": "e5061df5a217b2b9f4f0c162beadf9121806b2c466fd9d0f570cfe631dcfcadb",
+    "baseline.py": "1b93185581767744c23f45c4be48044fd05c1a4e7c06ae24e98856d9ab679978",
+    "codex_backend.py": "cc193d46a8b4af1a12269c3317ddc67cdff93b552d44d92fe9e5017090e4afcf",
+    "corridors.py": "839dfce861dae284274e2b44c980608c5c9279c57bb698647d28dfdb166124fd",
+    "credentials.py": "2d6568064358144df917b4f36e864680849889637352dce3d66ab29646d26e92",
+    "environment.py": "90f1c7a34b9d4cbc3d711369cce1ac360986455b231d2148cccd544830730d80",
+    "experiments.py": "eb87236d9e5fc9919b98443a949abde47d58238b797f651c4442231619ec1244",
+    "generate.py": "5c7a270481145b993801a45ae52922c6bf9ab8ffe916910e88ed43d0ffcc1b17",
+    "generator.py": "d62721cfb30fcdf0a49758bfb88858e3ab063152d861a21f2f9734182b5ccfd6",
+    "geometry.py": "ed098d1ecd8b179f80f67d205291c49e1cba022da2808a44eafb87ce000a801f",
+    "h1.py": "c509a931534318de5f71b9676615eb44fb9a5f5c79f1fe31f8fa37b82d2cf7f9",
+    "homing.py": "c714d1501d22ab658121421fdce1f9ce56bb85fbd179c7a03a53aad2ada7f525",
+    "llm_runner.py": "07203cfcb1e936200960ad4b25e19fd37c104927ef871d26a8038d43ec0a8fe5",
+    "memory.py": "ed418e39bc303e7923a4c52ac14a093e8f7ae0bda180e67599e2395a1a8f48ff",
+    "metrics.py": "40f94df86fc8baff3d7fee08656981a23eeff4566bbf3af635adb34a599a9da6",
+    "micro.py": "ed97eec015ba0a4b98708ba30e1fe713faac5b4abd353b4da83365fd58734ff9",
+    "multiturn.py": "190a4dda13d9af782a2375a56e1b5c6c05b36a9748bd2ed876f924ffe9ed6a23",
+    "ndgeometry.py": "7397229e4211d474004131c29687668f857d7a08bdd3327fa7181668ca770d97",
+    "ndprobes.py": "76ed922796c5817b2aee8c980b96b342ebdbeece22a3cda7f473ac38ad5928a7",
+    "power.py": "99a36e5e54f55d5c1f187b8b09d7e7322d0c64bddbb887888088b6351063636f",
+    "probes.py": "b3ffe002049503f5521175f84b2168a66b5fac0acaf683e48dd3642c30d8046b",
+    "providers.py": "5b8cb91b2194182d4ec0780583fcf83b3a2f0ba038dea56437fbfc193929e5af",
+    "renderer.py": "5990eb5d3576f25cd26f53a758018e6ed0c6cb915eef63be91ff8130efe219c8",
+    "resilience.py": "777fd9fc512f9968653f2a2e890022a4f4253d355b12c0792c4e84049f989be8",
+    "timing.py": "01c4804178f5af1a2f3459134a34ecac92ee978e8d48d84026ee29150f7149a0",
+    "turn_probes.py": "4fa22c3c18822bc5638af48a995d71ac2bb22af8554efa195a5860c1c8d72d81",
+    "turn_runner.py": "a25a925ba7ace6639ba2714dd240fac193b236e8bd76758e480ba91da5c3e141",
+    "world.py": "9fa9e0f9d3877c7df79ba7fa1c753c0b9b780d56109c263675dce1a63ccb9fe2"
+  },
+  "history_policy": "stateless_calls_no_reasoning_reinjection",
+  "manifest_hash": "5b428bb716745b40b53ec44dd13daad3f119822cef952abf4807a7529a42a128"
+}
