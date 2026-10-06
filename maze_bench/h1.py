@@ -13,7 +13,7 @@ from .credentials import load_env_file
 from .environment import EnvironmentConfig, MazeEnvironment
 from .experiments import load_probe_report, resume_probes, run_probes
 from .corridors import default_orientation
-from .generator import GeneratorConfig, generate_world
+from .generator import SIZES, GeneratorConfig, generate_world
 from .llm_runner import MemoryConfig, run_llm_episode
 from .micro import SCENARIOS, micro_world
 from .ndprobes import NdExactBackend, NdPlan
@@ -66,9 +66,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--orientation", choices=("global-up", "full-24", "full-192"),
                         help="quest: default full-192 in a 4D generated world, full-24 otherwise")
     parser.add_argument("--odometry", choices=("exact", "topology-only"), default="exact")
-    parser.add_argument("--step-budget", type=int, default=80)
+    parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"),
+                        help="quest: generated maze size; sets the step budget and scratchpad unless given")
+    parser.add_argument("--step-budget", type=int, help="quest: default 80, or the size preset")
     parser.add_argument("--last-k", type=int, default=4)
-    parser.add_argument("--scratchpad-chars", type=int, default=4000)
+    parser.add_argument("--scratchpad-chars", type=int, help="quest: default 4000, or the size preset")
     args = parser.parse_args(argv)
     try:
         if args.command == "analyze":
@@ -129,10 +131,17 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "quest":
             if args.backend not in ("openai", "openrouter", "codex"):
                 parser.error("quest requires an LLM backend; exact is a pose-probe control")
+            preset = SIZES[args.size or "XS"]
+            if args.size and args.seed is None:
+                parser.error("--size applies to generated worlds (--seed)")
+            args.step_budget = args.step_budget if args.step_budget is not None else preset.step_budget
+            args.scratchpad_chars = (args.scratchpad_chars if args.scratchpad_chars is not None
+                                     else preset.scratchpad_chars)
             if args.step_budget > args.max_calls:
                 parser.error("Quest step budget exceeds --max-calls")
             world = (micro_world(args.scenario) if args.seed is None
-                     else generate_world(args.seed, GeneratorConfig(dimension=args.dimension, landmarks=args.landmarks)).world)
+                     else generate_world(args.seed, GeneratorConfig.for_size(args.size, dimension=args.dimension, landmarks=args.landmarks)
+                                    if args.size else GeneratorConfig(dimension=args.dimension, landmarks=args.landmarks)).world)
             orientation = args.orientation or default_orientation(world.dimension).value
             environment = MazeEnvironment(world, EnvironmentConfig(orientation, args.odometry, args.step_budget))
             report = run_llm_episode(environment, backend, args.output,

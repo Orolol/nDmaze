@@ -181,6 +181,28 @@ class LandmarkModeTests(unittest.TestCase):
             GeneratorConfig(landmarks="few")
 
 
+class SizePresetTests(unittest.TestCase):
+    def test_xs_is_the_default_and_larger_sizes_scale_and_solve(self):
+        from maze_bench.generator import SIZES
+        self.assertEqual(generate_world(4000, GeneratorConfig.for_size("XS")).record["world_hash"],
+                         generate_world(4000).record["world_hash"])
+        self.assertEqual((SIZES["XS"].step_budget, SIZES["XS"].scratchpad_chars), (80, 4000))
+        previous = 0
+        for size in ("S", "M", "L", "XL"):
+            preset = SIZES[size]
+            world = generate_world(11, GeneratorConfig.for_size(size)).world
+            self.assertEqual((len(world.rooms), world.chest_count), (preset.rooms, preset.chests))
+            self.assertTrue(world.name.endswith(f"-{size}"))
+            check = baseline_check(world, step_budget=preset.step_budget)
+            self.assertEqual(check["outcome"], "success")
+            self.assertGreater(preset.step_budget, previous)
+            previous = preset.step_budget
+        with self.assertRaises(ValueError):
+            GeneratorConfig(rooms=12, size="S")
+        with self.assertRaises(ValueError):
+            GeneratorConfig.for_size("XXL")
+
+
 class ScriptedAgent:
     """Replays the exact-map baseline through the quest runner, as a stand-in model."""
 

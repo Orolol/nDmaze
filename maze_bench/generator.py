@@ -37,6 +37,26 @@ LANDMARK_MODES = ("all", "sparse", "start-only")
 SPARSE_LANDMARK_FRACTION = 0.2
 BARE_LANDMARK = "A bare chamber with no distinguishing feature."
 
+# Maze sizes. XS is the original default configuration. Quest settings scale
+# with the world: about 3.7 times the median exact-map baseline actions, and
+# 400 scratchpad characters per room.
+@dataclass(frozen=True)
+class SizePreset:
+    rooms: int
+    chests: int
+    loops: int
+    step_budget: int
+    scratchpad_chars: int
+
+
+SIZES = {
+    "XS": SizePreset(10, 2, 4, 80, 4000),
+    "S": SizePreset(16, 3, 6, 140, 6400),
+    "M": SizePreset(24, 4, 10, 200, 9600),
+    "L": SizePreset(36, 5, 14, 300, 14400),
+    "XL": SizePreset(50, 6, 20, 420, 20000),
+}
+
 OBJECTS = ("bowl", "bell", "fish", "pillar", "screen", "vase", "carving", "mask", "ring",
            "niche", "lantern", "anchor", "wheel", "ladder", "cage", "sundial")
 
@@ -56,6 +76,14 @@ class GeneratorConfig:
     walk_tries: int = 40
     dimension: int = 4
     landmarks: str = "all"
+    size: str | None = None
+
+    @classmethod
+    def for_size(cls, size: str, **overrides) -> "GeneratorConfig":
+        if size not in SIZES:
+            raise ValueError(f"Size must be one of {', '.join(SIZES)}")
+        preset = SIZES[size]
+        return cls(rooms=preset.rooms, chests=preset.chests, loops=preset.loops, size=size, **overrides)
 
     def __post_init__(self) -> None:
         integers = (self.rooms, self.chests, self.loops, self.min_length, self.max_length,
@@ -74,6 +102,10 @@ class GeneratorConfig:
             raise ValueError("Generator dimension must be 3 or 4")
         if self.landmarks not in LANDMARK_MODES:
             raise ValueError(f"Landmark mode must be one of {', '.join(LANDMARK_MODES)}")
+        if self.size is not None:
+            preset = SIZES.get(self.size)
+            if preset is None or (self.rooms, self.chests, self.loops) != (preset.rooms, preset.chests, preset.loops):
+                raise ValueError("A named size must use its preset rooms, chests and loops")
 
 
 @dataclass(frozen=True)
@@ -219,7 +251,8 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
                        f"A chamber with a {a} {m} {o}." if room in marked else BARE_LANDMARK,
                        chest=chest_of.get(room), first_key=room == key_room)
                   for room, (a, m, o) in zip(sorted(positions, key=lambda r: int(r[1:])), labels, strict=True))
-    suffix = "" if config.landmarks == "all" else f"-{config.landmarks}"
+    suffix = ("" if config.size in (None, "XS") else f"-{config.size}") + \
+        ("" if config.landmarks == "all" else f"-{config.landmarks}")
     world = World(rooms, tuple(edges), "R0", name=f"{version}-s{seed}{suffix}")
     stats = world.corridor_stats()
     if stats["max"] > config.max_corridor_length or stats["mean"] > config.max_mean_length:

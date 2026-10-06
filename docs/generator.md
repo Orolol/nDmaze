@@ -109,6 +109,24 @@ ont eu besoin d'une seconde ou troisième tentative, longueur moyenne des
 couloirs 4,4, 17,7 twists par monde, quatrième axe utilisé dans les 100
 mondes. La baseline termine les 100 quêtes ; 10 n'ont aucun événement de rappel.
 
+## Tailles (`--size`)
+
+| Taille | Salles | Coffres | Boucles | Budget de quête | Scratchpad | Baseline, médiane (p90) en 4D |
+|---|---:|---:|---:|---:|---:|---|
+| XS (défaut) | 10 | 2 | 4 | 80 | 4 000 | 21 (26) |
+| S | 16 | 3 | 6 | 140 | 6 400 | 36,5 (45) |
+| M | 24 | 4 | 10 | 200 | 9 600 | 54,5 (72) |
+| L | 36 | 5 | 14 | 300 | 14 400 | 82,5 (99) |
+| XL | 50 | 6 | 20 | 420 | 20 000 | 115,5 (132) |
+
+XS est exactement la configuration par défaut. Les autres tailles gardent les
+longueurs de couloir, les twists et l'étendue ; leur nom de monde prend le
+suffixe `-S` à `-XL`. Le budget de quête vaut environ 3,7 fois la médiane de
+la baseline (calibrée sur 30 mondes par taille, aucun échec de génération en
+3D comme en 4D) et le scratchpad 400 caractères par salle. `h1 quest --size`
+applique ces deux réglages sauf s'ils sont donnés explicitement ; au-delà de
+400 actions, ajouter `--max-calls`.
+
 ## Densité de landmarks (`--landmarks`)
 
 | Mode | Salles avec landmark | Usage |

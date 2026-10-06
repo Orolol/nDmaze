@@ -27,6 +27,7 @@ def main(argv=None) -> int:
         parser.add_argument("--" + field, type=int)
     parser.add_argument("--twist-probability", type=float)
     parser.add_argument("--landmarks", choices=("all", "sparse", "start-only"))
+    parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"), help="Size preset; --rooms/--chests/--loops then refused")
     args = parser.parse_args(argv)
     overrides = {name: value for name, value in (
         ("rooms", args.rooms), ("chests", args.chests), ("loops", args.loops), ("min_length", args.min_length),
@@ -34,7 +35,12 @@ def main(argv=None) -> int:
         ("dimension", args.dimension), ("landmarks", args.landmarks))
         if value is not None}
     try:
-        config = GeneratorConfig(**overrides)
+        if args.size:
+            if {"rooms", "chests", "loops"} & set(overrides):
+                parser.error("--size fixes rooms, chests and loops")
+            config = GeneratorConfig.for_size(args.size, **overrides)
+        else:
+            config = GeneratorConfig(**overrides)
         if args.command == "show":
             if args.seed is None:
                 parser.error("show requires --seed")

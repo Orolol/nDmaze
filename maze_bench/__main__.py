@@ -55,6 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--orientation", choices=("global-up", "full-24", "full-192"),
                         help="Default: full-192 in a 4D generated world, full-24 otherwise")
     parser.add_argument("--odometry", choices=list(OdometryMode), default="exact")
+    parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"), help="Generated maze size preset (with --seed)")
     parser.add_argument("--step-budget", type=int, default=200)
     parser.add_argument("--recall-beta", type=float, default=3)
     parser.add_argument("--matrix", action="store_true", help="Run both fixtures in all supported conditions")
@@ -92,7 +93,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"kind": kind, "runs": reports}, indent=2))
         return 0 if all(report["outcome"] == "success" for report in reports) else 1
 
-    world = micro_world(args.scenario) if args.seed is None else generate_world(args.seed, GeneratorConfig(dimension=dimension, landmarks=args.landmarks)).world
+    world = micro_world(args.scenario) if args.seed is None else generate_world(args.seed, GeneratorConfig.for_size(args.size, dimension=dimension, landmarks=args.landmarks)
+                                                                     if args.size else GeneratorConfig(dimension=dimension, landmarks=args.landmarks)).world
     environment = MazeEnvironment(world, config)
     if args.command in ("demo", "baseline"):
         transcript = runner(environment)

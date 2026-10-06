@@ -1,0 +1,114 @@
+{
+  "generator_version": "maze-gen-nd-v1",
+  "config": {
+    "rooms": 16,
+    "chests": 3,
+    "loops": 6,
+    "min_length": 1,
+    "max_length": 8,
+    "max_corridor_length": 12,
+    "max_mean_length": 6.0,
+    "twist_probability": 0.3,
+    "extent": 6,
+    "max_attempts": 20,
+    "walk_tries": 40,
+    "dimension": 4,
+    "landmarks": "all",
+    "size": "S"
+  },
+  "seed_start": 7000,
+  "requested": 2,
+  "scanned": 2,
+  "min_recall_events": 1,
+  "rule": "accept iff generation succeeds, the exact-map baseline completes the quest in full-192, and it meets at least min_recall_events; no score of any model is used",
+  "accepted": [
+    {
+      "seed": 7000,
+      "attempt": 0,
+      "geometry_hash": "c0cd3aa767f8825c5771086d829af74c61dee9e9ccc0df3ccf197241050eb54e",
+      "world_hash": "e30ebabf8631537828f3daacb3edf23167bdd7ea7655ff5c5ed6b7a216facd6c",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          7,
+          7,
+          7,
+          8,
+          8,
+          8
+        ],
+        "mean": 4.476190476190476,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 32,
+          "steps": 36,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    },
+    {
+      "seed": 7001,
+      "attempt": 0,
+      "geometry_hash": "9be51c258539ef701fe2f947a29431a345d505e6b046a14aeea8a766dcbad16c",
+      "world_hash": "1b30ad04a8032f8ec1934aee8903cae91e08750519ceb85d57de6bab25f7fa8a",
+      "corridors": {
+        "unit_lengths": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          3,
+          3,
+          3,
+          3,
+          4,
+          4,
+          4,
+          5,
+          5,
+          6,
+          6,
+          6,
+          6,
+          7,
+          7,
+          8
+        ],
+        "mean": 4.190476190476191,
+        "max": 8
+      },
+      "baseline": {
+        "full-192": {
+          "outcome": "success",
+          "moves": 24,
+          "steps": 28,
+          "recall_events": 2,
+          "recall_spl": 1.0,
+          "homing_spl": 1.0
+        }
+      }
+    }
+  ],
+  "rejected": [],
+  "complete": true
+}
