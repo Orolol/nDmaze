@@ -1,4 +1,4 @@
-"""Seeded procedural worlds on Z³ that satisfy the engine's graph validation.
+"""Seeded procedural worlds on Z⁴ (default) or Z³ that satisfy the engine's graph validation.
 
 A world is grown as a random tree of rooms joined by self-avoiding lattice
 corridors, then closed with loop corridors between existing rooms. Twists,
@@ -12,13 +12,20 @@ from dataclasses import asdict, dataclass
 import random
 
 from .baseline import ExactMapAgent
-from .corridors import Corridor, OrientationMode, Twist
+from .corridors import DIMENSION_MODES, Corridor, OrientationMode, Twist, default_orientation
 from .environment import EnvironmentConfig, MazeEnvironment
 from .geometry import AXES, Vec3, add, neg, sub
+from .ndgeometry import signed_axes
 from .probes import digest
 from .world import Edge, Room, World
 
+# The three-dimensional generator is frozen: same random stream, same worlds.
 GENERATOR_VERSION = "maze-gen-v1"
+ND_GENERATOR_VERSION = "maze-gen-nd-v1"
+
+
+def generator_version(dimension: int) -> str:
+    return GENERATOR_VERSION if dimension == 3 else ND_GENERATOR_VERSION
 
 ADJECTIVES = ("cracked", "polished", "rusted", "painted", "carved", "woven", "gilded",
               "charred", "frosted", "mossy", "hollow", "striped")
@@ -41,10 +48,11 @@ class GeneratorConfig:
     extent: int = 6
     max_attempts: int = 20
     walk_tries: int = 40
+    dimension: int = 4
 
     def __post_init__(self) -> None:
         integers = (self.rooms, self.chests, self.loops, self.min_length, self.max_length,
-                    self.max_corridor_length, self.extent, self.max_attempts, self.walk_tries)
+                    self.max_corridor_length, self.extent, self.max_attempts, self.walk_tries, self.dimension)
         if any(type(value) is not int for value in integers):
             raise ValueError("Generator counts and lengths must be integers")
         if self.rooms < 3 or not 1 <= self.chests <= self.rooms - 2 or self.loops < 0:
@@ -55,6 +63,8 @@ class GeneratorConfig:
             raise ValueError("Twist probability must be in [0,1] and mean bound positive")
         if self.extent < 1 or self.max_attempts < 1 or self.walk_tries < 1:
             raise ValueError("Extent, attempts and walk tries must be positive")
+        if self.dimension not in DIMENSION_MODES:
+            raise ValueError("Generator dimension must be 3 or 4")
 
 
 @dataclass(frozen=True)
@@ -76,10 +86,11 @@ def _walk(rng: random.Random, start: Vec3, blocked_first: set[Vec3], occupied: s
     """Self-avoiding lattice walk. Tree mode ends on a free cell after `length`
     steps; loop mode ends as soon as it can enter another room by a free exit."""
     cells = [start]
+    axes = AXES if len(start) == 3 else signed_axes(len(start))
     for step in range(length):
         here = cells[-1]
         candidates = []
-        for axis in AXES:
+        for axis in axes:
             cell = add(here, axis)
             if step == 0 and axis in blocked_first:
                 continue
@@ -99,10 +110,13 @@ def _walk(rng: random.Random, start: Vec3, blocked_first: set[Vec3], occupied: s
 
 
 def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
-    rng = random.Random(f"{GENERATOR_VERSION}:{seed}:{attempt}")
-    positions: dict[str, Vec3] = {"R0": (0, 0, 0)}
-    room_at: dict[Vec3, str] = {(0, 0, 0): "R0"}
-    occupied: set[Vec3] = {(0, 0, 0)}
+    dimension = config.dimension
+    version = generator_version(dimension)
+    rng = random.Random(f"{version}:{seed}:{attempt}" if dimension == 3 else f"{version}:{dimension}:{seed}:{attempt}")
+    origin = (0,) * dimension
+    positions: dict[str, Vec3] = {"R0": origin}
+    room_at: dict[Vec3, str] = {origin: "R0"}
+    occupied: set[Vec3] = {origin}
     used: dict[str, set[Vec3]] = {"R0": set()}
     corridors: list[tuple[str, str, tuple[Vec3, ...]]] = []
     connected: set[frozenset[str]] = set()
@@ -148,8 +162,19 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
 
     edges = []
     for index, (source, target, cells) in enumerate(corridors):
-        twists = tuple(Twist(segment, rng.choice((-1, 1))) for segment in range(len(cells) - 1)
-                       if rng.random() < config.twist_probability)
+        if dimension == 3:
+            twists = tuple(Twist(segment, rng.choice((-1, 1))) for segment in range(len(cells) - 1)
+                           if rng.random() < config.twist_probability)
+        else:
+            # One of the world planes orthogonal to the segment, then a sense.
+            twists = []
+            for segment in range(len(cells) - 1):
+                if rng.random() < config.twist_probability:
+                    moving = next(k for k, x in enumerate(sub(cells[segment + 1], cells[segment])) if x)
+                    free = [k for k in range(dimension) if k != moving]
+                    planes = [(a, b) for a in free for b in free if a < b]
+                    twists.append(Twist(segment, rng.choice((-1, 1)), rng.choice(planes)))
+            twists = tuple(twists)
         edges.append(Edge(f"E{index}", source, target, Corridor(cells, twists)))
 
     # Quest placement: Key 1 in the room farthest from the start; chests on other
@@ -178,7 +203,7 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
     rooms = tuple(Room(room, positions[room], f"A chamber with a {a} {m} {o}.",
                        chest=chest_of.get(room), first_key=room == key_room)
                   for room, (a, m, o) in zip(sorted(positions, key=lambda r: int(r[1:])), labels, strict=True))
-    world = World(rooms, tuple(edges), "R0", name=f"{GENERATOR_VERSION}-s{seed}")
+    world = World(rooms, tuple(edges), "R0", name=f"{version}-s{seed}")
     stats = world.corridor_stats()
     if stats["max"] > config.max_corridor_length or stats["mean"] > config.max_mean_length:
         raise ValueError(f"corridor lengths out of bounds (mean {stats['mean']:.2f}, max {stats['max']})")
@@ -189,7 +214,7 @@ def world_record(world: World) -> dict:
     rooms = [asdict(room) for room in world.rooms.values()]
     edges = [{"id": edge.id, "source": edge.source, "target": edge.target,
               "cells": [list(cell) for cell in edge.corridor.cells],
-              "twists": [asdict(twist) for twist in edge.corridor.twists]}
+              "twists": [twist.record() for twist in edge.corridor.twists]}
              for edge in world.edges.values()]
     geometry = [[list(cell) for cell in edge.corridor.cells] for edge in world.edges.values()]
     return {"name": world.name, "start": world.start, "rooms": rooms, "edges": edges,
@@ -207,17 +232,18 @@ def generate_world(seed: int, config: GeneratorConfig = GeneratorConfig()) -> Ge
         except ValueError as error:
             reasons.append(f"attempt {attempt}: {error}")
             continue
-        record = {"generator_version": GENERATOR_VERSION, "seed": seed, "attempt": attempt,
+        record = {"generator_version": generator_version(config.dimension), "seed": seed, "attempt": attempt,
                   "config": asdict(config), **world_record(world)}
         return GeneratedWorld(world, seed, attempt, config, record)
     raise ValueError(f"Seed {seed} failed all {config.max_attempts} attempts: " + "; ".join(reasons))
 
 
-def baseline_check(world: World, orientation: OrientationMode = OrientationMode.FULL_24,
+def baseline_check(world: World, orientation: OrientationMode | None = None,
                    step_budget: int = 400) -> dict:
     """Evaluator-only solvability check with the exact-map reference agent."""
+    orientation = default_orientation(world.dimension) if orientation is None else orientation
     environment = MazeEnvironment(world, EnvironmentConfig(orientation, step_budget=step_budget))
-    agent = ExactMapAgent()
+    agent = ExactMapAgent(world.dimension)
     observation = environment.observe()
     while not observation["done"]:
         observation = environment.step(agent.act(observation))
@@ -225,6 +251,12 @@ def baseline_check(world: World, orientation: OrientationMode = OrientationMode.
     return {"outcome": report["outcome"], "moves": report["moves"], "steps": report["steps"],
             "recall_events": report["recall"]["eligible_events"],
             "recall_spl": report["recall"]["recall_spl"], "homing_spl": report["homing_spl"]}
+
+
+def baseline_modes(dimension: int) -> tuple[OrientationMode, ...]:
+    """Modes in which seed selection checks the baseline: Full and Global-up in
+    three dimensions (Planar needs flat worlds), the single full mode in four."""
+    return DIMENSION_MODES[dimension][:2]
 
 
 def select_seeds(seed_start: int, count: int, config: GeneratorConfig = GeneratorConfig(), *,
@@ -244,9 +276,8 @@ def select_seeds(seed_start: int, count: int, config: GeneratorConfig = Generato
             rejected.append({"seed": seed, "reason": "generation_failed", "detail": str(error)[:200]})
             seed += 1
             continue
-        checks = {mode.value: baseline_check(generated.world, mode)
-                  for mode in (OrientationMode.FULL_24, OrientationMode.GLOBAL_UP)}
-        full = checks["full-24"]
+        checks = {mode.value: baseline_check(generated.world, mode) for mode in baseline_modes(config.dimension)}
+        full = checks[default_orientation(config.dimension).value]
         if any(check["outcome"] != "success" for check in checks.values()):
             rejected.append({"seed": seed, "reason": "baseline_failed", "checks": checks})
         elif full["recall_events"] < min_recall_events:
@@ -256,8 +287,11 @@ def select_seeds(seed_start: int, count: int, config: GeneratorConfig = Generato
                              "world_hash": generated.record["world_hash"],
                              "corridors": generated.record["corridors"], "baseline": checks})
         seed += 1
-    return {"generator_version": GENERATOR_VERSION, "config": asdict(config), "seed_start": seed_start,
+    return {"generator_version": generator_version(config.dimension), "config": asdict(config), "seed_start": seed_start,
             "requested": count, "scanned": seed - seed_start, "min_recall_events": min_recall_events,
-            "rule": "accept iff generation succeeds, the exact-map baseline completes the quest in both "
-                    "orientations, and it meets at least min_recall_events; no score of any model is used",
+            "rule": ("accept iff generation succeeds, the exact-map baseline completes the quest in both "
+                     "orientations, and it meets at least min_recall_events; no score of any model is used"
+                     if config.dimension == 3 else
+                     "accept iff generation succeeds, the exact-map baseline completes the quest in full-192, "
+                     "and it meets at least min_recall_events; no score of any model is used"),
             "accepted": accepted, "rejected": rejected, "complete": len(accepted) == count}

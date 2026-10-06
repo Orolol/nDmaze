@@ -9,16 +9,15 @@ earlier pilots, so it is comparable to the 4D arm rather than to v1-v5.
 from dataclasses import asdict, dataclass
 import json
 import random
-import re
 import textwrap
 
 from .ndgeometry import (AXIS_NAMES, NdPose, NdPrimitive, Turn, add, axis_name,
                          is_signed_orthonormal, nd_compact, nd_integrate, neg, unit)
 from .probes import ProbeCase, digest
+from .renderer import ND_RENDERER_VERSION, nd_parse, nd_render
 from .providers import Completion
 
 ND_VERSION = "nd-pose-v1"
-ND_RENDERER_VERSION = "exact-en-nd-v1"
 ND_CONDITIONS = ("d3", "d4")
 DIMENSIONS = {"d3": 3, "d4": 4}
 BEND_PROBABILITY = 0.5
@@ -61,40 +60,6 @@ def nd_schema(dimension: int) -> dict:
             "properties": {key: {"type": "array", "items": {"type": "integer"},
                                  "minItems": dimension, "maxItems": dimension} for key in keys},
             "required": list(keys)}
-
-
-def nd_render(primitives: tuple[NdPrimitive, ...]) -> str:
-    lines = []
-    for primitive in primitives:
-        if primitive.kind == "forward":
-            lines.append(f"You travel forward for {primitive.units} {'unit' if primitive.units == 1 else 'units'}.")
-        else:
-            turn = primitive.turn
-            lines.append(f"You rotate by a quarter-turn, sending your {axis_name(turn.source)} "
-                         f"toward your {axis_name(turn.target)}.")
-    return "\n".join(lines)
-
-
-def nd_parse(text: str) -> tuple[NdPrimitive, ...]:
-    if not text:
-        return ()
-    result: list[NdPrimitive] = []
-    names = {name: index for index, name in enumerate(AXIS_NAMES)}
-    for line in text.split("\n"):
-        turn = re.fullmatch(r"You rotate by a quarter-turn, sending your ([a-z]+) toward your ([a-z]+)\.", line)
-        if turn:
-            if turn[1] not in names or turn[2] not in names:
-                raise ValueError(f"Unknown axis name: {line!r}")
-            result.append(NdPrimitive(Turn(names[turn[1]], names[turn[2]]).kind))
-            continue
-        match = re.fullmatch(r"You travel forward for ([1-9][0-9]*) (unit|units)\.", line)
-        if not match:
-            raise ValueError(f"Not canonical exact odometry: {line!r}")
-        units = int(match[1])
-        if match[2] != ("unit" if units == 1 else "units"):
-            raise ValueError("Noncanonical distance agreement")
-        result.append(NdPrimitive("forward", units))
-    return tuple(result)
 
 
 def nd_pose_dict(pose: NdPose) -> dict:

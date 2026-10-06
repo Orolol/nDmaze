@@ -7,7 +7,42 @@ from .corridors import OrientationMode
 from .environment import EnvironmentConfig, OdometryMode
 
 
+QUEST_RULES = """Explore the chambers and complete the quest: Key 1, Chest 1, subsequent
+keys and chests in order, then the Artifact, then return to the starting chamber
+and declare home. Key 1 is picked up automatically. Each opened chest contains
+the next key; the last chest contains the Artifact. Keys are consumed on opening.
+Use exactly one JSON action: {"action":"move","exit":2},
+{"action":"open","object":1}, or {"action":"declare_home"}.
+Exit and object numbers refer only to the current observation. Every action,
+including an invalid one, consumes one step. A wrong home declaration after
+acquiring the Artifact ends the episode in failure. Returning home does not
+automatically end the episode."""
+
+FOUR_D_RULES = """You move through 4-dimensional space. Your local directions are forward,
+left, up and ana, with opposites back, right, down and kata. All directions are
+relative to your current frame. Every rotation is a quarter-turn reported as
+"sending your A toward your B": afterwards your A direction points where B
+pointed, your B direction points where the opposite of A pointed, and every
+other direction is unchanged. To enter an exit: forward requires no turn; back
+requires sending your left toward your forward twice; left, up or ana requires
+sending your forward toward it; right requires sending your left toward your
+forward; down or kata requires sending your up or ana toward your forward.
+Passages may also rotate you without changing forward; every such rotation is
+reported. Forward always follows the passage; arrival preserves the final
+orientation, with the passage just left behind you. No compass or coordinates
+are supplied. Maintain your own map relative to your initial frame.
+Your scratchpad is the only persistent free-form memory outside the retained
+interactions. Intermediate reasoning is not retained.
+Full-192 mode: all accumulated rotations are preserved, including passage
+rotations. There are 192 possible orientations."""
+
+
 def system_prompt(config: EnvironmentConfig) -> str:
+    if config.orientation == OrientationMode.FULL_192:
+        rules = QUEST_RULES + "\n" + FOUR_D_RULES
+        if config.odometry == OdometryMode.EXACT:
+            return rules + "\nTraversal observations report every rotation and exact integral distance."
+        return rules + "\nTopology-Only mode: traversal odometry is omitted; use local observations."
     rules = """Explore the chambers and complete the quest: Key 1, Chest 1, subsequent
 keys and chests in order, then the Artifact, then return to the starting chamber
 and declare home. Key 1 is picked up automatically. Each opened chest contains

@@ -7,18 +7,24 @@ a memory-matched competitor for bounded-scratchpad language models.
 from collections import deque
 
 from .geometry import Pose, Vec3, integrate, neg
-from .renderer import parse
+from .ndgeometry import NdPose, nd_integrate
+from .renderer import nd_parse, parse
 
 
 class ExactMapAgent:
-    def __init__(self):
-        self.pose = Pose()
+    def __init__(self, dimension: int = 3):
+        self.dimension = dimension
+        self.pose = Pose() if dimension == 3 else NdPose.initial(dimension)
         self.start = self.pose.position
         self.exits: dict[Vec3, tuple[Vec3, ...]] = {}
         self.links: dict[tuple[Vec3, Vec3], Vec3] = {}
         self.chests: dict[int, Vec3] = {}
         self.pending_move: tuple[Vec3, Vec3] | None = None
         self.last_step = -1
+
+    @property
+    def _frame(self):
+        return self.pose.orientation if self.dimension == 3 else self.pose.frame
 
     def _path(self, target: Vec3 | None = None) -> list[Vec3] | None:
         """BFS to a target or the nearest room with an unexplored exit."""
@@ -45,13 +51,16 @@ class ExactMapAgent:
         if self.pending_move is not None:
             if observation["traversal"] is None:
                 raise ValueError("ExactMapAgent requires exact traversal odometry")
-            self.pose = integrate(self.pose, parse(observation["traversal"]))
+            if self.dimension == 3:
+                self.pose = integrate(self.pose, parse(observation["traversal"]))
+            else:
+                self.pose = nd_integrate(self.pose, nd_parse(observation["traversal"]))
             source, direction = self.pending_move
             self.links[source, direction] = self.pose.position
-            self.links[self.pose.position, neg(self.pose.orientation.forward)] = source
+            self.links[self.pose.position, neg(self._frame.direction("forward"))] = source
             self.pending_move = None
         local = observation["observation"]
-        visible_exits = {self.pose.orientation.direction(exit_["direction"]): exit_["id"]
+        visible_exits = {self._frame.direction(exit_["direction"]): exit_["id"]
                          for exit_ in local["exits"]}
         # Break exploration/BFS ties in the reconstructed initial frame. Local
         # exit numbering changes with roll and would otherwise change the route

@@ -3,8 +3,12 @@
 import re
 
 from .geometry import Primitive, Rotation
+from .ndgeometry import AXIS_NAMES, NdPrimitive, Turn, axis_name
 
 RENDERER_VERSION = "exact-en-v1"
+# Uniform rotation language for any dimension, shared by the dimension probes
+# and the four-dimensional maze: "sending your A toward your B".
+ND_RENDERER_VERSION = "exact-en-nd-v1"
 ROTATION_TEXT = {
     Rotation.YAW_LEFT: "You turn left by a quarter-turn.",
     Rotation.YAW_RIGHT: "You turn right by a quarter-turn.",
@@ -39,4 +43,38 @@ def parse(text: str) -> tuple[Primitive, ...]:
         if match[2] != ("unit" if units == 1 else "units"):
             raise ValueError("Noncanonical distance agreement")
         result.append(Primitive("forward", units))
+    return tuple(result)
+
+
+def nd_render(primitives: tuple[NdPrimitive, ...]) -> str:
+    lines = []
+    for primitive in primitives:
+        if primitive.kind == "forward":
+            lines.append(f"You travel forward for {primitive.units} {'unit' if primitive.units == 1 else 'units'}.")
+        else:
+            turn = primitive.turn
+            lines.append(f"You rotate by a quarter-turn, sending your {axis_name(turn.source)} "
+                         f"toward your {axis_name(turn.target)}.")
+    return "\n".join(lines)
+
+
+def nd_parse(text: str) -> tuple[NdPrimitive, ...]:
+    if not text:
+        return ()
+    result: list[NdPrimitive] = []
+    names = {name: index for index, name in enumerate(AXIS_NAMES)}
+    for line in text.split("\n"):
+        turn = re.fullmatch(r"You rotate by a quarter-turn, sending your ([a-z]+) toward your ([a-z]+)\.", line)
+        if turn:
+            if turn[1] not in names or turn[2] not in names:
+                raise ValueError(f"Unknown axis name: {line!r}")
+            result.append(NdPrimitive(Turn(names[turn[1]], names[turn[2]]).kind))
+            continue
+        match = re.fullmatch(r"You travel forward for ([1-9][0-9]*) (unit|units)\.", line)
+        if not match:
+            raise ValueError(f"Not canonical exact odometry: {line!r}")
+        units = int(match[1])
+        if match[2] != ("unit" if units == 1 else "units"):
+            raise ValueError("Noncanonical distance agreement")
+        result.append(NdPrimitive("forward", units))
     return tuple(result)

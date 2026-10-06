@@ -216,3 +216,20 @@ recalculables à l'identique.
 sondes de dimension n'utilise pas yaw/pitch/roll mais le même langage
 générique que le bras 4D, pour que la dimension soit le seul facteur qui
 change. Il n'est donc comparable aux pilotes v1 à v5 que descriptivement.
+
+**Labyrinthe 4D par défaut (2026-10-06).** Le moteur de quête accepte des
+mondes de dimension 3 ou 4, détectée à partir des coordonnées des salles. La
+dimension 3 garde intégralement le chemin d'origine (`geometry.py`, rolls à
+signe local, renderer `exact-en-v1`, prompt inchangé) : mondes générés,
+baselines et rejeu des 80 épisodes de quête archivés sont identiques avant et
+après le changement. La dimension 4 utilise les repères de `ndgeometry.py`,
+un seul mode d'orientation `full-192` (toutes les rotations conservées, 192
+orientations), des twists définis par un plan du monde et le langage uniforme
+des sondes nd-v1. Le choix de ce langage plutôt que d'un vocabulaire à la
+yaw/pitch/roll étendu suit le résultat nd-v1 : il ne coûte rien de mesurable
+au modèle et ne lui offre aucun mot familier pour le quatrième axe. Les
+commandes `play`, `baseline`, `generate` et `h1 quest --seed` produisent
+désormais des mondes 4D, sauf `--dimension 3`. Le protocole homing-reminder v1
+reste figé en 3D. Aucun mode stabilisé n'est défini en 4D : stabiliser up ne
+fixerait pas le repère, et le choix d'une convention serait une hypothèse
+nouvelle à préenregistrer.

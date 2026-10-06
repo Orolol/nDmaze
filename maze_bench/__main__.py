@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from .corridors import OrientationMode
+from .corridors import DIMENSION_MODES, OrientationMode, default_orientation
 from .baseline import ExactMapAgent
 from .environment import EnvironmentConfig, MazeEnvironment, OdometryMode
 from .memory import system_prompt
@@ -33,7 +33,7 @@ def run_demo(environment: MazeEnvironment) -> list[dict]:
 def run_baseline(environment: MazeEnvironment) -> list[dict]:
     if environment.config.odometry != OdometryMode.EXACT:
         raise ValueError("The reference map agent requires exact odometry")
-    agent = ExactMapAgent()
+    agent = ExactMapAgent(environment.world.dimension)
     observation = environment.observe()
     transcript = [{"observation": observation}]
     while not observation["done"]:
@@ -48,7 +48,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("command", choices=("demo", "baseline", "play"))
     parser.add_argument("--scenario", choices=SCENARIOS, default=SCENARIOS[0])
     parser.add_argument("--seed", type=int, help="Play or run the baseline in a generated world instead of a fixture")
-    parser.add_argument("--orientation", choices=("global-up", "full-24"), default="full-24")
+    parser.add_argument("--dimension", type=int, choices=(3, 4), default=4,
+                        help="Generated world dimension (with --seed); the fixtures are three-dimensional")
+    parser.add_argument("--orientation", choices=("global-up", "full-24", "full-192"),
+                        help="Default: full-192 in a 4D generated world, full-24 otherwise")
     parser.add_argument("--odometry", choices=list(OdometryMode), default="exact")
     parser.add_argument("--step-budget", type=int, default=200)
     parser.add_argument("--recall-beta", type=float, default=3)
@@ -61,6 +64,12 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("baseline requires --odometry exact")
     if args.seed is not None and (args.command == "demo" or args.matrix):
         parser.error("--seed applies to baseline and play without --matrix; the demo route is fixture-specific")
+    dimension = 3 if args.seed is None else args.dimension
+    if args.orientation is None:
+        args.orientation = default_orientation(dimension).value
+    if OrientationMode(args.orientation) not in DIMENSION_MODES[dimension]:
+        parser.error(f"--orientation {args.orientation} is not available in dimension {dimension}"
+                     + ("" if args.seed is not None else " (fixtures are 3D; use --seed for 4D)"))
     try:
         config = EnvironmentConfig(OrientationMode(args.orientation), OdometryMode(args.odometry),
                                    args.step_budget, args.recall_beta)
@@ -81,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"kind": kind, "runs": reports}, indent=2))
         return 0 if all(report["outcome"] == "success" for report in reports) else 1
 
-    world = micro_world(args.scenario) if args.seed is None else generate_world(args.seed, GeneratorConfig()).world
+    world = micro_world(args.scenario) if args.seed is None else generate_world(args.seed, GeneratorConfig(dimension=dimension)).world
     environment = MazeEnvironment(world, config)
     if args.command in ("demo", "baseline"):
         transcript = runner(environment)

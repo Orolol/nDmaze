@@ -82,11 +82,37 @@ Le parcours de la baseline est identique sous Global-up et Full-24 pour tout
 monde généré (égalités départagées dans le repère initial reconstruit), ce qui
 préserve la propriété des fixtures utilisée par les comparaisons appariées.
 
+## Mondes 4D (`maze-gen-nd-v1`, défaut depuis le 2026-10-06)
+
+`GeneratorConfig(dimension=4)` est la configuration par défaut ; `dimension=3`
+reproduit `maze-gen-v1` à l'identique (même flux aléatoire, mêmes mondes,
+mêmes hashes ; seul le champ `dimension` s'ajoute à la configuration
+enregistrée). Le générateur 4D suit le même algorithme, avec trois différences :
+
+- flux aléatoire `random.Random(f"maze-gen-nd-v1:4:{seed}:{attempt}")`,
+  départ en `(0,0,0,0)`, marches sur les 8 directions de Z⁴, boîte
+  `|x|,|y|,|z|,|w| ≤ extent` ;
+- un twist tire, après son signe, l'un des trois plans du monde orthogonaux à
+  son segment. En 4D, l'espace orthogonal à forward contient trois plans : un
+  signe local seul ne définit plus la rotation. Le twist est donc une rotation
+  fixe du monde (« +a vers +b ») ; à l'aller le voyageur la subit, au retour il
+  subit son inverse, au même rang dans l'ordre des événements qu'en 3D ;
+- la sélection des seeds vérifie la baseline dans le seul mode `full-192`.
+
+Le rendu de cette convention est vérifié contre le moteur 3D : convertis en
+plans du monde, les rolls des couloirs 3D générés donnent, par le chemin n-D,
+exactement les mêmes poses et la même odométrie que `geometry.py`, sur les 24
+orientations de départ et dans les deux sens (`tests/test_nd_maze.py`).
+
+Sur les seeds 0 à 99 en configuration par défaut : aucune seed en échec, 18
+ont eu besoin d'une seconde ou troisième tentative, longueur moyenne des
+couloirs 4,4, 17,7 twists par monde, quatrième axe utilisé dans les 100
+mondes. La baseline termine les 100 quêtes ; 10 n'ont aucun événement de rappel.
+
 ## Ce que le générateur ne fait pas encore
 
 - Pas d'aliasing fort (landmarks répétés) ni d'odométrie bruitée.
 - Pas de contrôle de la difficulté au-delà des bornes de longueur : la
   distance du départ à la clé, le nombre de coudes ou de twists ne sont pas
   ciblés, seulement enregistrés.
-- Pas de protocole d'évaluation LLM sur mondes générés ; celui-ci devra fixer
-  son plan, ses seeds et sa puissance avant les appels, comme les pilotes.
+- Pas de mode stabilisé (équivalent de Global-up) en 4D.

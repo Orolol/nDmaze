@@ -1,0 +1,193 @@
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from maze_bench.__main__ import main as engine_main
+from maze_bench.baseline import ExactMapAgent
+from maze_bench.corridors import Corridor, Twist, traverse, traverse_nd
+from maze_bench.environment import EnvironmentConfig, MazeEnvironment
+from maze_bench.generate import main as generate_main
+from maze_bench.generator import (ND_GENERATOR_VERSION, GeneratorConfig, baseline_check, generate_world,
+                                  select_seeds, world_record)
+from maze_bench.geometry import ORIENTATIONS, Pose
+from maze_bench.llm_runner import quest_instructions, replay_quest, run_llm_episode
+from maze_bench.memory import system_prompt
+from maze_bench.micro import micro_world
+from maze_bench.ndgeometry import (ROTATION_TURNS, Frame, NdPose, NdPrimitive, Turn,
+                                   frame_from_orientation)
+from maze_bench.providers import Completion
+from maze_bench.renderer import nd_parse
+
+D3 = GeneratorConfig(dimension=3)
+
+
+def roll_as_plane(corridor: Corridor) -> tuple[Twist, ...]:
+    """A 3D roll twist as the equivalent world-plane twist: clockwise looking
+    along +e_k is the right-hand rotation sending e_a toward e_b, (k, a, b) cyclic."""
+    result = []
+    for twist in corridor.twists:
+        step = tuple(b - a for a, b in zip(corridor.cells[twist.segment], corridor.cells[twist.segment + 1]))
+        k = next(i for i, x in enumerate(step) if x)
+        a, b = (k + 1) % 3, (k + 2) % 3
+        sign = twist.sign * step[k] * (1 if a < b else -1)
+        result.append(Twist(twist.segment, sign, (min(a, b), max(a, b))))
+    return tuple(result)
+
+
+def as_nd(primitives) -> tuple[NdPrimitive, ...]:
+    return tuple(NdPrimitive("forward", p.units) if p.kind == "forward"
+                 else NdPrimitive(ROTATION_TURNS[p.kind].kind) for p in primitives)
+
+
+class CrossCheckTests(unittest.TestCase):
+    def test_nd_traversal_reproduces_the_3d_engine_on_every_generated_corridor(self):
+        checked = 0
+        for seed in range(6):
+            world = generate_world(seed, D3).world
+            for edge in world.edges.values():
+                twists = roll_as_plane(edge.corridor)
+                for reverse in (False, True):
+                    start = edge.corridor.cells[-1] if reverse else edge.corridor.cells[0]
+                    for orientation in ORIENTATIONS:
+                        legacy = traverse(edge.corridor, Pose(start, orientation), reverse=reverse)
+                        nd = traverse_nd(edge.corridor.cells, twists,
+                                         NdPose(start, frame_from_orientation(orientation)), reverse=reverse)
+                        self.assertEqual(nd.pose.position, legacy.pose.position)
+                        self.assertEqual(nd.pose.frame, frame_from_orientation(legacy.pose.orientation))
+                        self.assertEqual(nd.primitives, as_nd(legacy.primitives))
+                        checked += 1
+        self.assertGreater(checked, 3000)
+
+
+class FourDimensionalWorldTests(unittest.TestCase):
+    def test_generator_is_deterministic_four_dimensional_and_recorded(self):
+        first, second = generate_world(7), generate_world(7)
+        self.assertEqual(first.record, second.record)
+        self.assertEqual(first.record["generator_version"], ND_GENERATOR_VERSION)
+        self.assertEqual(first.world.name, f"{ND_GENERATOR_VERSION}-s7")
+        self.assertEqual(first.world.dimension, 4)
+        self.assertNotEqual(first.geometry_hash, generate_world(7, D3).geometry_hash)
+        planes = [twist["plane"] for edge in first.record["edges"] for twist in edge["twists"]]
+        self.assertTrue(planes)
+        used_ana = 0
+        for seed in range(20):
+            world = generate_world(seed).world
+            used_ana += any(cell[3] for edge in world.edges.values() for cell in edge.corridor.cells)
+            for edge in world.edges.values():
+                for twist in edge.corridor.twists:
+                    step = [b - a for a, b in zip(edge.corridor.cells[twist.segment],
+                                                  edge.corridor.cells[twist.segment + 1])]
+                    self.assertFalse(any(step[axis] for axis in twist.plane))
+        self.assertEqual(used_ana, 20)
+
+    def test_validation_rejects_mixed_or_unplanned_four_dimensional_twists(self):
+        cells = ((0, 0, 0, 0), (1, 0, 0, 0), (1, 1, 0, 0))
+        Corridor(cells, (Twist(0, 1, (1, 3)),))
+        for twists in ((Twist(0, 1),), (Twist(0, 1, (0, 2)),), (Twist(1, 1, (1, 2)),)):
+            with self.assertRaises(ValueError):
+                Corridor(cells, twists)
+        with self.assertRaises(ValueError):
+            Corridor(((0, 0, 0), (1, 0, 0)), (Twist(0, 1, (1, 2)),))
+        with self.assertRaises(ValueError):
+            Corridor(((0, 0, 0, 0), (1, 0, 0)))
+
+    def test_twists_never_move_forward_and_reverse_undoes_them(self):
+        cells = ((0, 0, 0, 0), (1, 0, 0, 0), (2, 0, 0, 0))
+        twists = (Twist(0, 1, (1, 3)), Twist(1, -1, (2, 3)), Twist(1, 1, (1, 2)))
+        corridor = Corridor(cells, twists)
+        start = NdPose(cells[0], Frame.identity(4))
+        there = traverse(corridor, start, mode="full-192")
+        for primitive in there.passage:
+            self.assertTrue(primitive.kind == "forward" or not primitive.turn.involves_forward)
+        self.assertEqual(there.pose.frame.axes[0], (1, 0, 0, 0))
+        # Turning around and walking back undoes the world-fixed twists.
+        back = traverse(corridor, there.pose, reverse=True, mode="full-192")
+        turned = Frame.identity(4).rotate(Turn(1, 0)).rotate(Turn(1, 0))
+        self.assertEqual(back.pose.position, cells[0])
+        self.assertEqual(back.pose.frame, turned)
+        with self.assertRaises(ValueError):
+            traverse(corridor, start, mode="full-24")
+
+    def test_environment_baseline_and_modes(self):
+        world = generate_world(5).world
+        environment = MazeEnvironment(world, EnvironmentConfig("full-192"))
+        names = set()
+        agent = ExactMapAgent(4)
+        observation = environment.observe()
+        while not observation["done"]:
+            names.update(exit_["direction"] for exit_ in observation["observation"]["exits"])
+            if observation["traversal"]:
+                nd_parse(observation["traversal"])
+            observation = environment.step(agent.act(observation))
+        self.assertEqual(environment.outcome, "success")
+        self.assertTrue(names & {"ana", "kata"})
+        self.assertEqual(environment.report()["renderer_version"], "exact-en-nd-v1")
+        for mode in ("full-24", "global-up", "planar"):
+            with self.assertRaises(ValueError):
+                MazeEnvironment(world, EnvironmentConfig(mode))
+        with self.assertRaises(ValueError):
+            MazeEnvironment(micro_world(), EnvironmentConfig("full-192"))
+        self.assertEqual(baseline_check(world)["outcome"], "success")
+
+    def test_prompt_is_four_dimensional_and_three_dimensional_prompt_is_unchanged(self):
+        prompt = system_prompt(EnvironmentConfig("full-192"))
+        self.assertIn("ana", prompt)
+        self.assertIn("Full-192", prompt)
+        self.assertNotIn("yaw", prompt)
+        self.assertIn("yaw", system_prompt(EnvironmentConfig()))
+
+    def test_selection_and_clis_default_to_four_dimensions(self):
+        selection = select_seeds(100, 2, max_scan=8)
+        self.assertTrue(selection["complete"])
+        self.assertEqual(set(selection["accepted"][0]["baseline"]), {"full-192"})
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(generate_main(["show", "--seed", "5"]), 0)
+        self.assertEqual(json.loads(output.getvalue())["generator_version"], ND_GENERATOR_VERSION)
+        output = StringIO()
+        with redirect_stdout(output):
+            self.assertEqual(engine_main(["baseline", "--seed", "5"]), 0)
+        report = json.loads(output.getvalue())["report"]
+        self.assertEqual((report["orientation"], report["outcome"]), ("full-192", "success"))
+        with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+            engine_main(["baseline", "--seed", "5", "--orientation", "full-24"])
+        with self.assertRaises(SystemExit), redirect_stderr(StringIO()):
+            engine_main(["baseline", "--orientation", "full-192"])
+
+
+class ScriptedAgent:
+    """Replays the exact-map baseline through the quest runner, as a stand-in model."""
+
+    def __init__(self, dimension):
+        self.agent = ExactMapAgent(dimension)
+
+    def metadata(self):
+        return {"is_language_model": False, "backend": "scripted"}
+
+    def complete(self, system, user, schema):
+        observation = json.loads(user)["current_observation"]
+        return Completion(json.dumps({"action": self.agent.act(observation), "scratchpad": "notes"}),
+                          "scripted", cost_usd=.001)
+
+
+class FourDimensionalQuestRunnerTests(unittest.TestCase):
+    def test_quest_runs_and_replays_in_four_dimensions(self):
+        world = generate_world(5).world
+        environment = MazeEnvironment(world, EnvironmentConfig("full-192", step_budget=200))
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "episode"
+            report = run_llm_episode(environment, ScriptedAgent(4), directory)
+            self.assertEqual(report["environment"]["outcome"], "success")
+            manifest = json.loads((directory / "manifest.json").read_text())
+            self.assertEqual(manifest["prompt"], quest_instructions(EnvironmentConfig("full-192", step_budget=200)))
+            self.assertTrue(any("plane" in twist for edge in manifest["world"]["edges"] for twist in edge["twists"]))
+            replayed = replay_quest(directory)[4]
+            self.assertEqual(replayed["environment"], report["environment"])
+        self.assertEqual(world_record(world), world_record(generate_world(5).world))
+
+
+if __name__ == "__main__":
+    unittest.main()

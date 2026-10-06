@@ -9,7 +9,7 @@ from maze_bench.audit import audit_run
 from maze_bench.baseline import ExactMapAgent
 from maze_bench.environment import EnvironmentConfig, MazeEnvironment
 from maze_bench.homing import BudgetedBackend, binary_p, binary_power, prepare, load_plan, run, analyze
-from maze_bench.generator import generate_world
+from maze_bench.generator import GeneratorConfig, generate_world
 from maze_bench.llm_runner import (MemoryConfig, replay_quest, run_homing_continuation,
                                    run_llm_episode)
 from maze_bench.micro import micro_world
@@ -141,7 +141,7 @@ class HomingTests(unittest.TestCase):
                 prepare(path / "one", seeds=(2000,))
 
     def test_whole_frozen_experiment_runs_and_audits_without_network(self):
-        env = MazeEnvironment(generate_world(2000).world, EnvironmentConfig(step_budget=400))
+        env = MazeEnvironment(generate_world(2000, GeneratorConfig(dimension=3)).world, EnvironmentConfig(step_budget=400))
         agent, actions = ExactMapAgent(), []
         while not env.done:
             action = agent.act(env.observe())

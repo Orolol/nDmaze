@@ -1,7 +1,8 @@
 """Inspect generated worlds or select an auditable list of seeds.
 
 Usage:
-  python -m maze_bench.generate show --seed 7
+  python -m maze_bench.generate show --seed 7            # 4D by default
+  python -m maze_bench.generate show --seed 7 --dimension 3
   python -m maze_bench.generate select --seed-start 1000 --count 16 --output results/seeds-v1.json
 """
 
@@ -10,8 +11,7 @@ import json
 from pathlib import Path
 import sys
 
-from .corridors import OrientationMode
-from .generator import GeneratorConfig, baseline_check, generate_world, select_seeds
+from .generator import GeneratorConfig, baseline_check, baseline_modes, generate_world, select_seeds
 
 
 def main(argv=None) -> int:
@@ -23,13 +23,14 @@ def main(argv=None) -> int:
     parser.add_argument("--max-scan", type=int, help="select: seeds scanned at most; default 4 × count")
     parser.add_argument("--min-recall-events", type=int, default=1)
     parser.add_argument("--output", type=Path, help="select: new JSON file; never overwritten")
-    for field in ("rooms", "chests", "loops", "min-length", "max-length", "extent"):
+    for field in ("rooms", "chests", "loops", "min-length", "max-length", "extent", "dimension"):
         parser.add_argument("--" + field, type=int)
     parser.add_argument("--twist-probability", type=float)
     args = parser.parse_args(argv)
     overrides = {name: value for name, value in (
         ("rooms", args.rooms), ("chests", args.chests), ("loops", args.loops), ("min_length", args.min_length),
-        ("max_length", args.max_length), ("extent", args.extent), ("twist_probability", args.twist_probability))
+        ("max_length", args.max_length), ("extent", args.extent), ("twist_probability", args.twist_probability),
+        ("dimension", args.dimension))
         if value is not None}
     try:
         config = GeneratorConfig(**overrides)
@@ -37,8 +38,7 @@ def main(argv=None) -> int:
             if args.seed is None:
                 parser.error("show requires --seed")
             generated = generate_world(args.seed, config)
-            checks = {mode.value: baseline_check(generated.world, mode)
-                      for mode in (OrientationMode.FULL_24, OrientationMode.GLOBAL_UP)}
+            checks = {mode.value: baseline_check(generated.world, mode) for mode in baseline_modes(config.dimension)}
             print(json.dumps({**generated.record, "baseline": checks}, indent=2))
             return 0
         if args.seed_start is None or args.count is None:

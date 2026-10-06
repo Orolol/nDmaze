@@ -56,9 +56,22 @@ Options principales : `--step-budget 200`, `--recall-beta 3`,
 ## Mondes générés
 
 `--seed N` sur `baseline` et `play` remplace la fixture par un monde procédural
-déterministe (voir [generator.md](generator.md)). `python -m maze_bench.generate
-show --seed N` affiche sa description complète et le résultat de la baseline ;
+déterministe (voir [generator.md](generator.md)). **Les mondes générés sont en
+4D par défaut** (Z⁴, mode `full-192`) ; `--dimension 3` redonne exactement les
+mondes 3D de `maze-gen-v1`, avec `full-24` ou `global-up`. Les deux fixtures
+restent tridimensionnelles. `python -m maze_bench.generate show --seed N`
+affiche la description complète d'un monde et le résultat de la baseline ;
 `select` produit une liste auditable de seeds acceptées et rejetées.
+
+```sh
+python -m maze_bench play --seed 1001                     # 4D, full-192
+python -m maze_bench baseline --seed 1001 --dimension 3 --orientation global-up
+```
+
+En 4D, les directions locales sont forward, left, up, ana et leurs opposés
+back, right, down, kata. Toute rotation est rendue dans le langage uniforme des
+sondes de dimension (« sending your A toward your B », renderer
+`exact-en-nd-v1`). Global-up et Planar n'existent qu'en 3D.
 
 ## Ce qui est implémenté
 
@@ -238,10 +251,12 @@ Recalculer un rapport depuis les réponses conservées :
 python -m maze_bench.h1 analyze --output results/my-h1-pilot
 ```
 
-Faire jouer un modèle avec mémoire bornée dans un micro-environnement :
+Faire jouer un modèle avec mémoire bornée dans un micro-environnement (3D), ou
+dans un monde généré avec `--seed` (4D par défaut, `--dimension 3` sinon) :
 
 ```sh
 python -m maze_bench.h1 quest --backend codex --model gpt-6-astra --orientation full-24 --step-budget 80 --last-k 4 --scratchpad-chars 4000 --output results/my-quest
+python -m maze_bench.h1 quest --backend openrouter --model openai/gpt-5.6-luna --reasoning-effort medium --seed 1001 --step-budget 80 --output results/my-4d-quest
 ```
 
 Le runner refuse un dépassement mémoire sans conserver les nouvelles notes et

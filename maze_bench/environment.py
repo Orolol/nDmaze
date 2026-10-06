@@ -5,10 +5,14 @@ from enum import StrEnum
 from math import isfinite
 
 from . import __version__
-from .corridors import OrientationMode, traverse
+from .corridors import DIMENSION_MODES, OrientationMode, traverse
 from .geometry import LOCAL_DIRECTIONS, Pose
 from .metrics import RecallEvent, recall_report, spl
-from .renderer import RENDERER_VERSION, render
+from .ndgeometry import AXIS_NAMES, Frame, NdPose, axis_name
+from .renderer import ND_RENDERER_VERSION, RENDERER_VERSION, nd_render, render
+
+# Exit listing order above three dimensions: each axis, then its opposite.
+ND_LOCAL_DIRECTIONS = tuple(name for k in range(len(AXIS_NAMES)) for name in (axis_name(k), axis_name(k, -1)))
 from .world import Edge, World
 
 
@@ -36,12 +40,16 @@ class EnvironmentConfig:
 class MazeEnvironment:
     def __init__(self, world: World, config: EnvironmentConfig = EnvironmentConfig()):
         self.world, self.config = world, config
+        self.dimension = world.dimension
+        if config.orientation not in DIMENSION_MODES[self.dimension]:
+            raise ValueError(f"{config.orientation.value} is not available in a {self.dimension}-dimensional world")
         if config.orientation == OrientationMode.PLANAR:
             if any(cell[2] != 0 or edge.corridor.twists
                    for edge in world.edges.values() for cell in edge.corridor.cells):
                 raise ValueError("Planar requires planar geometry without twists")
         self.node = world.start
-        self.pose = Pose(world.rooms[self.node].position)
+        start = world.rooms[self.node].position
+        self.pose = Pose(start) if self.dimension == 3 else NdPose(start, Frame.identity(self.dimension))
         self.steps = 0
         self.invalid_actions = 0
         self.moves = 0
@@ -87,9 +95,11 @@ class MazeEnvironment:
             self.observed_chests.add(room.chest)
 
     def _exits(self) -> list[tuple[str, Edge]]:
-        exits = [(self.pose.orientation.local_name(edge.corridor.exit_direction(self.node == edge.target)), edge)
+        frame = self.pose.orientation if self.dimension == 3 else self.pose.frame
+        order = LOCAL_DIRECTIONS if self.dimension == 3 else ND_LOCAL_DIRECTIONS
+        exits = [(frame.local_name(edge.corridor.exit_direction(self.node == edge.target)), edge)
                  for edge in self.world.adjacency[self.node]]
-        return sorted(exits, key=lambda item: LOCAL_DIRECTIONS.index(item[0]))
+        return sorted(exits, key=lambda item: order.index(item[0]))
 
     def observe(self) -> dict:
         room = self.world.rooms[self.node]
@@ -135,7 +145,7 @@ class MazeEnvironment:
         if self.artifact:
             self.homing_travelled += 1
         if self.config.odometry == OdometryMode.EXACT:
-            self._traversal = render(traversal.primitives)
+            self._traversal = (render if self.dimension == 3 else nd_render)(traversal.primitives)
         self._enter_room()
 
     def _open(self, object_id: object) -> None:
@@ -202,7 +212,7 @@ class MazeEnvironment:
         return {
             "engine_version": __version__,
             "scenario": self.world.name,
-            "renderer_version": RENDERER_VERSION,
+            "renderer_version": RENDERER_VERSION if self.dimension == 3 else ND_RENDERER_VERSION,
             "orientation": self.config.orientation.value,
             "odometry": self.config.odometry.value,
             "aliasing": "low",

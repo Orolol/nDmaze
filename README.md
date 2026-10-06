@@ -1,8 +1,8 @@
 # nDmaze
 
-Moteur Python de navigation égocentrique sur Z³ (spec v0.3 et sa revue
-géométrique), avec un protocole de sondes pour mesurer la composition de pose
-par des modèles de langage. Python **3.12+**, aucune dépendance d'exécution.
+Moteur Python de navigation égocentrique dans des labyrinthes en Z⁴ (par
+défaut) ou Z³ (spec v0.3 et sa revue géométrique), avec des protocoles de
+sondes pour mesurer la composition de pose par des modèles de langage. Python **3.12+**, aucune dépendance d'exécution.
 
 ## Démarrage
 
@@ -12,7 +12,8 @@ python -m maze_bench demo --matrix      # rejeu de vérification du moteur
 python -m maze_bench baseline --matrix  # agent déterministe à carte exacte
 python -m maze_bench play --orientation full-24 --odometry exact
 python -m maze_bench.power              # puissance simulée de la règle de décision
-python -m maze_bench.generate show --seed 7   # monde procédural validé, avec baseline
+python -m maze_bench.generate show --seed 7   # monde 4D procédural validé, avec baseline
+python -m maze_bench play --seed 7            # quête 4D (--dimension 3 pour Z³)
 ```
 
 Le [mode d'emploi](docs/usage.md) décrit toutes les commandes, l'API minimale,

@@ -52,7 +52,7 @@ def binary_power(n, control, reminder, both):
 def prepare(directory, *, seeds=tuple(range(2000, 2024)), split="test"):
     if split not in ("dev", "test") or not seeds or len(set(seeds)) != len(seeds):
         raise ValueError("Unique seeds and an explicit split are required")
-    config = GeneratorConfig()
+    config = GeneratorConfig(dimension=3)  # homing-reminder-v1 is a frozen 3D protocol
     worlds = []
     for seed in seeds:
         generated = generate_world(seed, config)
@@ -161,7 +161,7 @@ def run(directory):
 
     def case_run(case):
         seed = case["seed"]
-        generated = generate_world(seed, GeneratorConfig(**manifest["generator_config"]))
+        generated = generate_world(seed, GeneratorConfig(**{"dimension": 3, **manifest["generator_config"]}))
         if generated.record["world_hash"] != case["world_hash"]:
             raise ValueError("Frozen world changed")
         prefix = directory / f"s{seed}-prefix"

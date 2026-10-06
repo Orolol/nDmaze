@@ -6,11 +6,13 @@ from dataclasses import dataclass
 from .corridors import Corridor
 from .geometry import Vec3
 
+Vec = tuple[int, ...]
+
 
 @dataclass(frozen=True)
 class Room:
     id: str
-    position: Vec3
+    position: Vec3 | Vec
     landmark: str
     chest: int | None = None
     first_key: bool = False
@@ -42,9 +44,12 @@ class World:
             raise ValueError("Start is not a room")
         if len({room.position for room in rooms}) != len(rooms):
             raise ValueError("Rooms must have distinct coordinates")
+        self.dimension = len(rooms[0].position)
         for room in rooms:
-            if len(room.position) != 3 or any(type(n) is not int for n in room.position):
-                raise ValueError("Room coordinates must be integer triples")
+            if len(room.position) != self.dimension or self.dimension not in (3, 4) \
+                    or any(type(n) is not int for n in room.position):
+                raise ValueError("Room coordinates must be integer triples" if self.dimension == 3
+                                 else "Room coordinates must be integer triples or 4-tuples of one dimension")
             if room.chest is not None and (type(room.chest) is not int or room.chest < 1):
                 raise ValueError("Chest number must be a positive integer")
         chests = [room.chest for room in rooms if room.chest is not None]
@@ -59,6 +64,8 @@ class World:
         for edge in edges:
             if edge.source == edge.target or edge.source not in self.rooms or edge.target not in self.rooms:
                 raise ValueError("Edges must connect two different existing rooms")
+            if edge.corridor.dimension != self.dimension:
+                raise ValueError("Corridors must have the dimension of the rooms")
             if (edge.corridor.cells[0] != self.rooms[edge.source].position or
                     edge.corridor.cells[-1] != self.rooms[edge.target].position):
                 raise ValueError("Corridor endpoints do not match room coordinates")
