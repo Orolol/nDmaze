@@ -19,6 +19,10 @@ class BackendError(RuntimeError):
     """Infrastructure failure, distinct from an incorrect model answer."""
 
 
+class ResponseFailed(BackendError):
+    """The provider reported a failed response with no message output: no answer was received."""
+
+
 @dataclass(frozen=True)
 class ModelConfig:
     model: str
@@ -135,6 +139,12 @@ class OpenAIResponsesBackend:
     def decode(value: dict, latency: float = 0) -> Completion:
         if not isinstance(value, dict) or not isinstance(value.get("model"), str):
             raise BackendError("Responses endpoint omitted model identity")
+        if value.get("status") == "failed" and not any(item.get("type") == "message"
+                                                       for item in value.get("output") or [] if isinstance(item, dict)):
+            code = (value.get("error") or {}).get("code") if isinstance(value.get("error"), dict) else None
+            code = code if isinstance(code, str) and re.fullmatch(r"[a-zA-Z_]{1,64}", code) else None
+            raise ResponseFailed("Responses endpoint reported a failed response without output"
+                                 + (f" ({code})" if code else ""))
         if value.get("status") not in ("completed", "incomplete"):
             raise BackendError("Responses endpoint did not return a completed or budget-limited response")
         output = value.get("output") or []

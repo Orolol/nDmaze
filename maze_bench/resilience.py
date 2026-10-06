@@ -7,7 +7,7 @@ import ssl
 import time
 import urllib.error
 
-from .providers import Backend, BackendError, Completion
+from .providers import Backend, BackendError, Completion, ResponseFailed
 
 
 @dataclass(frozen=True)
@@ -16,6 +16,8 @@ class AuditedCompletion(Completion):
 
 
 def transient_category(error: BackendError) -> str | None:
+    if isinstance(error, ResponseFailed):
+        return "ResponseFailed"
     cause = error.__context__
     if isinstance(cause, urllib.error.HTTPError):
         return None
@@ -38,7 +40,8 @@ class TransportRetryBackend:
         return {**self.backend.metadata(), "retry_policy": "bounded_transient_transport_only",
                 "latency_includes_retry_delay": True,
                 "transport_retry_policy": {"max_retries": self.max_retries,
-                                           "errors": ["SSLEOFError", "ConnectionResetError", "TimeoutError", "IncompleteRead"],
+                                           "errors": ["SSLEOFError", "ConnectionResetError", "TimeoutError", "IncompleteRead",
+                                                      "ResponseFailed"],
                                            "backoff_seconds": [1, 2][:self.max_retries],
                                            "received_answers_never_retried": True}}
 

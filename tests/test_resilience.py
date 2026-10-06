@@ -47,6 +47,30 @@ class RetryTests(unittest.TestCase):
         self.assertEqual([a["category"] for a in completion.transport_attempts[:1]], ["IncompleteRead"])
         self.assertEqual(len(backend.calls), 2)
 
+    def test_provider_failed_response_without_output_is_retried(self):
+        from maze_bench.providers import OpenAIResponsesBackend, ResponseFailed
+        with self.assertRaises(ResponseFailed):
+            OpenAIResponsesBackend.decode({"model": "m", "status": "failed", "output": [], "error": {"code": "server_error"}})
+        with self.assertRaises(BackendError) as caught:
+            OpenAIResponsesBackend.decode({"model": "m", "status": "cancelled", "output": []})
+        self.assertNotIsInstance(caught.exception, ResponseFailed)
+
+        class Failing:
+            def __init__(self):
+                self.calls = 0
+            def metadata(self):
+                return {}
+            def complete(self, *args):
+                self.calls += 1
+                if self.calls == 1:
+                    raise ResponseFailed("failed")
+                return Completion("{}", "fixture")
+        backend = Failing()
+        with patch("maze_bench.resilience.time.sleep"):
+            completion = TransportRetryBackend(backend).complete("s", "u", {})
+        self.assertEqual(completion.transport_attempts[0]["category"], "ResponseFailed")
+        self.assertEqual(backend.calls, 2)
+
     def test_received_wrong_and_truncated_answers_are_never_retried(self):
         for completion in (Completion("bad JSON", "fixture"), Completion("", "fixture", status="incomplete")):
             backend = ScriptedBackend([completion])
