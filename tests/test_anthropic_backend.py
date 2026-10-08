@@ -36,10 +36,14 @@ class AnthropicBackendTests(unittest.TestCase):
                                                                                  "schema": {"type": "object"}}})
         self.assertNotIn("thinking", calls[0])
         self.assertIsNone(backend.metadata()["refusal_fallback"])
+        details = SimpleNamespace(category="reasoning_extraction", explanation="blocked")
         for stop, status in (("refusal", "refusal"), ("max_tokens", "incomplete")):
             backend, _ = self.backend(SimpleNamespace(content=[], usage=usage, model="claude-opus-5-5",
-                                                      stop_reason=stop, id="msg_2"))
-            self.assertEqual(backend.complete("s", "u", {}).status, status)
+                                                      stop_reason=stop, id="msg_2", stop_details=details))
+            completion = backend.complete("s", "u", {})
+            self.assertEqual(completion.status, status)
+            self.assertEqual(completion.routing and completion.routing["stop_details"]["category"],
+                             "reasoning_extraction" if stop == "refusal" else None)
 
     def test_rejects_unpriced_models_and_sampling(self):
         from maze_bench.anthropic_backend import AnthropicMessagesBackend

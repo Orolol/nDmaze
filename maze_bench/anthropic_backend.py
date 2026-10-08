@@ -71,6 +71,11 @@ class AnthropicMessagesBackend:
         price = PRICES[self.config.model]
         cost = (usage.input_tokens * price["input"] + usage.output_tokens * price["output"]
                 + cache_write * price["cache_write"] + cache_read * price["cache_read"]) / 1e6
+        # Refusals keep their classifier category and explanation for the audit trail.
+        details = getattr(response, "stop_details", None)
+        audit = ({"stop_details": {"category": getattr(details, "category", None),
+                                   "explanation": getattr(details, "explanation", None)}}
+                 if response.stop_reason == "refusal" else None)
         return Completion(text, response.model, STATUS.get(response.stop_reason, str(response.stop_reason)),
                           usage.input_tokens + cache_write + cache_read, usage.output_tokens, None,
-                          response.id, latency, provider="anthropic", cost_usd=cost)
+                          response.id, latency, provider="anthropic", cost_usd=cost, routing=audit)
