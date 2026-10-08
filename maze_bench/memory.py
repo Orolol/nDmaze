@@ -39,10 +39,15 @@ rotations. There are 192 possible orientations."""
 
 def system_prompt(config: EnvironmentConfig) -> str:
     if config.orientation == OrientationMode.FULL_192:
-        rules = QUEST_RULES + "\n" + FOUR_D_RULES
         if config.odometry == OdometryMode.EXACT:
-            return rules + "\nTraversal observations report every rotation and exact integral distance."
-        return rules + "\nTopology-Only mode: traversal odometry is omitted; use local observations."
+            return (QUEST_RULES + "\n" + FOUR_D_RULES
+                    + "\nTraversal observations report every rotation and exact integral distance.")
+        # Nothing about a passage is reported: neither its rotations nor its length.
+        rules = FOUR_D_RULES.replace(
+            "Passages may also rotate you without changing forward; every such rotation is\nreported.",
+            "Passages may also bend and rotate you without changing forward; in\nTopology-Only mode none of these rotations is reported.")
+        return (QUEST_RULES + "\n" + rules + "\nTopology-Only mode: traversal odometry is omitted, including "
+                "passage lengths\nand rotations; you only observe each chamber on arrival.")
     rules = """Explore the chambers and complete the quest: Key 1, Chest 1, subsequent
 keys and chests in order, then the Artifact, then return to the starting chamber
 and declare home. Key 1 is picked up automatically. Each opened chest contains

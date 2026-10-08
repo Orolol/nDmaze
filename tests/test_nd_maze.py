@@ -138,6 +138,13 @@ class FourDimensionalWorldTests(unittest.TestCase):
         self.assertIn("Full-192", prompt)
         self.assertNotIn("yaw", prompt)
         self.assertIn("yaw", system_prompt(EnvironmentConfig()))
+        topology = system_prompt(EnvironmentConfig("full-192", "topology-only"))
+        self.assertIn("none of these rotations is reported", topology)
+        self.assertNotIn("every such rotation is\nreported", topology)
+        self.assertIn("every such rotation is\nreported", prompt)
+        environment = MazeEnvironment(generate_world(5).world, EnvironmentConfig("full-192", "topology-only"))
+        first_exit = environment.observe()["observation"]["exits"][0]["id"]
+        self.assertIsNone(environment.step({"action": "move", "exit": first_exit})["traversal"])
 
     def test_selection_and_clis_default_to_four_dimensions(self):
         selection = select_seeds(100, 2, max_scan=8)
