@@ -46,3 +46,12 @@ Par épisode : issue, coffres ouverts, actions, rapport à la baseline et à
 l'optimum omniscient, HomingSPL, RecallSPL, actions invalides, refus, réponses
 tronquées, scratchpad, coût calculé ; et la comparaison avec les épisodes
 `gpt-6.1-sol` des mêmes mondes dans les modes `all` et `start-only`.
+
+## Addendum du 2026-10-08 : essai en prompt v2
+
+Fixé avant l'appel. Un seul épisode supplémentaire, monde **7100**, mêmes
+réglages (dont l'énoncé d'objectif), avec le prompt de quête **v2** (phrase sur
+le raisonnement intermédiaire retirée, voir [décisions](decisions.md)). Seule
+question : le taux de refus baisse-t-il ? La catégorie de chaque refus est
+désormais journalisée. Plafond : 8 USD de coût calculé. Répertoire
+`results/none-m-v1-opus-v2-s7100`.
