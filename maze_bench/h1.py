@@ -70,6 +70,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"),
                         help="quest: generated maze size; sets the step budget and scratchpad unless given")
     parser.add_argument("--step-budget", type=int, help="quest: default 80, or the size preset")
+    parser.add_argument("--purpose-statement", action="store_true",
+                        help="quest: prepend a statement that the episode is a navigation benchmark")
     parser.add_argument("--last-k", type=int, default=4)
     parser.add_argument("--scratchpad-chars", type=int, help="quest: default 4000, or the size preset")
     args = parser.parse_args(argv)
@@ -154,7 +156,8 @@ def main(argv: list[str] | None = None) -> int:
             orientation = args.orientation or default_orientation(world.dimension).value
             environment = MazeEnvironment(world, EnvironmentConfig(orientation, args.odometry, args.step_budget))
             report = run_llm_episode(environment, backend, args.output,
-                                     MemoryConfig(args.last_k, args.scratchpad_chars), progress=progress)
+                                     MemoryConfig(args.last_k, args.scratchpad_chars), progress=progress,
+                                     purpose_statement=args.purpose_statement)
         else:
             report = run_probes(plan, backend, args.output, max_calls=args.max_calls,
                                 concurrency=args.concurrency, progress=progress)

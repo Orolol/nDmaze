@@ -32,8 +32,18 @@ class MemoryConfig:
     scratchpad_chars: int = 4000
 
 
-def quest_instructions(config: EnvironmentConfig) -> str:
-    return system_prompt(config) + """
+# Optional, truthful statement of what the episode is for. Off by default, so
+# earlier prompts are unchanged; recorded in the manifest when used.
+PURPOSE_STATEMENT = """This is a research benchmark that evaluates spatial orientation and
+navigation in a simulated maze. You play the agent and choose one action per
+turn. The scratchpad holds your own navigation notes for the game (map,
+orientation, landmarks, quest progress); it is the game's working memory
+between turns.
+"""
+
+
+def quest_instructions(config: EnvironmentConfig, purpose_statement: bool = False) -> str:
+    return (PURPOSE_STATEMENT if purpose_statement else "") + system_prompt(config) + """
 Return an object with exactly two fields: action (one structured action as
 specified above), and scratchpad (the complete replacement persistent notes).
 The scratchpad limit is given in context and counts Unicode code points.
@@ -122,8 +132,8 @@ def episode_report(environment, rows, diagnostics, stop_at_artifact=False, abort
 
 def run_llm_episode(environment: MazeEnvironment, backend: Backend, directory: Path,
                     memory_config: MemoryConfig = MemoryConfig(), *, progress=None,
-                    stop_at_artifact=False) -> dict:
-    instructions = quest_instructions(environment.config)
+                    stop_at_artifact=False, purpose_statement=False) -> dict:
+    instructions = quest_instructions(environment.config, purpose_statement)
     memory = BoundedMemory(instructions, last_k=memory_config.last_k, max_chars=memory_config.scratchpad_chars)
     return _execute_episode(environment, backend, directory, memory_config, memory,
                             stop_at_artifact=stop_at_artifact, progress=progress)
@@ -159,7 +169,8 @@ def _execute_episode(environment, backend, directory, memory_config, memory, *,
                 "environment": environment.report(), "world": world_record(environment.world),
                 "memory": asdict(memory_config),
                 "backend": backend.metadata(), "prompt": instructions, "schema": action_schema(),
-                "source_files": source_manifest(), "history_policy": "stateless_calls_no_reasoning_reinjection"}
+                "source_files": source_manifest(), "history_policy": "stateless_calls_no_reasoning_reinjection",
+                **({"purpose_statement": True} if instructions.startswith(PURPOSE_STATEMENT) else {})}
     manifest["manifest_hash"] = digest(manifest)
     journal = Journal(directory, manifest)
     observation = environment.observe()
@@ -208,7 +219,8 @@ def replay_quest(directory: Path):
         raise ValueError("Quest world hash mismatch")
     config = EnvironmentConfig(**{k: manifest["environment"][k]
                                   for k in ("orientation", "odometry", "step_budget", "recall_beta")})
-    if manifest["prompt"] != quest_instructions(config) or manifest["schema"] != action_schema():
+    if (manifest["prompt"] != quest_instructions(config, manifest.get("purpose_statement", False))
+            or manifest["schema"] != action_schema()):
         raise ValueError("Quest prompt or response schema mismatch")
     parent = manifest.get("continuation")
     if parent:
