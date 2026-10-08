@@ -104,7 +104,7 @@ class MazeEnvironment:
     def observe(self) -> dict:
         room = self.world.rooms[self.node]
         objects = []
-        if room.chest is not None:
+        if room.chest is not None and (self.world.opened_chests_visible or room.chest not in self.opened_chests):
             objects.append({"id": 1, "label": f"Chest {room.chest}",
                             "state": "open" if room.chest in self.opened_chests else "closed"})
         return {

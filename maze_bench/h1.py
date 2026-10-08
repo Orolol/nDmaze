@@ -35,7 +35,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("plan", "run", "resume", "analyze", "quest"))
     parser.add_argument("--protocol", choices=("pose-v1", "disclosure-v2", "timing-v4", "nd-v1"), default="pose-v1")
-    parser.add_argument("--backend", choices=("exact", "ignore-roll", "openai", "openrouter", "codex"), default="exact")
+    parser.add_argument("--backend", choices=("exact", "ignore-roll", "openai", "openrouter", "codex", "anthropic"),
+                        default="exact")
     parser.add_argument("--model", default=os.environ.get("OPENAI_MODEL"))
     parser.add_argument("--reasoning-effort", default="low")
     parser.add_argument("--max-output-tokens", type=int, help="Responses API combined output/reasoning cap; default 4096")
@@ -61,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, help="quest: generated world seed instead of a fixture scenario")
     parser.add_argument("--dimension", type=int, choices=(3, 4), default=4,
                         help="quest: generated world dimension (with --seed); fixtures are 3D")
-    parser.add_argument("--landmarks", choices=("all", "sparse", "start-only"), default="all",
+    parser.add_argument("--landmarks", choices=("all", "sparse", "start-only", "none"), default="all",
                         help="quest: landmarks in every generated room, start + 20 %%, or start only")
     parser.add_argument("--orientation", choices=("global-up", "full-24", "full-192"),
                         help="quest: default full-192 in a 4D generated world, full-24 otherwise")
@@ -97,6 +98,14 @@ def main(argv: list[str] | None = None) -> int:
             if args.max_output_tokens is not None or args.temperature is not None:
                 parser.error("Codex CLI does not expose temperature or generation token caps; use --backend openai")
             backend = CodexBackend(CodexConfig(args.model, args.reasoning_effort, args.timeout))
+        elif args.backend == "anthropic":
+            load_env_file(args.env_file, {"ANTHROPIC_API_KEY"})
+            from .anthropic_backend import AnthropicMessagesBackend
+            # Thinking shares max_tokens with the answer; 16000 leaves room at high effort.
+            backend = AnthropicMessagesBackend(ModelConfig(
+                args.model or "claude-opus-5-5", args.reasoning_effort,
+                args.max_output_tokens if args.max_output_tokens is not None else 16000,
+                args.temperature, args.timeout))
         elif args.backend in ("openai", "openrouter"):
             args.api_key_env = args.api_key_env or ("OPENROUTER_API_KEY" if args.backend == "openrouter" else "OPENAI_API_KEY")
             load_env_file(args.env_file, {args.api_key_env, "OPENAI_BASE_URL", "OPENAI_MODEL"})
@@ -129,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
             report = resume_probes(args.source_run, backend, args.output, max_calls=args.max_calls,
                                    concurrency=args.concurrency, progress=progress)
         elif args.command == "quest":
-            if args.backend not in ("openai", "openrouter", "codex"):
+            if args.backend not in ("openai", "openrouter", "codex", "anthropic"):
                 parser.error("quest requires an LLM backend; exact is a pose-probe control")
             preset = SIZES[args.size or "XS"]
             if args.size and args.seed is None:

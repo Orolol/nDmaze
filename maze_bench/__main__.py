@@ -50,7 +50,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, help="Play or run the baseline in a generated world instead of a fixture")
     parser.add_argument("--dimension", type=int, choices=(3, 4), default=4,
                         help="Generated world dimension (with --seed); the fixtures are three-dimensional")
-    parser.add_argument("--landmarks", choices=("all", "sparse", "start-only"), default="all",
+    parser.add_argument("--landmarks", choices=("all", "sparse", "start-only", "none"), default="all",
                         help="Generated worlds: landmarks in every room, start + 20 %%, or start only")
     parser.add_argument("--orientation", choices=("global-up", "full-24", "full-192"),
                         help="Default: full-192 in a 4D generated world, full-24 otherwise")

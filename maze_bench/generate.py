@@ -26,7 +26,7 @@ def main(argv=None) -> int:
     for field in ("rooms", "chests", "loops", "min-length", "max-length", "extent", "dimension"):
         parser.add_argument("--" + field, type=int)
     parser.add_argument("--twist-probability", type=float)
-    parser.add_argument("--landmarks", choices=("all", "sparse", "start-only"))
+    parser.add_argument("--landmarks", choices=("all", "sparse", "start-only", "none"))
     parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"), help="Size preset; --rooms/--chests/--loops then refused")
     args = parser.parse_args(argv)
     overrides = {name: value for name, value in (

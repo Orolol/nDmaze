@@ -202,7 +202,8 @@ def replay_quest(directory: Path):
     world = World(tuple(Room(**{**r, "position": tuple(r["position"])}) for r in saved["rooms"]),
                   tuple(Edge(e["id"], e["source"], e["target"],
                              Corridor(tuple(map(tuple, e["cells"])), tuple(Twist(**t) for t in e["twists"])))
-                        for e in saved["edges"]), saved["start"], name=saved["name"])
+                        for e in saved["edges"]), saved["start"], name=saved["name"],
+                  opened_chests_visible=saved.get("opened_chests_visible", True))
     if json.loads(json.dumps(world_record(world))) != saved:
         raise ValueError("Quest world hash mismatch")
     config = EnvironmentConfig(**{k: manifest["environment"][k]

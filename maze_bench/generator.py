@@ -32,8 +32,10 @@ ADJECTIVES = ("cracked", "polished", "rusted", "painted", "carved", "woven", "gi
 MATERIALS = ("stone", "copper", "ceramic", "wooden", "silver", "glass", "bronze",
              "marble", "iron", "clay")
 # Landmark density: every room (default), the start plus 20 % of the other
-# rooms, or the start only. Unmarked rooms all share one neutral description.
-LANDMARK_MODES = ("all", "sparse", "start-only")
+# rooms, the start only, or none at all. Unmarked rooms all share one neutral
+# description. In "none", opened chests also vanish from observations, so no
+# room stays recognizable once the quest has passed through it.
+LANDMARK_MODES = ("all", "sparse", "start-only", "none")
 SPARSE_LANDMARK_FRACTION = 0.2
 BARE_LANDMARK = "A bare chamber with no distinguishing feature."
 
@@ -246,14 +248,15 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
     if config.landmarks != "all":
         others = sorted((room for room in positions if room != "R0"), key=lambda r: int(r[1:]))
         count = round(SPARSE_LANDMARK_FRACTION * config.rooms) if config.landmarks == "sparse" else 0
-        marked = {"R0", *rng.sample(others, count)}
+        marked = {"R0", *rng.sample(others, count)} if config.landmarks != "none" else set()
     rooms = tuple(Room(room, positions[room],
                        f"A chamber with a {a} {m} {o}." if room in marked else BARE_LANDMARK,
                        chest=chest_of.get(room), first_key=room == key_room)
                   for room, (a, m, o) in zip(sorted(positions, key=lambda r: int(r[1:])), labels, strict=True))
     suffix = ("" if config.size in (None, "XS") else f"-{config.size}") + \
         ("" if config.landmarks == "all" else f"-{config.landmarks}")
-    world = World(rooms, tuple(edges), "R0", name=f"{version}-s{seed}{suffix}")
+    world = World(rooms, tuple(edges), "R0", name=f"{version}-s{seed}{suffix}",
+                  opened_chests_visible=config.landmarks != "none")
     stats = world.corridor_stats()
     if stats["max"] > config.max_corridor_length or stats["mean"] > config.max_mean_length:
         raise ValueError(f"corridor lengths out of bounds (mean {stats['mean']:.2f}, max {stats['max']})")
@@ -267,9 +270,10 @@ def world_record(world: World) -> dict:
               "twists": [twist.record() for twist in edge.corridor.twists]}
              for edge in world.edges.values()]
     geometry = [[list(cell) for cell in edge.corridor.cells] for edge in world.edges.values()]
-    return {"name": world.name, "start": world.start, "rooms": rooms, "edges": edges,
+    hidden = {} if world.opened_chests_visible else {"opened_chests_visible": False}
+    return {"name": world.name, "start": world.start, "rooms": rooms, "edges": edges, **hidden,
             "corridors": world.corridor_stats(), "geometry_hash": digest(geometry),
-            "world_hash": digest({"rooms": rooms, "edges": edges, "start": world.start})}
+            "world_hash": digest({"rooms": rooms, "edges": edges, "start": world.start, **hidden})}
 
 
 def generate_world(seed: int, config: GeneratorConfig = GeneratorConfig()) -> GeneratedWorld:

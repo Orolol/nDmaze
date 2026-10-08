@@ -33,8 +33,11 @@ class Edge:
 
 class World:
     def __init__(self, rooms: tuple[Room, ...], edges: tuple[Edge, ...], start: str,
-                 *, name: str):
+                 *, name: str, opened_chests_visible: bool = True):
         self.name = name
+        # False: an opened chest disappears from observations, so its room
+        # becomes indistinguishable from the others (landmark mode "none").
+        self.opened_chests_visible = opened_chests_visible
         self.rooms = {room.id: room for room in rooms}
         self.edges = {edge.id: edge for edge in edges}
         self.start = start

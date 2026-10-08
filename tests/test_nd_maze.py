@@ -187,6 +187,23 @@ class LandmarkModeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             GeneratorConfig(landmarks="few")
 
+    def test_none_mode_hides_every_landmark_and_opened_chests(self):
+        from maze_bench.generator import BARE_LANDMARK
+        generated = generate_world(4000, GeneratorConfig(landmarks="none"))
+        world = generated.world
+        self.assertTrue(all(room.landmark == BARE_LANDMARK for room in world.rooms.values()))
+        self.assertEqual(generated.geometry_hash, generate_world(4000).geometry_hash)
+        self.assertIs(generated.record["opened_chests_visible"], False)
+        self.assertNotIn("opened_chests_visible", generate_world(4000).record)
+        environment = MazeEnvironment(world, EnvironmentConfig("full-192"))
+        agent, seen_open = ExactMapAgent(4), False
+        observation = environment.observe()
+        while not observation["done"]:
+            seen_open |= any(o["state"] == "open" for o in observation["observation"]["objects"])
+            observation = environment.step(agent.act(observation))
+        self.assertEqual(environment.outcome, "success")
+        self.assertFalse(seen_open)
+
 
 class SizePresetTests(unittest.TestCase):
     def test_xs_is_the_default_and_larger_sizes_scale_and_solve(self):
@@ -238,6 +255,12 @@ class FourDimensionalQuestRunnerTests(unittest.TestCase):
             self.assertTrue(any("plane" in twist for edge in manifest["world"]["edges"] for twist in edge["twists"]))
             replayed = replay_quest(directory)[4]
             self.assertEqual(replayed["environment"], report["environment"])
+        hidden = generate_world(5, GeneratorConfig(landmarks="none")).world
+        environment = MazeEnvironment(hidden, EnvironmentConfig("full-192", step_budget=200))
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "hidden"
+            report = run_llm_episode(environment, ScriptedAgent(4), directory)
+            self.assertEqual(replay_quest(directory)[4]["environment"], report["environment"])
         self.assertEqual(world_record(world), world_record(generate_world(5).world))
 
 
