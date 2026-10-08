@@ -42,8 +42,23 @@ between turns.
 """
 
 
-def quest_instructions(config: EnvironmentConfig, purpose_statement: bool = False) -> str:
-    return (PURPOSE_STATEMENT if purpose_statement else "") + system_prompt(config) + """
+# Prompt versions. v1: original wording, kept for every earlier run. v2
+# (2026-10-08): the sentence about intermediate reasoning is removed; the
+# scratchpad is described only as the persistent memory between turns.
+PROMPT_VERSIONS = ("v1", "v2")
+REASONING_SENTENCE = "interactions. Intermediate reasoning is not retained."
+
+
+def quest_instructions(config: EnvironmentConfig, purpose_statement: bool = False,
+                       prompt_version: str = "v1") -> str:
+    if prompt_version not in PROMPT_VERSIONS:
+        raise ValueError(f"Prompt version must be one of {', '.join(PROMPT_VERSIONS)}")
+    rules = system_prompt(config)
+    if prompt_version == "v2":
+        if REASONING_SENTENCE not in rules:
+            raise AssertionError("Prompt v2 expects the v1 reasoning sentence")
+        rules = rules.replace(REASONING_SENTENCE, "interactions.")
+    return (PURPOSE_STATEMENT if purpose_statement else "") + rules + """
 Return an object with exactly two fields: action (one structured action as
 specified above), and scratchpad (the complete replacement persistent notes).
 The scratchpad limit is given in context and counts Unicode code points.
@@ -132,11 +147,11 @@ def episode_report(environment, rows, diagnostics, stop_at_artifact=False, abort
 
 def run_llm_episode(environment: MazeEnvironment, backend: Backend, directory: Path,
                     memory_config: MemoryConfig = MemoryConfig(), *, progress=None,
-                    stop_at_artifact=False, purpose_statement=False) -> dict:
-    instructions = quest_instructions(environment.config, purpose_statement)
+                    stop_at_artifact=False, purpose_statement=False, prompt_version="v1") -> dict:
+    instructions = quest_instructions(environment.config, purpose_statement, prompt_version)
     memory = BoundedMemory(instructions, last_k=memory_config.last_k, max_chars=memory_config.scratchpad_chars)
     return _execute_episode(environment, backend, directory, memory_config, memory,
-                            stop_at_artifact=stop_at_artifact, progress=progress)
+                            stop_at_artifact=stop_at_artifact, progress=progress, prompt_version=prompt_version)
 
 
 def run_homing_continuation(source: Path, backend: Backend, directory: Path, *,
@@ -156,11 +171,13 @@ def run_homing_continuation(source: Path, backend: Backend, directory: Path, *,
                     "parent_trials_hash": digest(rows), "prefix_steps": environment.steps,
                     "action_budget": action_budget}
     return _execute_episode(environment, backend, directory, MemoryConfig(**manifest["memory"]),
-                            memory, continuation=continuation, reminder=reminder, progress=progress)
+                            memory, continuation=continuation, reminder=reminder, progress=progress,
+                            prompt_version=manifest.get("prompt_version", "v1"))
 
 
 def _execute_episode(environment, backend, directory, memory_config, memory, *,
-                     stop_at_artifact=False, continuation=None, reminder=False, progress=None):
+                     stop_at_artifact=False, continuation=None, reminder=False, progress=None,
+                     prompt_version="v1"):
     instructions = memory.instructions
     initial_landmark = environment.world.rooms[environment.world.start].landmark if reminder else None
     manifest = {"kind": "llm_quest_episode", "created_at": datetime.now(timezone.utc).isoformat(),
@@ -170,7 +187,8 @@ def _execute_episode(environment, backend, directory, memory_config, memory, *,
                 "memory": asdict(memory_config),
                 "backend": backend.metadata(), "prompt": instructions, "schema": action_schema(),
                 "source_files": source_manifest(), "history_policy": "stateless_calls_no_reasoning_reinjection",
-                **({"purpose_statement": True} if instructions.startswith(PURPOSE_STATEMENT) else {})}
+                **({"purpose_statement": True} if instructions.startswith(PURPOSE_STATEMENT) else {}),
+                **({"prompt_version": prompt_version} if prompt_version != "v1" else {})}
     manifest["manifest_hash"] = digest(manifest)
     journal = Journal(directory, manifest)
     observation = environment.observe()
@@ -219,7 +237,8 @@ def replay_quest(directory: Path):
         raise ValueError("Quest world hash mismatch")
     config = EnvironmentConfig(**{k: manifest["environment"][k]
                                   for k in ("orientation", "odometry", "step_budget", "recall_beta")})
-    if (manifest["prompt"] != quest_instructions(config, manifest.get("purpose_statement", False))
+    if (manifest["prompt"] != quest_instructions(config, manifest.get("purpose_statement", False),
+                                                 manifest.get("prompt_version", "v1"))
             or manifest["schema"] != action_schema()):
         raise ValueError("Quest prompt or response schema mismatch")
     parent = manifest.get("continuation")

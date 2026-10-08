@@ -255,6 +255,20 @@ class FourDimensionalQuestRunnerTests(unittest.TestCase):
             self.assertTrue(any("plane" in twist for edge in manifest["world"]["edges"] for twist in edge["twists"]))
             replayed = replay_quest(directory)[4]
             self.assertEqual(replayed["environment"], report["environment"])
+        for version in ("v1", "v2"):
+            config = EnvironmentConfig("full-192", step_budget=200)
+            prompt = quest_instructions(config, prompt_version=version)
+            self.assertEqual("Intermediate reasoning" in prompt, version == "v1")
+            self.assertIn("Your scratchpad is the only persistent free-form memory", prompt)
+            environment = MazeEnvironment(generate_world(5).world, config)
+            with tempfile.TemporaryDirectory() as temporary:
+                directory = Path(temporary) / version
+                report = run_llm_episode(environment, ScriptedAgent(4), directory, prompt_version=version)
+                manifest = json.loads((directory / "manifest.json").read_text())
+                self.assertEqual(manifest.get("prompt_version", "v1"), version)
+                self.assertEqual(replay_quest(directory)[4]["environment"], report["environment"])
+        with self.assertRaises(ValueError):
+            quest_instructions(EnvironmentConfig(), prompt_version="v3")
         hidden = generate_world(5, GeneratorConfig(landmarks="none")).world
         environment = MazeEnvironment(hidden, EnvironmentConfig("full-192", step_budget=200))
         with tempfile.TemporaryDirectory() as temporary:

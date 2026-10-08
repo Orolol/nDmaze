@@ -248,3 +248,15 @@ coupée pendant la lecture n'a jamais été reçue : la redemander n'est pas un
 rééchantillonnage. Elle rejoint SSLEOFError, ConnectionResetError et
 TimeoutError dans les deux retries de transport. Les quatre épisodes de la
 variante gpt-6-luna interrompus ainsi restent tels quels.
+
+**Prompt de quête v2 (2026-10-08).** La phrase « Intermediate reasoning is not
+retained. » est retirée ; le scratchpad est décrit seulement comme la mémoire
+persistante entre les tours. Elle n'apportait rien au jeu et, lue hors
+contexte, pouvait passer pour une demande de recopier le raisonnement du modèle
+dans sa sortie : Claude Opus 5.5 refusait le format (`reasoning_extraction`),
+et en refusait encore environ 20 % des appels avec l'énoncé d'objectif
+([none-m-v1](none-m-v1-opus-results.md)). `h1 quest` utilise v2 par défaut ;
+la version est enregistrée dans le manifeste (`prompt_version`) et vérifiée au
+rejeu. Tous les runs antérieurs restent en v1 et se rejouent à l'identique
+(173 épisodes vérifiés) ; homing-reminder v1 reste figé en v1. Les résultats
+v1 et v2 ne sont comparables que descriptivement.
