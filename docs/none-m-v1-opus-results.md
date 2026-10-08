@@ -75,3 +75,24 @@ depuis le runner.
   que de modifier le prompt jusqu'à ce que les refus disparaissent.
 - Le même mode `none` sur `gpt-6.1-sol` donnerait une comparaison directe sans
   ce biais.
+
+## Addendum : essai en prompt v2 (monde 7100)
+
+Un épisode supplémentaire, mêmes réglages, prompt **v2** (phrase sur le
+raisonnement intermédiaire retirée), selon l'[addendum du
+protocole](none-m-v1-opus-protocol.md#addendum-du-2026-10-08--essai-en-prompt-v2).
+
+**Les refus ne baissent pas, ils augmentent : 71 appels refusés sur 138
+(51 %), tous dans la catégorie `reasoning_extraction`**, avec la même
+explication que le premier refus. Ils sont regroupés : quelques-uns tôt
+(actions 8 à 18), puis une série quasi continue de l'action 21 à l'action 76,
+et des refus isolés ensuite. Le modèle ouvre pourtant les 4 coffres (RecallSPL
+1,0), mais il a perdu son repère pendant la longue série de refus et déclare
+un mauvais départ à l'action 138, sur une salle dont la structure de sorties
+ressemble à celle du départ. Coût calculé : 4,336 USD.
+
+Retirer la phrase ne suffit donc pas, et un seul épisode ne permet pas de
+dire si v2 aggrave réellement la situation. Conformément à la règle fixée, la
+formulation n'est pas modifiée davantage pour chercher à faire disparaître les
+refus. Les identifiants de message des 71 refus sont dans
+`results/none-m-v1-opus-v2-s7100/trials.jsonl` (`completion.response_id`).
