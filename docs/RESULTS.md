@@ -25,10 +25,11 @@ et auditables (`audit`) depuis leurs réponses brutes ; les quêtes disposent
 | [topology-m-v1](topology-m-v1-sol-results.md) | taille M en Topology-Only (aucune odométrie), landmarks partout / départ seul, Z⁴, `gpt-6.1-sol` `high` | 4 épisodes, 321 appels | descriptif, aucun critère | 4 succès sur 4, 65 à 91 actions (57 à 84 en odométrie exacte) | | | 5,708 |
 | [none-m-v1](none-m-v1-opus-results.md) | taille M sans aucun repère (ni landmark ni coffre ouvert visible), odométrie exacte, `claude-opus-5-5` `high`, API Anthropic | 2 épisodes, 191 appels | descriptif, aucun critère | 1 succès (75 actions), 1 mauvais départ après 16 refus consécutifs ; 38 appels refusés sur 191. Addenda sur 7100 : prompt v2, 71 refus sur 138, échec ; **prompt v3, 0 refus sur 53, succès en 53 actions** | | | 14,787 (calculé) |
 | [hard-m-v1](hard-m-v1-opus-results.md) | M étiré (couloirs longs et droits), sans repère, odométrie qualitative (distances court / moyen / long), `claude-opus-5-5` `high`, prompt v3 | 1 épisode, 64 appels | descriptif, aucun critère | succès en 64 actions (optimum 23, baseline exacte 47), 0 refus ; dérive détectée et compensée par la structure | | | 3,068 (calculé) |
+| [topo-none-m-v1](topo-none-m-v1-opus-results.md) | même monde que hard-m-v1, mais Topology-Only (ni rotations ni distances), `claude-opus-5-5` `high` | 1 épisode, 57 appels | descriptif, aucun critère | succès en 57 actions, 0 refus ; reconnaissance de graphe par degré et paires de sorties opposées | | | 1,940 (calculé) |
 
 Tous appels LLM archivés, y compris développement et runs incomplets conservés :
 **9 923 réponses uniques, 29,1338453 USD** de coûts remontés par le fournisseur, et
-446 réponses Anthropic (none-m-v1 et addenda, hard-m-v1), 17,8554 USD calculés au prix catalogue.
+503 réponses Anthropic (none-m-v1 et addenda, hard-m-v1, topo-none-m-v1), 19,7955 USD calculés au prix catalogue.
 Les réponses héritées des reprises sont dédupliquées par identifiant. Les sondes de
 dimension nd-v1 (404 réponses, 0,9622020 USD) et quest-4d-v1 (1 976 réponses
 dont 80 de développement, 1,5139987 USD) ses variantes gpt-6-luna (1 995
