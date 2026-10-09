@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+import signal
 import sys
 
 from .analysis import report_markdown
@@ -31,7 +32,18 @@ def csv_ints(value: str) -> tuple[int, ...]:
         raise argparse.ArgumentTypeError("Expected comma-separated integers") from None
 
 
+def interruptible() -> None:
+    """Make SIGINT and SIGTERM stop a run cleanly, even when launched in the
+    background by a non-interactive shell, which ignores SIGINT for its jobs.
+    The KeyboardInterrupt is recorded by the journal (abort.json)."""
+    def stop(signum, frame):
+        raise KeyboardInterrupt(f"stopped by signal {signum}")
+    signal.signal(signal.SIGINT, stop)
+    signal.signal(signal.SIGTERM, stop)
+
+
 def main(argv: list[str] | None = None) -> int:
+    interruptible()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("plan", "run", "resume", "analyze", "quest"))
     parser.add_argument("--protocol", choices=("pose-v1", "disclosure-v2", "timing-v4", "nd-v1"), default="pose-v1")
