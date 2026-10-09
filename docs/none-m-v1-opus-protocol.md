@@ -55,3 +55,14 @@ le raisonnement intermédiaire retirée, voir [décisions](decisions.md)). Seule
 question : le taux de refus baisse-t-il ? La catégorie de chaque refus est
 désormais journalisée. Plafond : 8 USD de coût calculé. Répertoire
 `results/none-m-v1-opus-v2-s7100`.
+
+## Addendum du 2026-10-09 : essai en prompt v3
+
+Fixé avant l'appel, après la réponse d'Anthropic au
+[signalement](anthropic-refusal-report.md). Un seul épisode, monde **7100**,
+mêmes réglages (dont l'énoncé d'objectif, dans sa forme v3), prompt de quête
+**v3** (champ `navigation_notes`, bref résumé de faits de navigation, voir
+[décisions](decisions.md)). Question : les refus `reasoning_extraction`
+disparaissent-ils ? Plafond : 8 USD de coût calculé. Répertoire
+`results/none-m-v1-opus-v3-s7100`. S'il reste des refus, leurs identifiants
+sont renvoyés à Anthropic, sans autre changement de formulation.
