@@ -270,9 +270,11 @@ class FourDimensionalQuestRunnerTests(unittest.TestCase):
             environment = MazeEnvironment(generate_world(5).world, config)
             with tempfile.TemporaryDirectory() as temporary:
                 directory = Path(temporary) / version
-                report = run_llm_episode(environment, ScriptedAgent(4), directory, prompt_version=version)
+                report = run_llm_episode(environment, ScriptedAgent(4), directory, prompt_version=version,
+                                         purpose_statement=version != "v1")
                 manifest = json.loads((directory / "manifest.json").read_text())
                 self.assertEqual(manifest.get("prompt_version", "v1"), version)
+                self.assertEqual(manifest.get("purpose_statement", False), version != "v1")
                 first = json.loads((directory / "trials.jsonl").read_text().splitlines()[0])
                 self.assertEqual("navigation_notes" in first["request"]["user"], version == "v3")
                 self.assertEqual("scratchpad" in first["request"]["user"], version != "v3")

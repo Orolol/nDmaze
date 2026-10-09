@@ -81,6 +81,10 @@ response consume one invalid action; previous notes are preserved. There is no
 free retry. Do not use external tools."""
 
 
+def has_purpose_statement(instructions: str) -> bool:
+    return instructions.startswith((PURPOSE_STATEMENT, PURPOSE_STATEMENT_V3))
+
+
 def quest_instructions(config: EnvironmentConfig, purpose_statement: bool = False,
                        prompt_version: str = "v1") -> str:
     if prompt_version not in PROMPT_VERSIONS:
@@ -222,7 +226,7 @@ def _execute_episode(environment, backend, directory, memory_config, memory, *,
                 "memory": asdict(memory_config),
                 "backend": backend.metadata(), "prompt": instructions, "schema": action_schema(prompt_version),
                 "source_files": source_manifest(), "history_policy": "stateless_calls_no_reasoning_reinjection",
-                **({"purpose_statement": True} if instructions.startswith(PURPOSE_STATEMENT) else {}),
+                **({"purpose_statement": True} if has_purpose_statement(instructions) else {}),
                 **({"prompt_version": prompt_version} if prompt_version != "v1" else {})}
     manifest["manifest_hash"] = digest(manifest)
     journal = Journal(directory, manifest)
@@ -274,8 +278,10 @@ def replay_quest(directory: Path):
         raise ValueError("Quest world hash mismatch")
     config = EnvironmentConfig(**{k: manifest["environment"][k]
                                   for k in ("orientation", "odometry", "step_budget", "recall_beta")})
-    if (manifest["prompt"] != quest_instructions(config, manifest.get("purpose_statement", False),
-                                                 manifest.get("prompt_version", "v1"))
+    # The flag was not recorded for v3 prompts before 2026-10-09; the stored
+    # prompt itself says whether it starts with a purpose statement.
+    purpose = manifest.get("purpose_statement", False) or has_purpose_statement(manifest["prompt"])
+    if (manifest["prompt"] != quest_instructions(config, purpose, manifest.get("prompt_version", "v1"))
             or manifest["schema"] != action_schema(manifest.get("prompt_version", "v1"))):
         raise ValueError("Quest prompt or response schema mismatch")
     parent = manifest.get("continuation")

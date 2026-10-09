@@ -96,3 +96,35 @@ dire si v2 aggrave réellement la situation. Conformément à la règle fixée, 
 formulation n'est pas modifiée davantage pour chercher à faire disparaître les
 refus. Les identifiants de message des 71 refus sont dans
 `results/none-m-v1-opus-v2-s7100/trials.jsonl` (`completion.response_id`).
+
+## Addendum : essai en prompt v3 (monde 7100)
+
+Un épisode supplémentaire, mêmes réglages, prompt **v3** (champ
+`navigation_notes`, bref résumé de faits de navigation), suivant la
+recommandation d'Anthropic en réponse au [signalement](anthropic-refusal-report.md),
+selon l'[addendum du protocole](none-m-v1-opus-protocol.md#addendum-du-2026-10-09--essai-en-prompt-v3).
+
+**Aucun refus sur 53 appels, et succès.** Opus 5.5 ouvre les 4 coffres
+(RecallSPL 1,0) et revient déclarer le départ, sans aucun repère, avec un
+retour optimal (HomingSPL 1,0), en **53 actions** : contre 29 pour l'optimum
+omniscient, 46 pour la baseline, et sur le même monde 57 (`all`) et 84
+(`start-only`) pour `gpt-6.1-sol`. Aucune action invalide. Notes de 2 295
+caractères au plus. Coût calculé : 2,487 USD.
+
+Ses notes finales identifient le départ par sa position et la signature
+absolue de ses sorties : « At HOME S=(0,0,0,0) after moving kata from C13;
+orientation f=K,l=U,u=R,a=F. Observed exits fwd=K,back=A,up=R,down=L,ana=F
+match home exits F,L,R,A,K. »
+
+| Monde 7100, Opus 5.5, `none` | v1 | v2 | **v3** |
+|---|---:|---:|---:|
+| Appels refusés | 20 / 116 | 71 / 138 | **0 / 53** |
+| Issue | mauvais départ | mauvais départ | **succès** |
+
+Un seul épisode : la disparition des refus est à confirmer sur plus d'appels,
+mais le format v3 est utilisable sur Opus 5.5. Les deux échecs précédents
+s'expliquent par les refus, pas par la navigation.
+
+Note technique : le manifeste de cet épisode n'enregistre pas le drapeau
+`purpose_statement` (bug corrigé le même jour) ; le prompt complet stocké
+dans le manifeste en fait foi et le rejeu le reconnaît.
