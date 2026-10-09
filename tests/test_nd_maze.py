@@ -228,6 +228,29 @@ class QualitativeOdometryTests(unittest.TestCase):
         self.assertIn("a long distance is 5 units", system_prompt(EnvironmentConfig("full-24", "qualitative")))
 
 
+class StretchedLayoutTests(unittest.TestCase):
+    def test_stretched_layout_keeps_rooms_and_lengthens_straight_runs(self):
+        from collections import Counter
+        compact = generate_world(7100, GeneratorConfig.for_size("M"))
+        self.assertEqual(compact.record["world_hash"],
+                         generate_world(7100, GeneratorConfig.for_size("M", "compact")).record["world_hash"])
+        stretched = generate_world(7100, GeneratorConfig.for_size("M", "stretched", landmarks="none"))
+        world = stretched.world
+        self.assertEqual(world.name, "maze-gen-nd-v1-s7100-M-stretched-none")
+        self.assertEqual(len(world.rooms), len(compact.world.rooms))
+        self.assertGreater(world.corridor_stats()["mean"], 2 * compact.world.corridor_stats()["mean"])
+        runs = Counter()
+        for edge in world.edges.values():
+            passage = traverse(edge.corridor, NdPose(edge.corridor.cells[0], Frame.identity(4)), mode="full-192").passage
+            runs.update(min(p.units, 5) for p in passage if p.kind == "forward")
+        self.assertTrue(runs[1] + runs[2] and runs[3] + runs[4] and runs[5])
+        self.assertEqual(baseline_check(world, step_budget=200)["outcome"], "success")
+        with self.assertRaises(ValueError):
+            GeneratorConfig(layout="stretched")
+        with self.assertRaises(ValueError):
+            GeneratorConfig.for_size("M", "winding")
+
+
 class SizePresetTests(unittest.TestCase):
     def test_xs_is_the_default_and_larger_sizes_scale_and_solve(self):
         from maze_bench.generator import SIZES

@@ -127,6 +127,28 @@ la baseline (calibrée sur 30 mondes par taille, aucun échec de génération en
 applique ces deux réglages sauf s'ils sont donnés explicitement ; au-delà de
 400 actions, ajouter `--max-calls`.
 
+## Disposition (`--layout`)
+
+`compact` (défaut) est le générateur d'origine : la marche qui trace un couloir
+choisit une direction au hasard à chaque case, d'où des couloirs courts et
+sinueux (91 % des portions droites d'une case en M). `stretched` garde le même
+nombre de salles mais trace des couloirs plus longs et plus droits :
+
+| Paramètre | `compact` | `stretched` |
+|---|---:|---:|
+| Longueur tirée d'un couloir | 1 à 8 | 5 à 16 |
+| Bornes vérifiées (max, moyenne) | 12, 6 | 28, 16 |
+| Probabilité de continuer tout droit | 0 (marche aléatoire) | 0,8 |
+| Twist par case | 0,30 | 0,10 |
+| Boîte englobante | 6 | 12 |
+
+Sur 20 mondes M : couloirs de 10,1 cases en moyenne (4,4 en `compact`), 3,2
+rotations par couloir dont environ un twist (4,3 en `compact`), portions
+droites courtes (1-2) / moyennes (3-4) / longues (5+) à 60 / 24 / 16 %, aucune
+génération en échec, baseline médiane de 56 actions (55 en `compact`). Le nom
+du monde prend le suffixe `-stretched`. `compact` est inchangé octet pour
+octet ; seule M a été calibrée en `stretched`.
+
 ## Densité de landmarks (`--landmarks`)
 
 | Mode | Salles avec landmark | Usage |

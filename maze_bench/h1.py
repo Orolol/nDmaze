@@ -67,6 +67,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--orientation", choices=("global-up", "full-24", "full-192"),
                         help="quest: default full-192 in a 4D generated world, full-24 otherwise")
     parser.add_argument("--odometry", choices=("exact", "qualitative", "topology-only"), default="exact")
+    parser.add_argument("--layout", choices=("compact", "stretched"), default="compact",
+                        help="compact (original) or stretched: longer, straighter corridors")
     parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"),
                         help="quest: generated maze size; sets the step budget and scratchpad unless given")
     parser.add_argument("--step-budget", type=int, help="quest: default 80, or the size preset")
@@ -154,8 +156,10 @@ def main(argv: list[str] | None = None) -> int:
             if args.step_budget > args.max_calls:
                 parser.error("Quest step budget exceeds --max-calls")
             world = (micro_world(args.scenario) if args.seed is None
-                     else generate_world(args.seed, GeneratorConfig.for_size(args.size, dimension=args.dimension, landmarks=args.landmarks)
-                                    if args.size else GeneratorConfig(dimension=args.dimension, landmarks=args.landmarks)).world)
+                     else generate_world(args.seed, GeneratorConfig.for_size(args.size or "XS", args.layout, dimension=args.dimension,
+                                                             landmarks=args.landmarks)
+                                    if args.size or args.layout != "compact"
+                                    else GeneratorConfig(dimension=args.dimension, landmarks=args.landmarks)).world)
             orientation = args.orientation or default_orientation(world.dimension).value
             environment = MazeEnvironment(world, EnvironmentConfig(orientation, args.odometry, args.step_budget))
             report = run_llm_episode(environment, backend, args.output,

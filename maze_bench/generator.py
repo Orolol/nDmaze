@@ -59,6 +59,16 @@ SIZES = {
     "XL": SizePreset(50, 6, 20, 420, 20000),
 }
 
+# Layouts. "compact" is the original generator. "stretched" (2026-10-09) keeps
+# the room count but draws longer, straighter corridors with fewer twists per
+# cell, so that straight runs of every length occur (60 % of 1-2 units, 24 % of
+# 3-4, 16 % of 5+ on 20 M worlds) and qualitative distances carry information.
+LAYOUTS = {
+    "compact": {},
+    "stretched": dict(min_length=5, max_length=16, max_corridor_length=28, max_mean_length=16.0,
+                      extent=12, straightness=0.8, twist_probability=0.10, walk_tries=120),
+}
+
 OBJECTS = ("bowl", "bell", "fish", "pillar", "screen", "vase", "carving", "mask", "ring",
            "niche", "lantern", "anchor", "wheel", "ladder", "cage", "sundial")
 
@@ -74,6 +84,10 @@ class GeneratorConfig:
     max_mean_length: float = 6.0
     twist_probability: float = 0.30
     extent: int = 6
+    # Probability of continuing straight when possible during a corridor walk.
+    # 0 keeps the original random walk (and its random stream) unchanged.
+    straightness: float = 0.0
+    layout: str | None = None
     max_attempts: int = 20
     walk_tries: int = 40
     dimension: int = 4
@@ -81,11 +95,14 @@ class GeneratorConfig:
     size: str | None = None
 
     @classmethod
-    def for_size(cls, size: str, **overrides) -> "GeneratorConfig":
+    def for_size(cls, size: str, layout: str = "compact", **overrides) -> "GeneratorConfig":
         if size not in SIZES:
             raise ValueError(f"Size must be one of {', '.join(SIZES)}")
+        if layout not in LAYOUTS:
+            raise ValueError(f"Layout must be one of {', '.join(LAYOUTS)}")
         preset = SIZES[size]
-        return cls(rooms=preset.rooms, chests=preset.chests, loops=preset.loops, size=size, **overrides)
+        named = {} if layout == "compact" else {"layout": layout, **LAYOUTS[layout]}
+        return cls(rooms=preset.rooms, chests=preset.chests, loops=preset.loops, size=size, **named, **overrides)
 
     def __post_init__(self) -> None:
         integers = (self.rooms, self.chests, self.loops, self.min_length, self.max_length,
@@ -96,6 +113,8 @@ class GeneratorConfig:
             raise ValueError("Need at least three rooms, and chests must leave a start and a key room")
         if not 1 <= self.min_length <= self.max_length <= self.max_corridor_length:
             raise ValueError("Corridor length bounds must satisfy 1 <= min <= max <= validated maximum")
+        if not 0 <= self.straightness < 1:
+            raise ValueError("Straightness must be in [0, 1)")
         if not 0 <= self.twist_probability <= 1 or self.max_mean_length <= 0:
             raise ValueError("Twist probability must be in [0,1] and mean bound positive")
         if self.extent < 1 or self.max_attempts < 1 or self.walk_tries < 1:
@@ -104,6 +123,9 @@ class GeneratorConfig:
             raise ValueError("Generator dimension must be 3 or 4")
         if self.landmarks not in LANDMARK_MODES:
             raise ValueError(f"Landmark mode must be one of {', '.join(LANDMARK_MODES)}")
+        if self.layout is not None and (self.layout not in LAYOUTS or any(
+                getattr(self, key) != value for key, value in LAYOUTS[self.layout].items())):
+            raise ValueError("A named layout must use its preset corridor parameters")
         if self.size is not None:
             preset = SIZES.get(self.size)
             if preset is None or (self.rooms, self.chests, self.loops) != (preset.rooms, preset.chests, preset.loops):
@@ -125,7 +147,7 @@ class GeneratedWorld:
 
 def _walk(rng: random.Random, start: Vec3, blocked_first: set[Vec3], occupied: set[Vec3],
           room_at: dict[Vec3, str], used: dict[str, set[Vec3]], source: str,
-          length: int, extent: int, *, close_loop: bool) -> list[Vec3] | None:
+          length: int, extent: int, *, close_loop: bool, straightness: float = 0.0) -> list[Vec3] | None:
     """Self-avoiding lattice walk. Tree mode ends on a free cell after `length`
     steps; loop mode ends as soon as it can enter another room by a free exit."""
     cells = [start]
@@ -148,6 +170,11 @@ def _walk(rng: random.Random, start: Vec3, blocked_first: set[Vec3], occupied: s
                 candidates.append(cell)
         if not candidates:
             return None
+        if straightness and step > 0:
+            ahead = add(here, sub(here, cells[-2]))
+            if ahead in candidates and rng.random() < straightness:
+                cells.append(ahead)
+                continue
         cells.append(rng.choice(candidates))
     return None if close_loop else cells
 
@@ -179,7 +206,7 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
         source = rng.choice(sorted(positions))
         length = rng.randint(config.min_length, config.max_length)
         cells = _walk(rng, positions[source], used[source], occupied, room_at, used, source,
-                      length, config.extent, close_loop=False)
+                      length, config.extent, close_loop=False, straightness=config.straightness)
         if cells is None:
             continue
         target = f"R{len(positions)}"
@@ -195,7 +222,7 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
         tries += 1
         source = rng.choice(sorted(positions))
         cells = _walk(rng, positions[source], used[source], occupied, room_at, used, source,
-                      config.max_length, config.extent, close_loop=True)
+                      config.max_length, config.extent, close_loop=True, straightness=config.straightness)
         if cells is None or frozenset((source, room_at[cells[-1]])) in connected:
             continue
         attach(source, room_at[cells[-1]], cells)
@@ -254,6 +281,7 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
                        chest=chest_of.get(room), first_key=room == key_room)
                   for room, (a, m, o) in zip(sorted(positions, key=lambda r: int(r[1:])), labels, strict=True))
     suffix = ("" if config.size in (None, "XS") else f"-{config.size}") + \
+        ("" if config.layout is None else f"-{config.layout}") + \
         ("" if config.landmarks == "all" else f"-{config.landmarks}")
     world = World(rooms, tuple(edges), "R0", name=f"{version}-s{seed}{suffix}",
                   opened_chests_visible=config.landmarks != "none")

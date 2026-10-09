@@ -289,3 +289,11 @@ font 1 unité, 8 % en font 2 et 1 % en font 3 ou plus. Le flou porte donc
 surtout sur « short » (1 ou 2), environ une portion sur douze, et rend la
 position à l'estime ambiguë dans une part notable des traversées. La baseline
 à carte exacte exige toujours l'odométrie exacte.
+
+**Disposition étirée (2026-10-09).** Pour que l'odométrie qualitative ait du
+sens et que le labyrinthe soit moins dense à nombre de salles égal, le
+générateur accepte `--layout stretched` : couloirs plus longs et plus droits,
+moins de twists par case, boîte plus grande. Le paramètre de droiture ne
+consomme aucun tirage quand il vaut 0, si bien que tous les mondes `compact`
+existants restent identiques. Calibration et chiffres dans
+[generator.md](generator.md#disposition---layout).
