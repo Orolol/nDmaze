@@ -238,7 +238,8 @@ class ScriptedAgent:
 
     def complete(self, system, user, schema):
         observation = json.loads(user)["current_observation"]
-        return Completion(json.dumps({"action": self.agent.act(observation), "scratchpad": "notes"}),
+        field = next(name for name in schema["properties"] if name != "action")
+        return Completion(json.dumps({"action": self.agent.act(observation), field: "notes"}),
                           "scripted", cost_usd=.001)
 
 
@@ -255,20 +256,29 @@ class FourDimensionalQuestRunnerTests(unittest.TestCase):
             self.assertTrue(any("plane" in twist for edge in manifest["world"]["edges"] for twist in edge["twists"]))
             replayed = replay_quest(directory)[4]
             self.assertEqual(replayed["environment"], report["environment"])
-        for version in ("v1", "v2"):
+        for version in ("v1", "v2", "v3"):
             config = EnvironmentConfig("full-192", step_budget=200)
             prompt = quest_instructions(config, prompt_version=version)
             self.assertEqual("Intermediate reasoning" in prompt, version == "v1")
-            self.assertIn("Your scratchpad is the only persistent free-form memory", prompt)
+            self.assertEqual("scratchpad" in prompt.lower(), version != "v3")
+            self.assertEqual("reasoning" in prompt.lower(), version == "v1")
+            if version == "v3":
+                self.assertIn("brief summary of navigation facts", prompt)
+                purpose = quest_instructions(config, True, version)
+                self.assertNotIn("scratchpad", purpose.lower())
+                self.assertIn("navigation_notes", json.dumps(__import__("maze_bench.llm_runner", fromlist=["x"]).action_schema(version)))
             environment = MazeEnvironment(generate_world(5).world, config)
             with tempfile.TemporaryDirectory() as temporary:
                 directory = Path(temporary) / version
                 report = run_llm_episode(environment, ScriptedAgent(4), directory, prompt_version=version)
                 manifest = json.loads((directory / "manifest.json").read_text())
                 self.assertEqual(manifest.get("prompt_version", "v1"), version)
+                first = json.loads((directory / "trials.jsonl").read_text().splitlines()[0])
+                self.assertEqual("navigation_notes" in first["request"]["user"], version == "v3")
+                self.assertEqual("scratchpad" in first["request"]["user"], version != "v3")
                 self.assertEqual(replay_quest(directory)[4]["environment"], report["environment"])
         with self.assertRaises(ValueError):
-            quest_instructions(EnvironmentConfig(), prompt_version="v3")
+            quest_instructions(EnvironmentConfig(), prompt_version="v4")
         hidden = generate_world(5, GeneratorConfig(landmarks="none")).world
         environment = MazeEnvironment(hidden, EnvironmentConfig("full-192", step_budget=200))
         with tempfile.TemporaryDirectory() as temporary:

@@ -13,7 +13,13 @@ from .probes import digest
 from .providers import Backend, Completion
 
 
-def action_schema() -> dict:
+def notes_field(prompt_version: str = "v1") -> str:
+    """Name of the free-text memory field: "scratchpad" up to v2, "navigation_notes" from v3."""
+    return "navigation_notes" if prompt_version == "v3" else "scratchpad"
+
+
+def action_schema(prompt_version: str = "v1") -> dict:
+    field = notes_field(prompt_version)
     variants = []
     for name, argument in (("move", "exit"), ("open", "object"), ("declare_home", None)):
         properties = {"action": {"type": "string", "enum": [name]}}
@@ -22,8 +28,8 @@ def action_schema() -> dict:
         variants.append({"type": "object", "properties": properties,
                          "required": list(properties), "additionalProperties": False})
     return {"type": "object", "properties": {"action": {"anyOf": variants},
-                                               "scratchpad": {"type": "string"}},
-            "required": ["action", "scratchpad"], "additionalProperties": False}
+                                               field: {"type": "string"}},
+            "required": ["action", field], "additionalProperties": False}
 
 
 @dataclass(frozen=True)
@@ -44,9 +50,35 @@ between turns.
 
 # Prompt versions. v1: original wording, kept for every earlier run. v2
 # (2026-10-08): the sentence about intermediate reasoning is removed; the
-# scratchpad is described only as the persistent memory between turns.
-PROMPT_VERSIONS = ("v1", "v2")
+# scratchpad is described only as the persistent memory between turns. v3
+# (2026-10-09), following Anthropic's guidance on reasoning_extraction
+# refusals: no open-ended "scratchpad"; the field is navigation_notes, asked as
+# a brief summary of navigation facts, never as the model's reasoning.
+PROMPT_VERSIONS = ("v1", "v2", "v3")
 REASONING_SENTENCE = "interactions. Intermediate reasoning is not retained."
+SCRATCHPAD_SENTENCE = ("Your scratchpad is the only persistent free-form memory outside the retained\n"
+                       "interactions.")
+NOTES_SENTENCE = """Your navigation notes are the only persistent memory outside the retained
+interactions. Keep them a brief summary of navigation facts: your position and
+orientation relative to your initial frame, known chambers and their
+connections, and quest progress."""
+PURPOSE_STATEMENT_V3 = """This is a research benchmark that evaluates spatial orientation and
+navigation in a simulated maze. You play the agent and choose one action per
+turn. Your navigation notes are the game's memory between turns.
+"""
+RETURN_V1 = """
+Return an object with exactly two fields: action (one structured action as
+specified above), and scratchpad (the complete replacement persistent notes).
+The scratchpad limit is given in context and counts Unicode code points.
+An oversized scratchpad or malformed response consumes one invalid action;
+previous notes are preserved. There is no free retry. Do not use external tools."""
+RETURN_V3 = """
+Return an object with exactly two fields: action (one structured action as
+specified above), and navigation_notes (the complete replacement notes, a
+brief summary of navigation facts). The navigation notes limit is given in
+context and counts Unicode code points. Oversized notes or a malformed
+response consume one invalid action; previous notes are preserved. There is no
+free retry. Do not use external tools."""
 
 
 def quest_instructions(config: EnvironmentConfig, purpose_statement: bool = False,
@@ -54,26 +86,26 @@ def quest_instructions(config: EnvironmentConfig, purpose_statement: bool = Fals
     if prompt_version not in PROMPT_VERSIONS:
         raise ValueError(f"Prompt version must be one of {', '.join(PROMPT_VERSIONS)}")
     rules = system_prompt(config)
-    if prompt_version == "v2":
+    if prompt_version in ("v2", "v3"):
         if REASONING_SENTENCE not in rules:
-            raise AssertionError("Prompt v2 expects the v1 reasoning sentence")
+            raise AssertionError("Prompts v2 and v3 expect the v1 reasoning sentence")
         rules = rules.replace(REASONING_SENTENCE, "interactions.")
-    return (PURPOSE_STATEMENT if purpose_statement else "") + rules + """
-Return an object with exactly two fields: action (one structured action as
-specified above), and scratchpad (the complete replacement persistent notes).
-The scratchpad limit is given in context and counts Unicode code points.
-An oversized scratchpad or malformed response consumes one invalid action;
-previous notes are preserved. There is no free retry. Do not use external tools."""
+    if prompt_version == "v3":
+        if SCRATCHPAD_SENTENCE not in rules:
+            raise AssertionError("Prompt v3 expects the scratchpad sentence")
+        rules = rules.replace(SCRATCHPAD_SENTENCE, NOTES_SENTENCE)
+        return (PURPOSE_STATEMENT_V3 if purpose_statement else "") + rules + RETURN_V3
+    return (PURPOSE_STATEMENT if purpose_statement else "") + rules + RETURN_V1
 
 
-def apply_completion(environment, memory, completion):
+def apply_completion(environment, memory, completion, field="scratchpad"):
     """One received answer costs one action, including malformed answers."""
     error, action = None, None
     try:
         if completion.status != "completed":
             raise ValueError("model_output_incomplete")
         value = json.loads(completion.text)
-        if not isinstance(value, dict) or set(value) != {"action", "scratchpad"}:
+        if not isinstance(value, dict) or set(value) != {"action", field}:
             raise ValueError("invalid_response_fields")
         candidate = value["action"]
         if not isinstance(candidate, dict) or candidate.get("action") not in ("move", "open", "declare_home"):
@@ -83,7 +115,7 @@ def apply_completion(environment, memory, completion):
             raise ValueError("invalid_action_fields")
         if argument and type(candidate[argument]) is not int:
             raise ValueError("invalid_action_argument")
-        memory.update_scratchpad(value["scratchpad"])
+        memory.update_scratchpad(value[field])
         action = candidate
     except (ValueError, TypeError, RecursionError) as exception:
         error = str(exception)[:160]
@@ -94,9 +126,12 @@ def apply_completion(environment, memory, completion):
     return action, error, observation
 
 
-def visible_context(memory, observation, initial_landmark=None):
+def visible_context(memory, observation, initial_landmark=None, field="scratchpad"):
     context = memory.context(observation)
     context.pop("system")
+    if field != "scratchpad":
+        context[field] = context.pop("scratchpad")
+        context[f"{field}_limit_chars"] = context.pop("scratchpad_limit_chars")
     if initial_landmark is not None:
         # Only an observation available at step zero; never current hidden pose,
         # a node ID, a compass, or an oracle comparison with the current room.
@@ -185,7 +220,7 @@ def _execute_episode(environment, backend, directory, memory_config, memory, *,
                 "continuation": continuation, "initial_landmark_reminder": initial_landmark,
                 "environment": environment.report(), "world": world_record(environment.world),
                 "memory": asdict(memory_config),
-                "backend": backend.metadata(), "prompt": instructions, "schema": action_schema(),
+                "backend": backend.metadata(), "prompt": instructions, "schema": action_schema(prompt_version),
                 "source_files": source_manifest(), "history_policy": "stateless_calls_no_reasoning_reinjection",
                 **({"purpose_statement": True} if instructions.startswith(PURPOSE_STATEMENT) else {}),
                 **({"prompt_version": prompt_version} if prompt_version != "v1" else {})}
@@ -196,10 +231,12 @@ def _execute_episode(environment, backend, directory, memory_config, memory, *,
     abort = None
     try:
         while not observation["done"] and not (stop_at_artifact and environment.artifact):
-            context = visible_context(memory, observation, initial_landmark)
-            completion = backend.complete(instructions, json.dumps(context, ensure_ascii=False), action_schema())
+            context = visible_context(memory, observation, initial_landmark, notes_field(prompt_version))
+            completion = backend.complete(instructions, json.dumps(context, ensure_ascii=False),
+                                          action_schema(prompt_version))
             at_home = environment.artifact and environment.node == environment.world.start
-            action, error, observation = apply_completion(environment, memory, completion)
+            action, error, observation = apply_completion(environment, memory, completion,
+                                                          notes_field(prompt_version))
             if at_home:
                 diagnostics.home_decision_opportunities += 1
                 diagnostics.missed_home_declarations += action != {"action": "declare_home"}
@@ -239,7 +276,7 @@ def replay_quest(directory: Path):
                                   for k in ("orientation", "odometry", "step_budget", "recall_beta")})
     if (manifest["prompt"] != quest_instructions(config, manifest.get("purpose_statement", False),
                                                  manifest.get("prompt_version", "v1"))
-            or manifest["schema"] != action_schema()):
+            or manifest["schema"] != action_schema(manifest.get("prompt_version", "v1"))):
         raise ValueError("Quest prompt or response schema mismatch")
     parent = manifest.get("continuation")
     if parent:
@@ -278,12 +315,14 @@ def replay_quest(directory: Path):
         if environment.done or (manifest.get("stop_at_artifact") and environment.artifact):
             raise ValueError("Answer after quest phase terminated")
         if row["request"] != {"system": memory.instructions,
-                              "user": visible_context(memory, observation, reminder)}:
+                              "user": visible_context(memory, observation, reminder,
+                                                      notes_field(manifest.get("prompt_version", "v1")))}:
             raise ValueError("Quest request context mismatch")
         fields = {k: v for k, v in row["completion"].items() if k in Completion.__dataclass_fields__}
         completion = Completion(**fields)
         at_home = environment.artifact and environment.node == world.start
-        action, error, observation = apply_completion(environment, memory, completion)
+        action, error, observation = apply_completion(environment, memory, completion,
+                                                      notes_field(manifest.get("prompt_version", "v1")))
         if at_home:
             diagnostics.home_decision_opportunities += 1
             diagnostics.missed_home_declarations += action != {"action": "declare_home"}

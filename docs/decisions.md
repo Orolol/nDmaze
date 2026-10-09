@@ -260,3 +260,20 @@ la version est enregistrée dans le manifeste (`prompt_version`) et vérifiée a
 rejeu. Tous les runs antérieurs restent en v1 et se rejouent à l'identique
 (173 épisodes vérifiés) ; homing-reminder v1 reste figé en v1. Les résultats
 v1 et v2 ne sont comparables que descriptivement.
+
+**Prompt de quête v3 (2026-10-09).** Anthropic a répondu au
+[signalement](anthropic-refusal-report.md) : la catégorie `reasoning_extraction`
+se déclenche quand un prompt demande au modèle de rendre son raisonnement,
+textuellement ou dans un format fixe (un « scratchpad », une section
+`<thinking>`, un champ de trace dans une sortie structurée), et non à cause du
+contenu du labyrinthe. Leur recommandation : demander un bref résumé des faits
+de navigation utiles plutôt qu'un scratchpad ouvert. En v3, le champ libre
+s'appelle `navigation_notes`, le prompt le décrit comme « a brief summary of
+navigation facts: your position and orientation relative to your initial
+frame, known chambers and their connections, and quest progress », et le mot
+« scratchpad » disparaît du prompt, du schéma et du contexte envoyé. La mémoire
+interne, sa limite et son traitement par le runner ne changent pas. `h1 quest`
+utilise v3 par défaut ; v1 et v2 restent rejouables à l'identique (174
+épisodes vérifiés). Les résultats v3 ne sont comparables aux précédents que
+descriptivement : la consigne de concision peut changer ce que le modèle garde
+en mémoire.

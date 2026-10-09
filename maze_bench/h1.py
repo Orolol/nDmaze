@@ -70,8 +70,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"),
                         help="quest: generated maze size; sets the step budget and scratchpad unless given")
     parser.add_argument("--step-budget", type=int, help="quest: default 80, or the size preset")
-    parser.add_argument("--prompt-version", choices=("v1", "v2"), default="v2",
-                        help="quest: v2 (default) drops the sentence about intermediate reasoning; v1 = earlier runs")
+    parser.add_argument("--prompt-version", choices=("v1", "v2", "v3"), default="v3",
+                        help="quest: v3 (default) asks for navigation_notes, a brief summary of navigation "
+                             "facts; v2 drops the reasoning sentence; v1 = earliest runs")
     parser.add_argument("--purpose-statement", action="store_true",
                         help="quest: prepend a statement that the episode is a navigation benchmark")
     parser.add_argument("--last-k", type=int, default=4)
