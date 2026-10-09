@@ -277,3 +277,15 @@ utilise v3 par défaut ; v1 et v2 restent rejouables à l'identique (174
 épisodes vérifiés). Les résultats v3 ne sont comparables aux précédents que
 descriptivement : la consigne de concision peut changer ce que le modèle garde
 en mémoire.
+
+**Odométrie qualitative (2026-10-09).** Troisième mode d'odométrie,
+`--odometry qualitative`, entre `exact` et `topology-only` : chaque rotation
+reste rapportée exactement, mais chaque portion droite est rendue « a short
+distance » (1 ou 2 unités), « some distance » (3 ou 4) ou « a long distance »
+(5 et plus). La règle est annoncée telle quelle dans le prompt : le modèle
+n'est jamais trompé, il reçoit une information exacte mais grossière. Les
+couloirs générés sont très sinueux : sur 30 mondes M, 91 % des portions droites
+font 1 unité, 8 % en font 2 et 1 % en font 3 ou plus. Le flou porte donc
+surtout sur « short » (1 ou 2), environ une portion sur douze, et rend la
+position à l'estime ambiguë dans une part notable des traversées. La baseline
+à carte exacte exige toujours l'odométrie exacte.

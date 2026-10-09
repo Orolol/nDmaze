@@ -85,7 +85,8 @@ def main(argv: list[str] | None = None) -> int:
         reports = []
         for scenario in SCENARIOS:
             for orientation in (OrientationMode.GLOBAL_UP, OrientationMode.FULL_24):
-                for odometry in ((OdometryMode.EXACT,) if args.command == "baseline" else OdometryMode):
+                for odometry in ((OdometryMode.EXACT,) if args.command == "baseline"
+                                 else (OdometryMode.EXACT, OdometryMode.TOPOLOGY_ONLY)):
                     environment = MazeEnvironment(micro_world(scenario), EnvironmentConfig(
                         orientation, odometry, args.step_budget, args.recall_beta))
                     runner(environment)

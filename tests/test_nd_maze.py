@@ -205,6 +205,29 @@ class LandmarkModeTests(unittest.TestCase):
         self.assertFalse(seen_open)
 
 
+class QualitativeOdometryTests(unittest.TestCase):
+    def test_distances_are_announced_categories_and_rotations_stay_exact(self):
+        from maze_bench.renderer import distance_text
+        self.assertEqual([distance_text(n, True) for n in (1, 2, 3, 4, 5, 9)],
+                         ["You travel forward a short distance."] * 2 + ["You travel forward some distance."] * 2
+                         + ["You travel forward a long distance."] * 2)
+        self.assertEqual(distance_text(3), "You travel forward for 3 units.")
+        world = generate_world(7100, GeneratorConfig.for_size("M", landmarks="none")).world
+        exact = MazeEnvironment(world, EnvironmentConfig("full-192", "exact"))
+        fuzzy = MazeEnvironment(world, EnvironmentConfig("full-192", "qualitative"))
+        for step in range(6):
+            action = {"action": "move", "exit": 1}
+            a, b = exact.step(action)["traversal"], fuzzy.step(action)["traversal"]
+            rotations = lambda text: [line for line in text.split("\n") if "rotate" in line]
+            self.assertEqual(rotations(a), rotations(b))
+            self.assertFalse(any(ch.isdigit() for ch in b))
+        self.assertEqual(fuzzy.report()["renderer_version"], "qualitative-en-nd-v1")
+        prompt = system_prompt(EnvironmentConfig("full-192", "qualitative"))
+        self.assertIn("a short distance is 1 or 2 units", prompt)
+        self.assertNotIn("exact integral distance", prompt)
+        self.assertIn("a long distance is 5 units", system_prompt(EnvironmentConfig("full-24", "qualitative")))
+
+
 class SizePresetTests(unittest.TestCase):
     def test_xs_is_the_default_and_larger_sizes_scale_and_solve(self):
         from maze_bench.generator import SIZES

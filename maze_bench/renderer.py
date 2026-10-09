@@ -9,6 +9,16 @@ RENDERER_VERSION = "exact-en-v1"
 # Uniform rotation language for any dimension, shared by the dimension probes
 # and the four-dimensional maze: "sending your A toward your B".
 ND_RENDERER_VERSION = "exact-en-nd-v1"
+# Qualitative odometry: exact rotations, distances as announced categories.
+QUALITATIVE_RENDERER_VERSION = "qualitative-en-v1"
+QUALITATIVE_ND_RENDERER_VERSION = "qualitative-en-nd-v1"
+
+
+def distance_text(units: int, qualitative: bool = False) -> str:
+    if not qualitative:
+        return f"You travel forward for {units} {'unit' if units == 1 else 'units'}."
+    category = "a short distance" if units <= 2 else "some distance" if units <= 4 else "a long distance"
+    return f"You travel forward {category}."
 ROTATION_TEXT = {
     Rotation.YAW_LEFT: "You turn left by a quarter-turn.",
     Rotation.YAW_RIGHT: "You turn right by a quarter-turn.",
@@ -20,9 +30,9 @@ ROTATION_TEXT = {
 TEXT_ROTATION = {text: rotation for rotation, text in ROTATION_TEXT.items()}
 
 
-def render(primitives: tuple[Primitive, ...]) -> str:
+def render(primitives: tuple[Primitive, ...], qualitative: bool = False) -> str:
     return "\n".join(
-        (f"You travel forward for {primitive.units} {'unit' if primitive.units == 1 else 'units'}."
+        (distance_text(primitive.units, qualitative)
          if primitive.kind == "forward" else ROTATION_TEXT[Rotation(primitive.kind)])
         for primitive in primitives
     )
@@ -46,11 +56,11 @@ def parse(text: str) -> tuple[Primitive, ...]:
     return tuple(result)
 
 
-def nd_render(primitives: tuple[NdPrimitive, ...]) -> str:
+def nd_render(primitives: tuple[NdPrimitive, ...], qualitative: bool = False) -> str:
     lines = []
     for primitive in primitives:
         if primitive.kind == "forward":
-            lines.append(f"You travel forward for {primitive.units} {'unit' if primitive.units == 1 else 'units'}.")
+            lines.append(distance_text(primitive.units, qualitative))
         else:
             turn = primitive.turn
             lines.append(f"You rotate by a quarter-turn, sending your {axis_name(turn.source)} "

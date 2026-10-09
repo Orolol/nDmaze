@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
                         help="quest: landmarks in every generated room, start + 20 %%, or start only")
     parser.add_argument("--orientation", choices=("global-up", "full-24", "full-192"),
                         help="quest: default full-192 in a 4D generated world, full-24 otherwise")
-    parser.add_argument("--odometry", choices=("exact", "topology-only"), default="exact")
+    parser.add_argument("--odometry", choices=("exact", "qualitative", "topology-only"), default="exact")
     parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"),
                         help="quest: generated maze size; sets the step budget and scratchpad unless given")
     parser.add_argument("--step-budget", type=int, help="quest: default 80, or the size preset")

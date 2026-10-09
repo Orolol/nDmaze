@@ -37,11 +37,18 @@ Full-192 mode: all accumulated rotations are preserved, including passage
 rotations. There are 192 possible orientations."""
 
 
+QUALITATIVE_ODOMETRY = """Traversal observations report every rotation exactly, but distances only
+qualitatively: a short distance is 1 or 2 units, some distance is 3 or 4 units,
+and a long distance is 5 units or more."""
+
+
 def system_prompt(config: EnvironmentConfig) -> str:
     if config.orientation == OrientationMode.FULL_192:
         if config.odometry == OdometryMode.EXACT:
             return (QUEST_RULES + "\n" + FOUR_D_RULES
                     + "\nTraversal observations report every rotation and exact integral distance.")
+        if config.odometry == OdometryMode.QUALITATIVE:
+            return QUEST_RULES + "\n" + FOUR_D_RULES + "\n" + QUALITATIVE_ODOMETRY
         # Nothing about a passage is reported: neither its rotations nor its length.
         rules = FOUR_D_RULES.replace(
             "Passages may also rotate you without changing forward; every such rotation is\nreported.",
@@ -80,6 +87,8 @@ rolls may follow departure or bend turns. Corridor twists are disabled."""
         rules += "\nPlanar mode: movement remains horizontal, with no twists."
     if config.odometry == OdometryMode.EXACT:
         rules += "\nTraversal observations report every rotation and exact integral distance."
+    elif config.odometry == OdometryMode.QUALITATIVE:
+        rules += "\n" + QUALITATIVE_ODOMETRY
     else:
         rules += "\nTopology-Only mode: traversal odometry is omitted; use local observations."
     return rules

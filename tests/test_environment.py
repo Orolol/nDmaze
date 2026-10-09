@@ -41,6 +41,10 @@ class MicroTests(unittest.TestCase):
                         self.assertEqual(report["homing_spl"], 1)
                         if odometry == OdometryMode.TOPOLOGY_ONLY:
                             self.assertTrue(all(entry["observation"]["traversal"] is None for entry in transcript))
+                        elif odometry == OdometryMode.QUALITATIVE:
+                            texts = [entry["observation"]["traversal"] for entry in transcript[1:]
+                                     if entry["action"]["action"] == "move"]
+                            self.assertTrue(all(text and not any(ch.isdigit() for ch in text) for text in texts))
                         else:
                             pose = Pose()
                             for entry in transcript:

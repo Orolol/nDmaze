@@ -9,7 +9,8 @@ from .corridors import DIMENSION_MODES, OrientationMode, traverse
 from .geometry import LOCAL_DIRECTIONS, Pose
 from .metrics import RecallEvent, recall_report, spl
 from .ndgeometry import AXIS_NAMES, Frame, NdPose, axis_name
-from .renderer import ND_RENDERER_VERSION, RENDERER_VERSION, nd_render, render
+from .renderer import (ND_RENDERER_VERSION, QUALITATIVE_ND_RENDERER_VERSION, QUALITATIVE_RENDERER_VERSION,
+                       RENDERER_VERSION, nd_render, render)
 
 # Exit listing order above three dimensions: each axis, then its opposite.
 ND_LOCAL_DIRECTIONS = tuple(name for k in range(len(AXIS_NAMES)) for name in (axis_name(k), axis_name(k, -1)))
@@ -19,6 +20,8 @@ from .world import Edge, World
 class OdometryMode(StrEnum):
     EXACT = "exact"
     TOPOLOGY_ONLY = "topology-only"
+    # Rotations exact, distances reported only as short (1-2), some (3-4) or long (5+).
+    QUALITATIVE = "qualitative"
 
 
 @dataclass(frozen=True)
@@ -144,8 +147,9 @@ class MazeEnvironment:
                 event.travelled += 1
         if self.artifact:
             self.homing_travelled += 1
-        if self.config.odometry == OdometryMode.EXACT:
-            self._traversal = (render if self.dimension == 3 else nd_render)(traversal.primitives)
+        if self.config.odometry != OdometryMode.TOPOLOGY_ONLY:
+            self._traversal = (render if self.dimension == 3 else nd_render)(
+                traversal.primitives, qualitative=self.config.odometry == OdometryMode.QUALITATIVE)
         self._enter_room()
 
     def _open(self, object_id: object) -> None:
@@ -212,7 +216,10 @@ class MazeEnvironment:
         return {
             "engine_version": __version__,
             "scenario": self.world.name,
-            "renderer_version": RENDERER_VERSION if self.dimension == 3 else ND_RENDERER_VERSION,
+            "renderer_version": (
+                (QUALITATIVE_RENDERER_VERSION if self.dimension == 3 else QUALITATIVE_ND_RENDERER_VERSION)
+                if self.config.odometry == OdometryMode.QUALITATIVE
+                else RENDERER_VERSION if self.dimension == 3 else ND_RENDERER_VERSION),
             "orientation": self.config.orientation.value,
             "odometry": self.config.odometry.value,
             "aliasing": "low",
