@@ -14,19 +14,30 @@ sans la reconnaître. Aucun refus, aucune action invalide. Optimum omniscient :
 
 ## Pourquoi il échoue
 
-Il a construit, comme en M, un graphe de salles identifiées par leur nombre
-de sorties, et noté un chemin de retour depuis le dernier coffre : « Path
-home: K->J->I->G->F->E->D->C->B->H. Room sizes: J 5 exits, I 4, G 5, F 2, E 4,
-D 5, C 2, B 4, H 5. » Or la salle de départ H est en réalité **voisine
-directe** de K, par une boucle que son graphe n'avait pas identifiée. À
-l'action 352, il entre dans H depuis K et la prend pour J, l'autre salle à
-5 sorties attendue sur son chemin : « K left -> 5-exit room … = N or J ». Il
-repasse ensuite par H à dix reprises en cherchant la longue chaîne
-J-I-G-F-E-D-C-B-H, sans jamais la déclarer.
+Le rejeu salle par salle montre que l'erreur date des **toutes premières
+actions** :
 
-En XL, beaucoup de salles partagent le même degré (5 sorties pour H, J, N,
-G, D…), et sans orientation ni repère, une boucle non détectée suffit à rendre
-le départ indiscernable de ses sosies. Ses notes indiquent aussi une
+| Action | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Salle réelle | R0 (départ) | R1 | R27 | R15 | R1 | R27 | R15 | R1 | **R0** | R3 |
+| Nom dans ses notes | **H** | B | C | D | E | F | G | I | **J** | K |
+
+Le modèle fait deux tours et demi d'une petite boucle de trois salles (R1,
+R27, R15) sans la détecter, alors que la suite des nombres de sorties se
+répète (4, 2, 5, puis 4, 2, 5), et revient au départ à l'action 8, qu'il
+baptise « J ». Il croit avoir parcouru une longue chaîne de neuf salles ; sa
+carte est fausse à partir de là. K (R3), où il trouvera plus tard le dernier
+coffre, est en réalité voisine directe du départ.
+
+La quête aboutit malgré tout : les coffres numérotés restent des points
+d'ancrage indépendants de sa carte. Après l'artefact, il cherche le chemin de
+retour imaginaire (« Path home: K->J->I->G->F->E->D->C->B->H ») et passe
+onze fois par le vrai départ, qu'il prend pour l'étape intermédiaire J
+(« K left -> 5-exit room … = N or J »), sans jamais le déclarer.
+
+C'est un échec de **fermeture de boucle** : sans orientation ni repère, il n'a
+pas reconnu qu'il revenait dans des salles déjà vues. En XL, quatre salles ont
+le même nombre de sorties que le départ (5). Ses notes contiennent aussi une
 hypothèse fausse, abandonnée ensuite : « rotations seem unreported but assume
 none ».
 
@@ -42,8 +53,8 @@ conservé tel quel, complet.
 
 ## Lecture
 
-En M, la reconnaissance de graphe suffisait ; en XL, avec 50 salles dont
-beaucoup de même degré, elle casse sur une boucle non détectée près du
-départ. Le point de rupture n'est pas la quête (6 coffres ouverts) mais la
-reconnaissance du départ. Un seul épisode, sur le monde XL le plus facile pour
+En M, la reconnaissance de graphe suffisait ; en XL, elle casse dès le début
+sur une petite boucle non détectée près du départ, et l'erreur se propage à
+toute la carte. Le point de rupture n'est pas la quête (6 coffres ouverts,
+grâce aux coffres numérotés) mais la reconnaissance du départ. Un seul épisode, sur le monde XL le plus facile pour
 la baseline : c'est une observation.
