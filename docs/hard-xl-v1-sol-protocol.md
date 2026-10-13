@@ -24,3 +24,12 @@ leurs coffres et des coffres anonymes, que fait `gpt-6.1-sol` ?
 Environ 0,02 USD par appel (épisode sol XL précédent) ; 4 à 10 USD selon la
 longueur. Lancé après recharge du crédit OpenRouter. Plafond : **10 USD** de
 baisse du solde, relevé chaque minute. Répertoire `results/hard-xl-v1-sol-s7300`.
+
+## Addendum du 2026-10-13 : relance après incident
+
+Le premier épisode s'est arrêté à l'action 105 sur une réponse OpenRouter dont
+le statut n'était ni `completed` ni `incomplete` (panne côté fournisseur, aucune
+réponse du modèle). Ces statuts sont désormais rejouables par les retries de
+transport, avec le statut journalisé. L'épisode est relancé de zéro, mêmes
+réglages, dans `results/hard-xl-v1-sol-s7300-retry1` ; l'épisode interrompu
+reste archivé et n'entre pas dans les résultats. Plafond de la relance : 10 USD.
