@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run several quest episodes in parallel with a spend watchdog.
-#   scripts/run_quests.sh CAP_USD OUT_PREFIX "SEED..." -- <h1 quest options without --seed/--output>
+#   [SUFFIX=-retry1] scripts/run_quests.sh CAP_USD OUT_PREFIX "SEED..." -- <h1 quest options without --seed/--output>
 # OpenRouter runs are capped on the account balance; Anthropic runs on the cost
 # computed in trials.jsonl (the balance is not readable). Stopping sends SIGINT,
 # which h1 turns into a recorded abort.
@@ -20,7 +20,7 @@ PY
 [ $openrouter = 1 ] && START=$(credit) && echo "start credit $START"
 pids=(); outs=()
 for seed in $SEEDS; do
-  out=results/${PREFIX}-s${seed}
+  out=results/${PREFIX}-s${seed}${SUFFIX:-}
   python -m maze_bench.h1 quest "$@" --seed "$seed" --output "$out" > /dev/null 2> "$out.log" &
   pids+=($!); outs+=("$out")
 done
