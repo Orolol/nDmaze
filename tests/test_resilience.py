@@ -51,9 +51,12 @@ class RetryTests(unittest.TestCase):
         from maze_bench.providers import OpenAIResponsesBackend, ResponseFailed
         with self.assertRaises(ResponseFailed):
             OpenAIResponsesBackend.decode({"model": "m", "status": "failed", "output": [], "error": {"code": "server_error"}})
-        with self.assertRaises(BackendError) as caught:
-            OpenAIResponsesBackend.decode({"model": "m", "status": "cancelled", "output": []})
-        self.assertNotIsInstance(caught.exception, ResponseFailed)
+        for status in ("cancelled", "in_progress", "failed"):
+            with self.assertRaises(ResponseFailed) as caught:
+                OpenAIResponsesBackend.decode({"model": "m", "status": status, "output": []})
+            self.assertIn(status, str(caught.exception))
+        self.assertEqual(OpenAIResponsesBackend.decode({"model": "m", "status": "incomplete", "output": []}).status,
+                         "incomplete")
 
         class Failing:
             def __init__(self):

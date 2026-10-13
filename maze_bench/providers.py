@@ -139,14 +139,15 @@ class OpenAIResponsesBackend:
     def decode(value: dict, latency: float = 0) -> Completion:
         if not isinstance(value, dict) or not isinstance(value.get("model"), str):
             raise BackendError("Responses endpoint omitted model identity")
-        if value.get("status") == "failed" and not any(item.get("type") == "message"
-                                                       for item in value.get("output") or [] if isinstance(item, dict)):
+        status = value.get("status")
+        if status not in ("completed", "incomplete"):
+            # failed, cancelled, in_progress, queued...: no usable answer was
+            # received, so the request may be retried like a transport failure.
             code = (value.get("error") or {}).get("code") if isinstance(value.get("error"), dict) else None
             code = code if isinstance(code, str) and re.fullmatch(r"[a-zA-Z_]{1,64}", code) else None
-            raise ResponseFailed("Responses endpoint reported a failed response without output"
+            shown = status if isinstance(status, str) and re.fullmatch(r"[a-z_]{1,32}", status) else "unknown"
+            raise ResponseFailed(f"Responses endpoint returned status {shown} without a usable answer"
                                  + (f" ({code})" if code else ""))
-        if value.get("status") not in ("completed", "incomplete"):
-            raise BackendError("Responses endpoint did not return a completed or budget-limited response")
         output = value.get("output") or []
         text = "".join(content.get("text", "") for item in output if item.get("type") == "message"
                        for content in item.get("content", []) if content.get("type") == "output_text")
