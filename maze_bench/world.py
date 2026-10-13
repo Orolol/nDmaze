@@ -16,6 +16,8 @@ class Room:
     landmark: str
     chest: int | None = None
     first_key: bool = False
+    # Scattered quest only: the key lying in this room, picked up on entry.
+    key: int | None = None
 
 
 @dataclass(frozen=True)
@@ -33,8 +35,11 @@ class Edge:
 
 class World:
     def __init__(self, rooms: tuple[Room, ...], edges: tuple[Edge, ...], start: str,
-                 *, name: str, opened_chests_visible: bool = True):
+                 *, name: str, opened_chests_visible: bool = True, chest_labels_visible: bool = True):
         self.name = name
+        # False: chests are shown without their number ("Chest"); the matching
+        # key is found only by trying to open them.
+        self.chest_labels_visible = chest_labels_visible
         # False: an opened chest disappears from observations, so its room
         # becomes indistinguishable from the others (landmark mode "none").
         self.opened_chests_visible = opened_chests_visible
@@ -58,8 +63,20 @@ class World:
         chests = [room.chest for room in rooms if room.chest is not None]
         if not chests or sorted(chests) != list(range(1, len(chests) + 1)):
             raise ValueError("Chest numbers must be unique and contiguous from 1")
-        if sum(room.first_key for room in rooms) != 1:
+        keys = [room.key for room in rooms if room.key is not None]
+        # Chain quest: Key 1 lies in one room, every chest holds the next key.
+        # Scattered quest: every key lies in its own room, chests open in any order.
+        self.quest_mode = "scattered" if keys else "chain"
+        if self.quest_mode == "chain" and sum(room.first_key for room in rooms) != 1:
             raise ValueError("Exactly one room must contain the first key")
+        if self.quest_mode == "scattered":
+            if any(room.first_key for room in rooms) or sorted(keys) != sorted(chests):
+                raise ValueError("A scattered quest needs exactly one key per chest and no first key")
+            if any(room.key is not None and room.key == room.chest for room in rooms):
+                raise ValueError("A key may not lie in the room of its own chest")
+            if self.rooms[start].key is not None:
+                raise ValueError("No key may lie in the starting chamber")
+        self.key_rooms = {room.key: room.id for room in rooms if room.key is not None}
         self.chest_count = len(chests)
         self.chest_rooms = {room.chest: room.id for room in rooms if room.chest is not None}
         self.adjacency: dict[str, list[Edge]] = {room.id: [] for room in rooms}

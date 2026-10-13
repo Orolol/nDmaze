@@ -251,6 +251,61 @@ class StretchedLayoutTests(unittest.TestCase):
             GeneratorConfig.for_size("M", "winding")
 
 
+class QuestVariantTests(unittest.TestCase):
+    def config(self, **kwargs):
+        return GeneratorConfig.for_size("M", "stretched", landmarks="none", **kwargs)
+
+    def test_defaults_unchanged_and_variants_recorded(self):
+        chain = generate_world(7100, self.config())
+        self.assertNotIn("chest_labels_visible", chain.record)
+        self.assertTrue(all("key" not in room for room in chain.record["rooms"]))
+        hard = generate_world(7100, self.config(quest="scattered", chest_labels="unlabeled"))
+        self.assertEqual(hard.geometry_hash, chain.geometry_hash)
+        self.assertTrue(hard.world.name.endswith("-none-scattered-unlabeled"))
+        self.assertIs(hard.record["chest_labels_visible"], False)
+        world = hard.world
+        self.assertEqual(world.quest_mode, "scattered")
+        self.assertEqual(sorted(world.key_rooms), list(range(1, world.chest_count + 1)))
+        for number in world.key_rooms:
+            self.assertNotEqual(world.key_rooms[number], world.chest_rooms[number])
+            self.assertGreaterEqual(world.distance(world.key_rooms[number], world.chest_rooms[number]), 2)
+        with self.assertRaises(ValueError):
+            GeneratorConfig(quest="random")
+        with self.assertRaises(ValueError):
+            GeneratorConfig(chest_labels="hidden")
+
+    def test_unlabeled_chests_scattered_keys_any_order_and_honest_errors(self):
+        world = generate_world(7100, self.config(quest="scattered", chest_labels="unlabeled")).world
+        environment = MazeEnvironment(world, EnvironmentConfig("full-192", "exact", step_budget=400))
+        agent, labels, errors, opened = ExactMapAgent(4), set(), set(), []
+        observation = environment.observe()
+        while not observation["done"]:
+            labels.update(o["label"] for o in observation["observation"]["objects"])
+            errors.update(e for e in observation["observation"]["events"] if e.startswith("Invalid"))
+            opened += [e for e in observation["observation"]["events"] if e.startswith("You open")]
+            observation = environment.step(agent.act(observation))
+        self.assertEqual(environment.outcome, "success")
+        self.assertEqual(labels, {"Chest"})
+        self.assertLessEqual(errors, {"Invalid action: you do not hold the matching key."})
+        self.assertEqual(len(environment.opened_chests), world.chest_count)
+        prompt = quest_instructions(EnvironmentConfig("full-192", "topology-only"), True, "v3", world)
+        self.assertIn("Keys\nlie in chambers", prompt)
+        self.assertIn("Chests are shown without their number", prompt)
+        self.assertNotIn("Each opened chest contains", prompt)
+        plain = generate_world(7100, self.config()).world
+        self.assertEqual(quest_instructions(EnvironmentConfig("full-192"), True, "v3", plain),
+                         quest_instructions(EnvironmentConfig("full-192"), True, "v3"))
+
+    def test_variant_episode_replays(self):
+        world = generate_world(7101, self.config(quest="scattered", chest_labels="unlabeled")).world
+        environment = MazeEnvironment(world, EnvironmentConfig("full-192", step_budget=400))
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "variant"
+            report = run_llm_episode(environment, ScriptedAgent(4), directory, prompt_version="v3")
+            self.assertEqual(report["environment"]["outcome"], "success")
+            self.assertEqual(replay_quest(directory)[4]["environment"], report["environment"])
+
+
 class SizePresetTests(unittest.TestCase):
     def test_xs_is_the_default_and_larger_sizes_scale_and_solve(self):
         from maze_bench.generator import SIZES

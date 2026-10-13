@@ -171,6 +171,34 @@ python -m maze_bench.generate show --seed 4000 --landmarks start-only
 python -m maze_bench.h1 quest ... --seed 4000 --landmarks sparse --output results/...
 ```
 
+## Variantes de quête (`--quest`, `--chest-labels`)
+
+Ajoutées le 2026-10-13 pour retirer aux modèles les points d'ancrage que
+fournissaient les coffres. Toutes deux sont décrites exactement dans le
+prompt ; les valeurs par défaut (`chain`, `numbered`) laissent les mondes,
+prompts et épisodes existants inchangés.
+
+- **`--quest scattered`** : les clés ne sont plus dans les coffres. Chaque clé
+  est posée dans une salle et ramassée en y entrant ; chaque coffre s'ouvre
+  avec la clé de même numéro, dans n'importe quel ordre ; ouvrir le dernier
+  coffre fermé donne l'artefact. Placement : coffres tirés dans la moitié du
+  graphe la plus proche du départ, puis chaque clé sur la salle libre la plus
+  éloignée de son coffre (ni le départ, ni une salle à coffre). Les coffres
+  sont donc souvent rencontrés avant leurs clés, et les clés doivent être
+  rapportées de loin.
+- **`--chest-labels unlabeled`** : les coffres apparaissent comme « Chest »,
+  sans numéro. Le modèle ne sait lequel c'est qu'en essayant ; sans la bonne
+  clé, l'environnement répond « Invalid action: you do not hold the matching
+  key. » et l'action est consommée. L'événement « You open Chest 3. » révèle
+  le numéro après coup.
+
+La géométrie ne change pas d'une variante à l'autre. L'agent de référence sait
+jouer dans les quatre combinaisons (plusieurs clés portées, essais sur les
+coffres anonymes mémorisés) ; sur 10 mondes M étirés sans repère, il réussit
+toutes les variantes, de 29 à 63 actions en `chain` + `numbered` jusqu'à 42 à
+97 en `scattered` + `unlabeled`, et en XL (6 mondes) de 128 à 187 actions
+pour 420 autorisées dans la variante la plus dure.
+
 ## Ce que le générateur ne fait pas encore
 
 - Pas d'odométrie bruitée ; l'aliasing fort se limite aux salles nues des modes `sparse` et `start-only`.

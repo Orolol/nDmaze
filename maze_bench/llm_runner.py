@@ -8,7 +8,7 @@ from pathlib import Path
 from .environment import EnvironmentConfig, MazeEnvironment
 from .experiments import Journal, source_manifest
 from .generator import world_record
-from .memory import BoundedMemory, system_prompt
+from .memory import BoundedMemory, system_prompt, world_rules
 from .probes import digest
 from .providers import Backend, Completion
 
@@ -86,7 +86,15 @@ def has_purpose_statement(instructions: str) -> bool:
 
 
 def quest_instructions(config: EnvironmentConfig, purpose_statement: bool = False,
-                       prompt_version: str = "v1") -> str:
+                       prompt_version: str = "v1", world=None) -> str:
+    text = _quest_instructions(config, purpose_statement, prompt_version)
+    if world is None:
+        return text
+    return world_rules(text, world.quest_mode, world.chest_labels_visible)
+
+
+def _quest_instructions(config: EnvironmentConfig, purpose_statement: bool = False,
+                        prompt_version: str = "v1") -> str:
     if prompt_version not in PROMPT_VERSIONS:
         raise ValueError(f"Prompt version must be one of {', '.join(PROMPT_VERSIONS)}")
     rules = system_prompt(config)
@@ -187,7 +195,7 @@ def episode_report(environment, rows, diagnostics, stop_at_artifact=False, abort
 def run_llm_episode(environment: MazeEnvironment, backend: Backend, directory: Path,
                     memory_config: MemoryConfig = MemoryConfig(), *, progress=None,
                     stop_at_artifact=False, purpose_statement=False, prompt_version="v1") -> dict:
-    instructions = quest_instructions(environment.config, purpose_statement, prompt_version)
+    instructions = quest_instructions(environment.config, purpose_statement, prompt_version, environment.world)
     memory = BoundedMemory(instructions, last_k=memory_config.last_k, max_chars=memory_config.scratchpad_chars)
     return _execute_episode(environment, backend, directory, memory_config, memory,
                             stop_at_artifact=stop_at_artifact, progress=progress, prompt_version=prompt_version)
@@ -273,7 +281,8 @@ def replay_quest(directory: Path):
                   tuple(Edge(e["id"], e["source"], e["target"],
                              Corridor(tuple(map(tuple, e["cells"])), tuple(Twist(**t) for t in e["twists"])))
                         for e in saved["edges"]), saved["start"], name=saved["name"],
-                  opened_chests_visible=saved.get("opened_chests_visible", True))
+                  opened_chests_visible=saved.get("opened_chests_visible", True),
+                  chest_labels_visible=saved.get("chest_labels_visible", True))
     if json.loads(json.dumps(world_record(world))) != saved:
         raise ValueError("Quest world hash mismatch")
     config = EnvironmentConfig(**{k: manifest["environment"][k]
@@ -281,7 +290,7 @@ def replay_quest(directory: Path):
     # The flag was not recorded for v3 prompts before 2026-10-09; the stored
     # prompt itself says whether it starts with a purpose statement.
     purpose = manifest.get("purpose_statement", False) or has_purpose_statement(manifest["prompt"])
-    if (manifest["prompt"] != quest_instructions(config, purpose, manifest.get("prompt_version", "v1"))
+    if (manifest["prompt"] != quest_instructions(config, purpose, manifest.get("prompt_version", "v1"), world)
             or manifest["schema"] != action_schema(manifest.get("prompt_version", "v1"))):
         raise ValueError("Quest prompt or response schema mismatch")
     parent = manifest.get("continuation")

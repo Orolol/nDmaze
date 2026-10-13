@@ -52,6 +52,8 @@ est annoncée dans le prompt.
 | Disposition `--layout` | `compact` (défaut), `stretched` | couloirs courts et sinueux, ou longs et droits |
 | Repères `--landmarks` | `all`, `sparse`, `start-only`, `none` | de toutes les salles reconnaissables à aucune ; en `none`, les coffres ouverts disparaissent |
 | Odométrie `--odometry` | `exact`, `qualitative`, `topology-only` | récit exact, distances en catégories (court / moyen / long), ou aucun récit |
+| Quête `--quest` | `chain` (défaut), `scattered` | clés dans les coffres, ou posées loin de leurs coffres, ouverture dans n'importe quel ordre |
+| Coffres `--chest-labels` | `numbered` (défaut), `unlabeled` | coffres numérotés, ou anonymes : la bonne clé se découvre en essayant |
 
 Détails : [générateur](docs/generator.md), [décisions](docs/decisions.md).
 
@@ -134,6 +136,7 @@ modèles ([rappel du landmark initial](docs/homing-reminder-v1-results.md) : de
 
 - Classement : plusieurs mondes XL par modèle, métrique fixée avant les runs
   (réussite, puis actions rapportées à l'optimum), plus de modèles.
-- Durcissement de la construction des labyrinthes (voir les pistes en cours de
-  discussion).
+- Tester les variantes `scattered` et `unlabeled`, qui retirent les coffres
+  comme repères ; autres pistes : salles de signature locale identique,
+  petites boucles nombreuses, mémoire plus serrée.
 - Baseline à état de croyance capable de jouer sans odométrie exacte.

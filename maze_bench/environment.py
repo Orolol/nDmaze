@@ -93,6 +93,8 @@ class MazeEnvironment:
         # A chest first seen on this arrival is not a prospective-memory event.
         if room.first_key:
             self._gain_key(1)
+        if room.key is not None:
+            self._gain_key(room.key)
         self.observed_edges.update(edge.id for edge in self.world.adjacency[self.node])
         if room.chest is not None:
             self.observed_chests.add(room.chest)
@@ -108,7 +110,7 @@ class MazeEnvironment:
         room = self.world.rooms[self.node]
         objects = []
         if room.chest is not None and (self.world.opened_chests_visible or room.chest not in self.opened_chests):
-            objects.append({"id": 1, "label": f"Chest {room.chest}",
+            objects.append({"id": 1, "label": f"Chest {room.chest}" if self.world.chest_labels_visible else "Chest",
                             "state": "open" if room.chest in self.opened_chests else "closed"})
         return {
             "step": self.steps,
@@ -168,8 +170,10 @@ class MazeEnvironment:
                 if event.active and event.chest == chest:
                     event.success = True
                     event.end_reason = "opened"
-            if chest < self.world.chest_count:
+            if self.world.quest_mode == "chain" and chest < self.world.chest_count:
                 self._gain_key(chest + 1)
+            elif self.world.quest_mode == "scattered" and len(self.opened_chests) < self.world.chest_count:
+                pass
             else:
                 self.artifact = True
                 self.homing_shortest = self.world.distance(self.node, self.world.start)

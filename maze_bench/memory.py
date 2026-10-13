@@ -42,6 +42,31 @@ qualitatively: a short distance is 1 or 2 units, some distance is 3 or 4 units,
 and a long distance is 5 units or more."""
 
 
+CHAIN_QUEST = """Explore the chambers and complete the quest: Key 1, Chest 1, subsequent
+keys and chests in order, then the Artifact, then return to the starting chamber
+and declare home. Key 1 is picked up automatically. Each opened chest contains
+the next key; the last chest contains the Artifact. Keys are consumed on opening."""
+SCATTERED_QUEST = """Explore the chambers and complete the quest: find the keys, open every chest,
+then return to the starting chamber with the Artifact and declare home. Keys
+lie in chambers and are picked up automatically when you enter. Each key opens
+only the chest with the same number; chests may be opened in any order, and a
+key is consumed on opening. Opening the last closed chest gives the Artifact."""
+UNLABELED_CHESTS = """Chests are shown without their number: you learn which key a chest takes only
+by trying to open it, and opening without the matching key is an invalid action."""
+
+
+def world_rules(text: str, quest_mode: str = "chain", chest_labels_visible: bool = True) -> str:
+    """Adapt the quest paragraph to the world's quest variant; unchanged for the default."""
+    if quest_mode == "chain" and chest_labels_visible:
+        return text
+    if CHAIN_QUEST not in text:
+        raise AssertionError("Quest paragraph not found in prompt")
+    paragraph = SCATTERED_QUEST if quest_mode == "scattered" else CHAIN_QUEST
+    if not chest_labels_visible:
+        paragraph += "\n" + UNLABELED_CHESTS
+    return text.replace(CHAIN_QUEST, paragraph)
+
+
 def system_prompt(config: EnvironmentConfig) -> str:
     if config.orientation == OrientationMode.FULL_192:
         if config.odometry == OdometryMode.EXACT:

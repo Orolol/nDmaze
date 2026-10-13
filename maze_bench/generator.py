@@ -88,6 +88,12 @@ class GeneratorConfig:
     # 0 keeps the original random walk (and its random stream) unchanged.
     straightness: float = 0.0
     layout: str | None = None
+    # Quest variants (2026-10-13). "chain": Key 1 in a room, each chest holds the
+    # next key. "scattered": every key lies in a room far from its chest, chests
+    # nearer the start than keys, opened in any order. Chest labels "unlabeled":
+    # chests are shown without their number.
+    quest: str = "chain"
+    chest_labels: str = "numbered"
     max_attempts: int = 20
     walk_tries: int = 40
     dimension: int = 4
@@ -121,6 +127,10 @@ class GeneratorConfig:
             raise ValueError("Extent, attempts and walk tries must be positive")
         if self.dimension not in DIMENSION_MODES:
             raise ValueError("Generator dimension must be 3 or 4")
+        if self.quest not in ("chain", "scattered") or self.chest_labels not in ("numbered", "unlabeled"):
+            raise ValueError("Quest must be chain or scattered; chest labels numbered or unlabeled")
+        if self.quest == "scattered" and 2 * self.chests > self.rooms - 1:
+            raise ValueError("A scattered quest needs two distinct rooms per chest besides the start")
         if self.landmarks not in LANDMARK_MODES:
             raise ValueError(f"Landmark mode must be one of {', '.join(LANDMARK_MODES)}")
         if self.layout is not None and (self.layout not in LAYOUTS or any(
@@ -177,6 +187,35 @@ def _walk(rng: random.Random, start: Vec3, blocked_first: set[Vec3], occupied: s
                 continue
         cells.append(rng.choice(candidates))
     return None if close_loop else cells
+
+
+def _scatter(rng: random.Random, rooms: list[str], adjacency: dict[str, set[str]],
+             distance: dict[str, int], chests: int) -> tuple[dict[str, int], dict[str, int]]:
+    """Chests on rooms in the nearer half of the graph (from the start), each
+    key on the free room farthest from its chest. A heuristic, so that chests
+    are usually met before their keys and keys must be carried a long way."""
+    def bfs(source):
+        seen = {source: 0}
+        frontier = [source]
+        while frontier:
+            node = frontier.pop(0)
+            for other in sorted(adjacency[node]):
+                if other not in seen:
+                    seen[other] = seen[node] + 1
+                    frontier.append(other)
+        return seen
+    others = sorted((room for room in rooms if room != "R0"), key=lambda r: (distance[r], int(r[1:])))
+    near = others[:max(chests, len(others) // 2)]
+    chest_rooms = rng.sample(near, chests)
+    rng.shuffle(chest_rooms)
+    chest_of = {room: number for number, room in enumerate(chest_rooms, 1)}
+    key_of: dict[str, int] = {}
+    for room, number in sorted(chest_of.items(), key=lambda item: item[1]):
+        from_chest = bfs(room)
+        free = [r for r in others if r not in chest_of and r not in key_of]
+        best = max(from_chest[r] for r in free)
+        key_of[rng.choice([r for r in free if from_chest[r] == best])] = number
+    return chest_of, key_of
 
 
 def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
@@ -262,12 +301,18 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
             if other not in distance:
                 distance[other] = distance[node] + 1
                 frontier.append(other)
-    farthest = max(distance.values())
-    key_room = rng.choice(sorted(room for room, d in distance.items() if d == farthest))
-    candidates = sorted(room for room in positions if room not in ("R0", key_room))
-    chest_rooms = rng.sample(candidates, config.chests)
-    chest_rooms.sort(key=lambda room: (-distance[room], room))
-    chest_of = {room: number for number, room in enumerate(chest_rooms, 1)}
+    key_of: dict[str, int] = {}
+    if config.quest == "chain":
+        farthest = max(distance.values())
+        key_room = rng.choice(sorted(room for room, d in distance.items() if d == farthest))
+        candidates = sorted(room for room in positions if room not in ("R0", key_room))
+        chest_rooms = rng.sample(candidates, config.chests)
+        chest_rooms.sort(key=lambda room: (-distance[room], room))
+        chest_of = {room: number for number, room in enumerate(chest_rooms, 1)}
+    else:
+        key_room = None
+        chest_of, key_of = _scatter(rng, sorted(positions, key=lambda r: int(r[1:])), adjacency, distance,
+                                    config.chests)
 
     labels = rng.sample([(a, m, o) for a in ADJECTIVES for m in MATERIALS for o in OBJECTS], config.rooms)
     # Drawn after everything else, so the three modes share geometry and quest.
@@ -278,13 +323,16 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
         marked = {"R0", *rng.sample(others, count)} if config.landmarks != "none" else set()
     rooms = tuple(Room(room, positions[room],
                        f"A chamber with a {a} {m} {o}." if room in marked else BARE_LANDMARK,
-                       chest=chest_of.get(room), first_key=room == key_room)
+                       chest=chest_of.get(room), first_key=room == key_room, key=key_of.get(room))
                   for room, (a, m, o) in zip(sorted(positions, key=lambda r: int(r[1:])), labels, strict=True))
     suffix = ("" if config.size in (None, "XS") else f"-{config.size}") + \
         ("" if config.layout is None else f"-{config.layout}") + \
-        ("" if config.landmarks == "all" else f"-{config.landmarks}")
+        ("" if config.landmarks == "all" else f"-{config.landmarks}") + \
+        ("" if config.quest == "chain" else f"-{config.quest}") + \
+        ("" if config.chest_labels == "numbered" else f"-{config.chest_labels}")
     world = World(rooms, tuple(edges), "R0", name=f"{version}-s{seed}{suffix}",
-                  opened_chests_visible=config.landmarks != "none")
+                  opened_chests_visible=config.landmarks != "none",
+                  chest_labels_visible=config.chest_labels == "numbered")
     stats = world.corridor_stats()
     if stats["max"] > config.max_corridor_length or stats["mean"] > config.max_mean_length:
         raise ValueError(f"corridor lengths out of bounds (mean {stats['mean']:.2f}, max {stats['max']})")
@@ -292,13 +340,17 @@ def _attempt(seed: int, attempt: int, config: GeneratorConfig) -> World:
 
 
 def world_record(world: World) -> dict:
-    rooms = [asdict(room) for room in world.rooms.values()]
+    # The scattered-quest key field is recorded only when set, so earlier world
+    # records and hashes are unchanged.
+    rooms = [{k: v for k, v in asdict(room).items() if not (k == "key" and v is None)}
+             for room in world.rooms.values()]
     edges = [{"id": edge.id, "source": edge.source, "target": edge.target,
               "cells": [list(cell) for cell in edge.corridor.cells],
               "twists": [twist.record() for twist in edge.corridor.twists]}
              for edge in world.edges.values()]
     geometry = [[list(cell) for cell in edge.corridor.cells] for edge in world.edges.values()]
-    hidden = {} if world.opened_chests_visible else {"opened_chests_visible": False}
+    hidden = {**({} if world.opened_chests_visible else {"opened_chests_visible": False}),
+              **({} if world.chest_labels_visible else {"chest_labels_visible": False})}
     return {"name": world.name, "start": world.start, "rooms": rooms, "edges": edges, **hidden,
             "corridors": world.corridor_stats(), "geometry_hash": digest(geometry),
             "world_hash": digest({"rooms": rooms, "edges": edges, "start": world.start, **hidden})}

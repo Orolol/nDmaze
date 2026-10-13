@@ -27,6 +27,10 @@ def main(argv=None) -> int:
         parser.add_argument("--" + field, type=int)
     parser.add_argument("--twist-probability", type=float)
     parser.add_argument("--landmarks", choices=("all", "sparse", "start-only", "none"))
+    parser.add_argument("--quest", choices=("chain", "scattered"), default="chain",
+                        help="chain (keys inside chests) or scattered (keys lie in rooms far from their chests)")
+    parser.add_argument("--chest-labels", choices=("numbered", "unlabeled"), default="numbered",
+                        help="numbered or unlabeled chests (the matching key is found by trying)")
     parser.add_argument("--layout", choices=("compact", "stretched"), default="compact",
                         help="compact (original) or stretched: longer, straighter corridors")
     parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"), help="Size preset; --rooms/--chests/--loops then refused")
@@ -34,7 +38,9 @@ def main(argv=None) -> int:
     overrides = {name: value for name, value in (
         ("rooms", args.rooms), ("chests", args.chests), ("loops", args.loops), ("min_length", args.min_length),
         ("max_length", args.max_length), ("extent", args.extent), ("twist_probability", args.twist_probability),
-        ("dimension", args.dimension), ("landmarks", args.landmarks))
+        ("dimension", args.dimension), ("landmarks", args.landmarks),
+        ("quest", None if args.quest == "chain" else args.quest),
+        ("chest_labels", None if args.chest_labels == "numbered" else args.chest_labels))
         if value is not None}
     try:
         if args.size or args.layout != "compact":

@@ -297,3 +297,14 @@ moins de twists par case, boîte plus grande. Le paramètre de droiture ne
 consomme aucun tirage quand il vaut 0, si bien que tous les mondes `compact`
 existants restent identiques. Calibration et chiffres dans
 [generator.md](generator.md#disposition---layout).
+
+**Quête dispersée et coffres anonymes (2026-10-13).** Sans repère ni
+odométrie, Claude Opus 5.5 s'appuyait encore sur les coffres numérotés, seuls
+repères fiables de sa carte (voir [topo-none-xl-v1](topo-none-xl-v1-opus-results.md)).
+Deux options de construction les neutralisent sans rien dissimuler :
+`--quest scattered` (clés posées loin de leurs coffres, coffres ouverts dans
+n'importe quel ordre) et `--chest-labels unlabeled` (coffres sans numéro,
+identifiés en essayant une clé). Le prompt décrit chaque règle telle qu'elle
+s'applique ; le refus d'ouvrir sans la bonne clé est le message d'erreur
+existant. Les valeurs par défaut laissent tout l'existant identique (181
+épisodes rejoués, mondes figés inchangés).

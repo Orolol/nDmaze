@@ -79,6 +79,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--orientation", choices=("global-up", "full-24", "full-192"),
                         help="quest: default full-192 in a 4D generated world, full-24 otherwise")
     parser.add_argument("--odometry", choices=("exact", "qualitative", "topology-only"), default="exact")
+    parser.add_argument("--quest", choices=("chain", "scattered"), default="chain",
+                        help="chain (keys inside chests) or scattered (keys lie in rooms far from their chests)")
+    parser.add_argument("--chest-labels", choices=("numbered", "unlabeled"), default="numbered",
+                        help="numbered or unlabeled chests (the matching key is found by trying)")
     parser.add_argument("--layout", choices=("compact", "stretched"), default="compact",
                         help="compact (original) or stretched: longer, straighter corridors")
     parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"),
@@ -169,9 +173,11 @@ def main(argv: list[str] | None = None) -> int:
                 parser.error("Quest step budget exceeds --max-calls")
             world = (micro_world(args.scenario) if args.seed is None
                      else generate_world(args.seed, GeneratorConfig.for_size(args.size or "XS", args.layout, dimension=args.dimension,
-                                                             landmarks=args.landmarks)
+                                                             landmarks=args.landmarks, quest=args.quest,
+                                                             chest_labels=args.chest_labels)
                                     if args.size or args.layout != "compact"
-                                    else GeneratorConfig(dimension=args.dimension, landmarks=args.landmarks)).world)
+                                    else GeneratorConfig(dimension=args.dimension, landmarks=args.landmarks,
+                                                         quest=args.quest, chest_labels=args.chest_labels)).world)
             orientation = args.orientation or default_orientation(world.dimension).value
             environment = MazeEnvironment(world, EnvironmentConfig(orientation, args.odometry, args.step_budget))
             report = run_llm_episode(environment, backend, args.output,
