@@ -347,3 +347,23 @@ Restent à développer : protocole de navigation LLM à plus grande échelle,
 générateur procédural de labyrinthes et sélection des seeds, odométrie bruitée,
 aliasing fort et baseline à état de croyance. Aucune conclusion sur H1 n'est
 tirée des parcours de vérification ou des contrôles mécaniques.
+
+## Campagnes de quêtes : lancement, reprise, coût
+
+```sh
+# plusieurs épisodes en parallèle, plafond de dépense, détachés de la session
+scripts/detach.sh results/my-run.watch.log scripts/run_quests.sh 10 my-run "7300 7301" -- \
+  --backend openrouter --model openai/gpt-6.1-sol --reasoning-effort high --max-output-tokens 16000 \
+  --transport-retries 2 --size XL --layout stretched --landmarks none --odometry topology-only \
+  --quest scattered --chest-labels unlabeled --purpose-statement --max-calls 500
+
+# reprendre un épisode interrompu (mêmes options de modèle), dans un nouveau répertoire
+python -m maze_bench.h1 quest-resume --source-run results/my-run-s7300 \
+  --backend openrouter --model openai/gpt-6.1-sol --reasoning-effort high --max-output-tokens 16000 \
+  --transport-retries 2 --max-calls 500 --output results/my-run-s7300-resumed
+```
+
+Le prompt v4 (défaut) envoie un contexte compact et des notes par entrées
+nommées mises à jour incrémentalement ; `--prompt-version v3` reproduit
+l'ancien format. Les plafonds de `run_quests.sh` portent sur le solde
+OpenRouter, ou sur le coût calculé dans les journaux pour l'API Anthropic.

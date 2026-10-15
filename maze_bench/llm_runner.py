@@ -14,8 +14,40 @@ from .providers import Backend, Completion
 
 
 def notes_field(prompt_version: str = "v1") -> str:
-    """Name of the free-text memory field: "scratchpad" up to v2, "navigation_notes" from v3."""
-    return "navigation_notes" if prompt_version == "v3" else "scratchpad"
+    """Name of the memory field in the answer: "scratchpad" up to v2,
+    "navigation_notes" in v3, "notes_update" (incremental entries) in v4."""
+    return {"v3": "navigation_notes", "v4": NOTES_UPDATE}.get(prompt_version, "scratchpad")
+
+
+NOTES_UPDATE = "notes_update"
+NOTE_KEY_CHARS = 64
+
+
+def notes_update_schema() -> dict:
+    entry = {"type": "object", "properties": {"key": {"type": "string"}, "text": {"type": "string"}},
+             "required": ["key", "text"], "additionalProperties": False}
+    return {"type": "object", "properties": {"set": {"type": "array", "items": entry},
+                                             "delete": {"type": "array", "items": {"type": "string"}}},
+            "required": ["set", "delete"], "additionalProperties": False}
+
+
+def apply_notes_update(current: str, update: object) -> str:
+    """v4 notes are named entries, stored as compact JSON. Deletions first,
+    then each set entry creates or replaces one key; others are unchanged."""
+    if not isinstance(update, dict) or set(update) != {"set", "delete"} \
+            or not isinstance(update["set"], list) or not isinstance(update["delete"], list):
+        raise ValueError("invalid_notes_update")
+    notes = json.loads(current) if current else {}
+    for key in update["delete"]:
+        if not isinstance(key, str):
+            raise ValueError("invalid_notes_update")
+        notes.pop(key, None)
+    for entry in update["set"]:
+        if (not isinstance(entry, dict) or set(entry) != {"key", "text"} or not isinstance(entry["key"], str)
+                or not isinstance(entry["text"], str) or not 1 <= len(entry["key"]) <= NOTE_KEY_CHARS):
+            raise ValueError("invalid_notes_update")
+        notes[entry["key"]] = entry["text"]
+    return json.dumps(notes, ensure_ascii=False, separators=(",", ":"))
 
 
 def action_schema(prompt_version: str = "v1") -> dict:
@@ -28,7 +60,8 @@ def action_schema(prompt_version: str = "v1") -> dict:
         variants.append({"type": "object", "properties": properties,
                          "required": list(properties), "additionalProperties": False})
     return {"type": "object", "properties": {"action": {"anyOf": variants},
-                                               field: {"type": "string"}},
+                                               field: notes_update_schema() if field == NOTES_UPDATE
+                                               else {"type": "string"}},
             "required": ["action", field], "additionalProperties": False}
 
 
@@ -54,7 +87,7 @@ between turns.
 # (2026-10-09), following Anthropic's guidance on reasoning_extraction
 # refusals: no open-ended "scratchpad"; the field is navigation_notes, asked as
 # a brief summary of navigation facts, never as the model's reasoning.
-PROMPT_VERSIONS = ("v1", "v2", "v3")
+PROMPT_VERSIONS = ("v1", "v2", "v3", "v4")
 REASONING_SENTENCE = "interactions. Intermediate reasoning is not retained."
 SCRATCHPAD_SENTENCE = ("Your scratchpad is the only persistent free-form memory outside the retained\n"
                        "interactions.")
@@ -72,6 +105,20 @@ specified above), and scratchpad (the complete replacement persistent notes).
 The scratchpad limit is given in context and counts Unicode code points.
 An oversized scratchpad or malformed response consumes one invalid action;
 previous notes are preserved. There is no free retry. Do not use external tools."""
+# v4 (2026-10-15): same rules as v3; notes become named entries updated
+# incrementally, and the context is sent without duplicated or constant fields.
+NOTES_SENTENCE_V4 = """Your navigation notes are the only persistent memory outside the retained
+interactions. They are named entries, each a brief summary of navigation facts
+(for example your map, the starting chamber, chests and keys, quest progress).
+Entries persist between turns; each turn you send only the entries you change."""
+RETURN_V4 = """
+Return an object with exactly two fields: action (one structured action as
+specified above), and notes_update, with set (entries to create or replace,
+each a key and its complete new text) and delete (keys of entries to remove).
+Entries you do not mention are kept unchanged. The notes limit is given in
+context and counts the characters of the notes as serialized there. Oversized
+notes or a malformed response consume one invalid action; previous notes are
+preserved. There is no free retry. Do not use external tools."""
 RETURN_V3 = """
 Return an object with exactly two fields: action (one structured action as
 specified above), and navigation_notes (the complete replacement notes, a
@@ -98,13 +145,16 @@ def _quest_instructions(config: EnvironmentConfig, purpose_statement: bool = Fal
     if prompt_version not in PROMPT_VERSIONS:
         raise ValueError(f"Prompt version must be one of {', '.join(PROMPT_VERSIONS)}")
     rules = system_prompt(config)
-    if prompt_version in ("v2", "v3"):
+    if prompt_version != "v1":
         if REASONING_SENTENCE not in rules:
-            raise AssertionError("Prompts v2 and v3 expect the v1 reasoning sentence")
+            raise AssertionError("Prompts v2 to v4 expect the v1 reasoning sentence")
         rules = rules.replace(REASONING_SENTENCE, "interactions.")
-    if prompt_version == "v3":
+    if prompt_version in ("v3", "v4"):
         if SCRATCHPAD_SENTENCE not in rules:
-            raise AssertionError("Prompt v3 expects the scratchpad sentence")
+            raise AssertionError("Prompts v3 and v4 expect the scratchpad sentence")
+        if prompt_version == "v4":
+            rules = rules.replace(SCRATCHPAD_SENTENCE, NOTES_SENTENCE_V4)
+            return (PURPOSE_STATEMENT_V3 if purpose_statement else "") + rules + RETURN_V4
         rules = rules.replace(SCRATCHPAD_SENTENCE, NOTES_SENTENCE)
         return (PURPOSE_STATEMENT_V3 if purpose_statement else "") + rules + RETURN_V3
     return (PURPOSE_STATEMENT if purpose_statement else "") + rules + RETURN_V1
@@ -127,7 +177,8 @@ def apply_completion(environment, memory, completion, field="scratchpad"):
             raise ValueError("invalid_action_fields")
         if argument and type(candidate[argument]) is not int:
             raise ValueError("invalid_action_argument")
-        memory.update_scratchpad(value[field])
+        memory.update_scratchpad(apply_notes_update(memory.scratchpad, value[field]) if field == NOTES_UPDATE
+                                 else value[field])
         action = candidate
     except (ValueError, TypeError, RecursionError) as exception:
         error = str(exception)[:160]
@@ -138,7 +189,30 @@ def apply_completion(environment, memory, completion, field="scratchpad"):
     return action, error, observation
 
 
+def compact_view(observation: dict) -> dict:
+    """v4: a chamber and its traversal, without constant or repeated fields.
+    Exits map their number to their local direction."""
+    local = observation["observation"]
+    view = {"landmark": local["landmark"],
+            "exits": {str(exit_["id"]): exit_["direction"] for exit_ in local["exits"]},
+            "objects": local["objects"], "events": local["events"]}
+    if observation["traversal"] is not None:
+        view["traversal"] = observation["traversal"]
+    return view
+
+
 def visible_context(memory, observation, initial_landmark=None, field="scratchpad"):
+    if field == NOTES_UPDATE:
+        context = memory.context(observation)
+        compact = {"step": observation["step"], "inventory": observation["inventory"],
+                   "observation": compact_view(observation),
+                   "recent": [{"action": item["action"], **compact_view(item["observation"])}
+                              for item in context["last_interactions"]],
+                   "notes": json.loads(context["scratchpad"]) if context["scratchpad"] else {},
+                   "notes_limit_chars": context["scratchpad_limit_chars"]}
+        if initial_landmark is not None:
+            compact["persistent_initial_landmark"] = initial_landmark
+        return compact
     context = memory.context(observation)
     context.pop("system")
     if field != "scratchpad":
@@ -222,6 +296,28 @@ def run_homing_continuation(source: Path, backend: Backend, directory: Path, *,
                             prompt_version=manifest.get("prompt_version", "v1"))
 
 
+def resume_episode(source: Path, backend: Backend, directory: Path, *, progress=None) -> dict:
+    """Continue an interrupted episode in a new directory. Calls are stateless,
+    so the next request is fully determined by the parent's journal: the state
+    is rebuilt by exact replay, then the episode goes on with the same world,
+    prompt, memory and backend settings. Source code may differ (fixes) and is
+    recorded; every inherited answer is re-verified by replay."""
+    environment, memory, manifest, rows, _ = replay_quest(source)
+    if environment.done:
+        raise ValueError("The source episode is already finished")
+    if manifest.get("stop_at_artifact"):
+        raise ValueError("Acquisition-only prefixes are continued by the homing protocol, not resumed")
+    if manifest["backend"] != backend.metadata():
+        raise ValueError("Resume requires the backend settings of the source episode")
+    continuation = {"kind": "resume", "parent_directory": str(source.resolve()),
+                    "parent_manifest_hash": manifest["manifest_hash"],
+                    "parent_trials_hash": digest(rows), "prefix_steps": environment.steps,
+                    "parent_source_files": manifest["source_files"]}
+    return _execute_episode(environment, backend, directory, MemoryConfig(**manifest["memory"]),
+                            memory, continuation=continuation, progress=progress,
+                            prompt_version=manifest.get("prompt_version", "v1"))
+
+
 def _execute_episode(environment, backend, directory, memory_config, memory, *,
                      stop_at_artifact=False, continuation=None, reminder=False, progress=None,
                      prompt_version="v1"):
@@ -244,7 +340,8 @@ def _execute_episode(environment, backend, directory, memory_config, memory, *,
     try:
         while not observation["done"] and not (stop_at_artifact and environment.artifact):
             context = visible_context(memory, observation, initial_landmark, notes_field(prompt_version))
-            completion = backend.complete(instructions, json.dumps(context, ensure_ascii=False),
+            separators = (",", ":") if prompt_version == "v4" else None
+            completion = backend.complete(instructions, json.dumps(context, ensure_ascii=False, separators=separators),
                                           action_schema(prompt_version))
             at_home = environment.artifact and environment.node == environment.world.start
             action, error, observation = apply_completion(environment, memory, completion,
@@ -294,7 +391,20 @@ def replay_quest(directory: Path):
             or manifest["schema"] != action_schema(manifest.get("prompt_version", "v1"))):
         raise ValueError("Quest prompt or response schema mismatch")
     parent = manifest.get("continuation")
-    if parent:
+    if parent and parent.get("kind") == "resume":
+        environment, memory, original, inherited, _ = replay_quest(Path(parent["parent_directory"]))
+        if (original["manifest_hash"] != parent["parent_manifest_hash"]
+                or digest(inherited) != parent["parent_trials_hash"]
+                or original["world"] != saved or original["prompt"] != manifest["prompt"]
+                or original["schema"] != manifest["schema"]
+                or original["memory"] != manifest["memory"]
+                or original["backend"] != manifest["backend"]
+                or original["source_files"] != parent["parent_source_files"]
+                or original.get("prompt_version", "v1") != manifest.get("prompt_version", "v1")
+                or environment.steps != parent["prefix_steps"] or environment.done
+                or environment.config != config):
+            raise ValueError("Quest resume lineage mismatch")
+    elif parent:
         parent_path = Path(parent["parent_directory"])
         # Prefixes must be roots; reject cycles before recursive replay.
         parent_manifest = json.loads((parent_path / "manifest.json").read_text())

@@ -25,7 +25,9 @@ scripts/run_quests.sh 4 my-prefix "7300 7301 7302" -- <mêmes options, sans --se
 ```
 
 `scripts/run_quests.sh` lance plusieurs épisodes en parallèle avec un plafond
-de dépense. Le [mode d'emploi](docs/usage.md) décrit toutes les commandes ; les
+de dépense ; `scripts/detach.sh` les rend indépendants de la session qui les
+lance, et `h1 quest-resume` reprend un épisode interrompu sans le relancer de
+zéro. Le [mode d'emploi](docs/usage.md) décrit toutes les commandes ; les
 clés API sont lues dans `.env` et ne sont jamais journalisées.
 
 ## La tâche
@@ -98,7 +100,9 @@ XL.
 ## Prompts et modèles
 
 Le prompt de quête est versionné et enregistré dans chaque manifeste. La
-version **v3** (défaut) nomme le champ de mémoire `navigation_notes` et le
+version **v4** (défaut) envoie un contexte compact et des notes en entrées
+nommées que le modèle met à jour incrémentalement, pour réduire le coût. Elle
+reprend la version v3, qui nomme le champ de mémoire `navigation_notes` et le
 décrit comme un bref résumé de faits de navigation, à la suite de la réponse
 d'Anthropic à un [signalement](docs/anthropic-refusal-report.md) : avec un
 « scratchpad » libre, Claude Opus 5.5 refusait de nombreux appels

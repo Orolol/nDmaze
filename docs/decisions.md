@@ -308,3 +308,36 @@ identifiés en essayant une clé). Le prompt décrit chaque règle telle qu'elle
 s'applique ; le refus d'ouvrir sans la bonne clé est le message d'erreur
 existant. Les valeurs par défaut laissent tout l'existant identique (181
 épisodes rejoués, mondes figés inchangés).
+
+**Reprise des épisodes interrompus et lancement détaché (2026-10-15).** Les
+appels sont sans état : la requête suivante d'un épisode est entièrement
+déterminée par son journal. `h1 quest-resume --source-run <épisode>` reconstruit
+l'état exact par rejeu, puis continue dans un **nouveau** répertoire avec le
+même monde, le même prompt, la même mémoire et les mêmes réglages de modèle
+(refus sinon). Le manifeste enregistre la lignée (`continuation.kind =
+"resume"`, hash du manifeste et du journal parents, nombre d'actions héritées,
+code source du parent) ; le rejeu du répertoire repris revérifie tout le
+parent. Un épisode coupé par une panne d'infrastructure n'est donc plus
+relancé de zéro. `scripts/detach.sh` lance un run dans sa propre session, pour
+qu'il survive à la fermeture de la session qui l'a lancé (cause de la perte
+de l'épisode `hard-xl-v1-sol-s7300-retry1`).
+
+**Prompt de quête v4 (2026-10-15), défaut de `h1 quest`.** Mêmes règles que v3,
+deux changements de forme visant le coût :
+- **notes par entrées** : les notes sont des entrées nommées, rendues au
+  modèle comme un objet JSON. Chaque réponse contient `notes_update` avec
+  `set` (entrées créées ou remplacées) et `delete` (clés supprimées) ; les
+  autres entrées sont conservées. Le modèle ne réécrit plus toutes ses notes à
+  chaque action : sur les épisodes XL d'Opus et de sol, cette réécriture
+  représentait environ 40 % des tokens de sortie, eux-mêmes 70 à 75 % du coût ;
+- **contexte compact** : l'observation courante et les 4 dernières
+  interactions sont envoyées sans champs constants ni répétés (`done`,
+  `outcome`, inventaire dupliqué, récit nul en Topology-Only), les sorties sous
+  la forme `{"1": "back", …}`, en JSON sans espaces. Sur les épisodes XL en
+  Topology-Only, la partie hors notes du message passe de ~2 170 à ~980
+  caractères (−55 %).
+
+Le schéma de réponse reste compatible avec les sorties structurées strictes.
+La limite des notes porte sur leur forme sérialisée. Les versions v1 à v3
+restent rejouables (183 épisodes vérifiés). La mémoire change d'interface :
+les résultats v4 ne se comparent aux précédents que descriptivement.

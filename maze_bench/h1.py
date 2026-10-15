@@ -45,7 +45,7 @@ def interruptible() -> None:
 def main(argv: list[str] | None = None) -> int:
     interruptible()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("plan", "run", "resume", "analyze", "quest"))
+    parser.add_argument("command", choices=("plan", "run", "resume", "analyze", "quest", "quest-resume"))
     parser.add_argument("--protocol", choices=("pose-v1", "disclosure-v2", "timing-v4", "nd-v1"), default="pose-v1")
     parser.add_argument("--backend", choices=("exact", "ignore-roll", "openai", "openrouter", "codex", "anthropic"),
                         default="exact")
@@ -88,9 +88,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--size", choices=("XS", "S", "M", "L", "XL"),
                         help="quest: generated maze size; sets the step budget and scratchpad unless given")
     parser.add_argument("--step-budget", type=int, help="quest: default 80, or the size preset")
-    parser.add_argument("--prompt-version", choices=("v1", "v2", "v3"), default="v3",
-                        help="quest: v3 (default) asks for navigation_notes, a brief summary of navigation "
-                             "facts; v2 drops the reasoning sentence; v1 = earliest runs")
+    parser.add_argument("--prompt-version", choices=("v1", "v2", "v3", "v4"), default="v4",
+                        help="quest: v4 (default) compact context and incremental named notes; v3 "
+                             "navigation_notes rewritten each turn; v2 drops the reasoning sentence; v1 = earliest")
     parser.add_argument("--purpose-statement", action="store_true",
                         help="quest: prepend a statement that the episode is a navigation benchmark")
     parser.add_argument("--last-k", type=int, default=4)
@@ -160,6 +160,11 @@ def main(argv: list[str] | None = None) -> int:
                 parser.error("resume requires --source-run")
             report = resume_probes(args.source_run, backend, args.output, max_calls=args.max_calls,
                                    concurrency=args.concurrency, progress=progress)
+        elif args.command == "quest-resume":
+            if args.source_run is None:
+                parser.error("quest-resume requires --source-run (the interrupted episode)")
+            from .llm_runner import resume_episode
+            report = resume_episode(args.source_run, backend, args.output, progress=progress)
         elif args.command == "quest":
             if args.backend not in ("openai", "openrouter", "codex", "anthropic"):
                 parser.error("quest requires an LLM backend; exact is a pose-probe control")

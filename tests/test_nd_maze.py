@@ -306,6 +306,112 @@ class QuestVariantTests(unittest.TestCase):
             self.assertEqual(replay_quest(directory)[4]["environment"], report["environment"])
 
 
+class ResumeTests(unittest.TestCase):
+    def test_interrupted_episode_resumes_in_a_new_directory_and_replays(self):
+        from maze_bench.llm_runner import resume_episode
+        from maze_bench.providers import BackendError
+
+        class Policy(ScriptedAgent):
+            """Stateless: move through the first exit, open whatever is there."""
+            def __init__(self, fail_after=None):
+                self.calls, self.fail_after = 0, fail_after
+
+            def complete(self, system, user, schema):
+                self.calls += 1
+                if self.fail_after is not None and self.calls > self.fail_after:
+                    raise BackendError("simulated provider outage")
+                observation = json.loads(user)["current_observation"]
+                objects = observation["observation"]["objects"]
+                action = {"action": "open", "object": 1} if objects and objects[0]["state"] == "closed" \
+                    else {"action": "move", "exit": 1}
+                field = next(name for name in schema["properties"] if name != "action")
+                return Completion(json.dumps({"action": action, field: "notes"}), "scripted", cost_usd=.001)
+
+        world = generate_world(5).world
+        with tempfile.TemporaryDirectory() as temporary:
+            first, second = Path(temporary) / "first", Path(temporary) / "second"
+            with self.assertRaises(BackendError):
+                run_llm_episode(MazeEnvironment(world, EnvironmentConfig("full-192", step_budget=30)),
+                                Policy(fail_after=12), first, prompt_version="v3")
+            self.assertTrue((first / "abort.json").exists())
+            report = resume_episode(first, Policy(), second)
+            self.assertEqual(report["environment"]["steps"], 30)
+            self.assertEqual(report["calls"], 18)
+            replayed = replay_quest(second)[4]
+            self.assertEqual(replayed["environment"], report["environment"])
+            manifest = json.loads((second / "manifest.json").read_text())
+            self.assertEqual((manifest["continuation"]["kind"], manifest["continuation"]["prefix_steps"]),
+                             ("resume", 12))
+            with self.assertRaises(ValueError):
+                resume_episode(second, Policy(), Path(temporary) / "third")  # already finished
+
+            class Other(Policy):
+                def metadata(self):
+                    return {"is_language_model": False, "backend": "other"}
+            with self.assertRaises(ValueError):
+                resume_episode(first, Other(), Path(temporary) / "fourth")
+
+
+class PromptV4Tests(unittest.TestCase):
+    def test_incremental_notes_semantics_and_validation(self):
+        from maze_bench.llm_runner import apply_notes_update
+        notes = apply_notes_update("", {"set": [{"key": "home", "text": "5 exits"}, {"key": "map", "text": "S-A"}],
+                                        "delete": []})
+        notes = apply_notes_update(notes, {"set": [{"key": "map", "text": "S-A-B"}], "delete": ["home", "absent"]})
+        self.assertEqual(json.loads(notes), {"map": "S-A-B"})
+        for bad in ({"set": []}, {"set": [{"key": "", "text": "x"}], "delete": []},
+                    {"set": [{"key": "k"}], "delete": []}, {"set": [], "delete": [1]}, "text"):
+            with self.assertRaises(ValueError):
+                apply_notes_update(notes, bad)
+
+    def test_schema_is_strict_and_context_is_compact(self):
+        from maze_bench.llm_runner import action_schema, visible_context
+        from maze_bench.memory import BoundedMemory
+        schema = action_schema("v4")
+        def strict(node):
+            if isinstance(node, dict):
+                if node.get("type") == "object":
+                    self.assertIs(node["additionalProperties"], False)
+                    self.assertEqual(sorted(node["required"]), sorted(node["properties"]))
+                for value in node.values():
+                    strict(value)
+            elif isinstance(node, list):
+                for value in node:
+                    strict(value)
+        strict(schema)
+        world = generate_world(5).world
+        environment = MazeEnvironment(world, EnvironmentConfig("full-192", "topology-only", step_budget=50))
+        memory = BoundedMemory("", last_k=4, max_chars=4000)
+        observation = environment.observe()
+        for _ in range(5):
+            action = {"action": "move", "exit": 1}
+            observation = environment.step(action)
+            memory.record(action, observation)
+        compact = visible_context(memory, observation, None, "notes_update")
+        self.assertEqual(set(compact), {"step", "inventory", "observation", "recent", "notes", "notes_limit_chars"})
+        self.assertEqual(len(compact["recent"]), 4)
+        text = json.dumps(compact, ensure_ascii=False, separators=(",", ":"))
+        for absent in ('"done"', '"outcome"', '"current_observation"'):
+            self.assertNotIn(absent, text)
+        self.assertEqual(compact["observation"]["exits"]["1"], observation["observation"]["exits"][0]["direction"])
+        legacy = json.dumps(visible_context(memory, observation, None, "navigation_notes"), ensure_ascii=False)
+        # Topology-Only (the benchmark condition), no notes yet: about half the size.
+        self.assertLess(len(text), 0.6 * len(legacy))
+
+    def test_v4_episode_runs_and_replays(self):
+        world = generate_world(5).world
+        environment = MazeEnvironment(world, EnvironmentConfig("full-192", step_budget=200))
+        agent = ScriptedAgent(4)
+        agent.environment = environment
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary) / "v4"
+            report = run_llm_episode(environment, agent, directory, prompt_version="v4", purpose_statement=True)
+            self.assertEqual(report["environment"]["outcome"], "success")
+            first = json.loads((directory / "trials.jsonl").read_text().splitlines()[1])
+            self.assertEqual(first["request"]["user"]["notes"], {"k": "notes"})
+            self.assertEqual(replay_quest(directory)[4]["environment"], report["environment"])
+
+
 class SizePresetTests(unittest.TestCase):
     def test_xs_is_the_default_and_larger_sizes_scale_and_solve(self):
         from maze_bench.generator import SIZES
@@ -329,18 +435,23 @@ class SizePresetTests(unittest.TestCase):
 
 
 class ScriptedAgent:
-    """Replays the exact-map baseline through the quest runner, as a stand-in model."""
-
-    def __init__(self, dimension):
-        self.agent = ExactMapAgent(dimension)
+    """Replays the exact-map baseline through the quest runner, as a stand-in model.
+    With the compact v4 context it reads the full observation from the
+    environment it is attached to (test harness only)."""
 
     def metadata(self):
         return {"is_language_model": False, "backend": "scripted"}
 
+    def __init__(self, dimension):
+        self.agent = ExactMapAgent(dimension)
+        self.environment = None
+
     def complete(self, system, user, schema):
-        observation = json.loads(user)["current_observation"]
+        context = json.loads(user)
+        observation = context["current_observation"] if "current_observation" in context else self.environment.observe()
         field = next(name for name in schema["properties"] if name != "action")
-        return Completion(json.dumps({"action": self.agent.act(observation), field: "notes"}),
+        notes = {"set": [{"key": "k", "text": "notes"}], "delete": []} if field == "notes_update" else "notes"
+        return Completion(json.dumps({"action": self.agent.act(observation), field: notes}),
                           "scripted", cost_usd=.001)
 
 
@@ -381,7 +492,7 @@ class FourDimensionalQuestRunnerTests(unittest.TestCase):
                 self.assertEqual("scratchpad" in first["request"]["user"], version != "v3")
                 self.assertEqual(replay_quest(directory)[4]["environment"], report["environment"])
         with self.assertRaises(ValueError):
-            quest_instructions(EnvironmentConfig(), prompt_version="v4")
+            quest_instructions(EnvironmentConfig(), prompt_version="v9")
         hidden = generate_world(5, GeneratorConfig(landmarks="none")).world
         environment = MazeEnvironment(hidden, EnvironmentConfig("full-192", step_budget=200))
         with tempfile.TemporaryDirectory() as temporary:
